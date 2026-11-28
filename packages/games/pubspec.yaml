@@ -1,0 +1,10 @@
+name: chronicles_games
+description: Printable puzzles, generated deterministically on the device.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dev_dependencies:
+  test: ^1.26.0

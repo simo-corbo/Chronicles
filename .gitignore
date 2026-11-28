@@ -1,0 +1,18 @@
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Dart / Flutter
+.dart_tool/
+build/
+pubspec_overrides.yaml
+coverage/
+
+# Relay
+relay/node_modules/
+relay/.wrangler/
+relay/.dev.vars
+
+# Blender renders
+tools/blender/out/

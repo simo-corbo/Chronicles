@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../theme/theme.dart';
+
+/// Hairline in ink (or the soft rule colour).
+class Rule extends StatelessWidget {
+  const Rule({super.key, this.soft = false, this.thickness = 1});
+  final bool soft;
+  final double thickness;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Container(height: thickness, color: soft ? p.ruleSoft : p.rule);
+  }
+}
+
+/// Thick + thin rule under a masthead.
+class DoubleRule extends StatelessWidget {
+  const DoubleRule({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(children: [Rule(thickness: 3), SizedBox(height: 2), Rule()]);
+}
+
+/// Small uppercase label above titles and sections.
+class Kicker extends StatelessWidget {
+  const Kicker(this.text, {super.key, this.color});
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), color: color));
+}
+
+/// Section header: kicker followed by a rule to the right edge.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [Kicker(text), const SizedBox(width: 10), const Expanded(child: Rule())]);
+}
+
+/// "Name ........ value" row, the app's basic list item.
+class LeaderRow extends StatelessWidget {
+  const LeaderRow({super.key, required this.label, required this.value, this.onTap, this.dimmed = false});
+  final String label;
+  final Widget value;
+  final VoidCallback? onTap;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final row = SizedBox(
+      height: 44,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Text(label, style: TextStyles.body(p, color: dimmed ? p.inkSoft : p.ink)),
+        const SizedBox(width: 6),
+        Expanded(child: CustomPaint(painter: _DotsPainter(p.inkSoft), size: const Size.fromHeight(2))),
+        const SizedBox(width: 6),
+        value,
+      ]),
+    );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
+  }
+}
+
+class _DotsPainter extends CustomPainter {
+  _DotsPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var x = 0.0; x < size.width; x += 4) {
+      canvas.drawCircle(Offset(x, size.height / 2), 0.75, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter old) => old.color != color;
+}
+
+/// Marks a module that is visible but not usable yet.
+class ComingSoonTag extends StatelessWidget {
+  const ComingSoonTag({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(AppLocalizations.of(context).comingSoon.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), size: 10));
+}
+
+/// Page header used by every full screen: folio line + big title.
+class PageTitle extends StatelessWidget {
+  const PageTitle(this.title, {super.key, this.folioLeft, this.folioRight});
+  final String title;
+  final Widget? folioLeft;
+  final Widget? folioRight;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        height: 32,
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [folioLeft ?? const SizedBox(), folioRight ?? const SizedBox()]),
+      ),
+      const Rule(),
+      const SizedBox(height: 12),
+      Text(title, style: TextStyles.headline(p)),
+    ]);
+  }
+}

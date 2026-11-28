@@ -1,0 +1,10 @@
+name: chronicles_printing
+description: Printer-agnostic thermal printing - 1-bit raster, dithering, profiles, protocols, transports.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dev_dependencies:
+  test: ^1.26.0

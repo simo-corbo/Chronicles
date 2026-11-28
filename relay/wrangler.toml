@@ -1,0 +1,21 @@
+name = "chronicles-relay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# No request logs, no traces: the relay must not keep anything.
+[observability]
+enabled = false
+
+[vars]
+# Office Discord server (guild) id.
+GUILD_ID = ""
+# Role required to use the app. Empty = any member of the server.
+REQUIRED_ROLE_ID = ""
+# Channels the app may read, comma separated. Anything else is refused.
+ALLOWED_CHANNEL_IDS = ""
+# Only needed if the sign-in code exchange must go through the relay.
+DISCORD_CLIENT_ID = ""
+
+# Secrets (set with `wrangler secret put <NAME>`, never committed):
+#   DISCORD_BOT_TOKEN      required
+#   DISCORD_CLIENT_SECRET  optional, enables POST /v1/oauth/token
