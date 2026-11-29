@@ -38,6 +38,13 @@ Response: `{ "me": { "id", "roles" }, "channels": [{ "id", "messages": [...] }],
 3. `npx wrangler secret put DISCORD_BOT_TOKEN` (and `DISCORD_CLIENT_SECRET` only if Public Client is not available).
 4. `npm run deploy`.
 
+### Or entirely from the Cloudflare dashboard
+
+1. `npm run bundle` → `dist/index.js` (one file, no secrets inside).
+2. dash.cloudflare.com → Workers & Pages → Create → Worker, name `chronicles-relay` → Deploy → Edit code: replace everything with `dist/index.js` → Deploy.
+3. Worker → Settings → Variables and Secrets: `GUILD_ID`, `REQUIRED_ROLE_ID`, `ALLOWED_CHANNEL_IDS`, `DISCORD_CLIENT_ID` as text; `DISCORD_BOT_TOKEN` as secret.
+4. Worker → Settings → Observability: leave logs and traces off.
+
 ## Development
 
 ```sh
