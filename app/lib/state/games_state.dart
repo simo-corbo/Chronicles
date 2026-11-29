@@ -1,6 +1,8 @@
 import 'package:chronicles_games/chronicles_games.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../storage/local_store.dart';
+
 /// Today's date; overridable in tests.
 final todayProvider = Provider<DateTime>((_) => DateTime.now());
 
@@ -9,7 +11,11 @@ final sharedGameProvider = NotifierProvider<SharedGameNotifier, bool>(SharedGame
 
 class SharedGameNotifier extends Notifier<bool> {
   @override
-  bool build() => true;
+  bool build() {
+    persist<bool>(ref, StoreKeys.games, (shared) => {'shared': shared}, listenSelf);
+    return restore(ref, StoreKeys.games, decode: (json) => json['shared']! as bool, fallback: () => true);
+  }
+
   void set(bool shared) => state = shared;
 }
 

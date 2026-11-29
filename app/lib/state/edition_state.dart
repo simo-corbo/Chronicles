@@ -1,16 +1,23 @@
 import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../storage/local_store.dart';
+
 /// The block catalogue; overridable in tests.
 final catalogueProvider = Provider<BlockCatalogue>((_) => Blocks.catalogue);
 
-/// The user's edition layout. Kept in memory for now; persistence plugs in here
-/// (a repository behind this notifier) without touching the screens.
+/// The user's edition layout, kept on the phone. Blocks added in a later version of
+/// the app join the saved layout switched off.
 final editionLayoutProvider = NotifierProvider<EditionLayoutNotifier, EditionLayout>(EditionLayoutNotifier.new);
 
 class EditionLayoutNotifier extends Notifier<EditionLayout> {
   @override
-  EditionLayout build() => EditionLayout.defaults(ref.watch(catalogueProvider));
+  EditionLayout build() {
+    final catalogue = ref.watch(catalogueProvider);
+    persist<EditionLayout>(ref, StoreKeys.layout, (l) => l.toJson(), listenSelf);
+    return restore(ref, StoreKeys.layout,
+        decode: (json) => EditionLayout.fromJson(json).withNewBlocks(catalogue), fallback: () => EditionLayout.defaults(catalogue));
+  }
 
   void toggle(String blockId) => state = state.update(blockId, (s) => s.copyWith(enabled: !s.enabled));
 

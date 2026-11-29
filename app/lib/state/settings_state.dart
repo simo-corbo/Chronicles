@@ -1,8 +1,9 @@
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// User settings that feed the edition. In memory for now; a persistent repository
-/// will back this notifier (see docs/PLAN.md, step 4) without changing its users.
+import '../storage/local_store.dart';
+
+/// User settings that feed the edition, kept on the phone.
 class EditionSettings {
   const EditionSettings({
     this.title = "Simone's Chronicles",
@@ -47,12 +48,46 @@ class EditionSettings {
         reminderList: reminderList,
         excludedCalendars: excludedCalendars,
       );
+
+  Map<String, Object?> toJson() => {
+        'version': 1,
+        'title': title,
+        'receiptLanguage': receiptLanguage,
+        'places': [for (final p in places) {'name': p.name, 'lat': p.latitude, 'lon': p.longitude}],
+        'news': [for (final (t, ids) in newsSections) {'title': t, 'outlets': ids}],
+        'newsPerSection': newsPerSection,
+        'featuredLanguage': featuredLanguage,
+        'onThisDayLanguage': onThisDayLanguage,
+        'reminderList': reminderList,
+        'excludedCalendars': excludedCalendars,
+      };
+
+  /// Missing fields keep their defaults, so older saved settings still load.
+  factory EditionSettings.fromJson(Map<String, Object?> json) {
+    const d = EditionSettings();
+    List<Object?>? list(String k) => json[k] as List<Object?>?;
+    Map<String, Object?> map(Object? o) => Map<String, Object?>.from(o! as Map);
+    return EditionSettings(
+      title: json['title'] as String? ?? d.title,
+      receiptLanguage: json['receiptLanguage'] as String? ?? d.receiptLanguage,
+      places: list('places')?.map(map).map((p) => Place(p['name']! as String, (p['lat']! as num).toDouble(), (p['lon']! as num).toDouble())).toList() ?? d.places,
+      newsSections: list('news')?.map(map).map((n) => (n['title']! as String, [for (final o in n['outlets']! as List<Object?>) o! as String])).toList() ?? d.newsSections,
+      newsPerSection: json['newsPerSection'] as int? ?? d.newsPerSection,
+      featuredLanguage: json['featuredLanguage'] as String? ?? d.featuredLanguage,
+      onThisDayLanguage: json['onThisDayLanguage'] as String? ?? d.onThisDayLanguage,
+      reminderList: json['reminderList'] as String? ?? d.reminderList,
+      excludedCalendars: list('excludedCalendars')?.cast<String>() ?? d.excludedCalendars,
+    );
+  }
 }
 
 final editionSettingsProvider = NotifierProvider<EditionSettingsNotifier, EditionSettings>(EditionSettingsNotifier.new);
 
 class EditionSettingsNotifier extends Notifier<EditionSettings> {
   @override
-  EditionSettings build() => const EditionSettings();
+  EditionSettings build() {
+    persist<EditionSettings>(ref, StoreKeys.settings, (s) => s.toJson(), listenSelf);
+    return restore(ref, StoreKeys.settings, decode: EditionSettings.fromJson, fallback: () => const EditionSettings());
+  }
   void update(EditionSettings Function(EditionSettings) change) => state = change(state);
 }
