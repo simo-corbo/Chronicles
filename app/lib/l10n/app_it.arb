@@ -9,7 +9,13 @@
   "editEdition": "Modifica",
   "edition": "Edizione",
   "lengthLimit": "su {max} mm",
-  "@lengthLimit": {"placeholders": {"max": {"type": "int"}}},
+  "@lengthLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "addBlock": "Aggiungi blocco",
   "fixedBlock": "Blocco fisso",
   "games": "Giochi",
@@ -43,5 +49,113 @@
   "gameMaze": "Labirinto",
   "gameNonogram": "Nonogramma",
   "gameKakuro": "Kakuro",
-  "gameChess": "Scacchi · matto in due"
+  "gameChess": "Scacchi · matto in due",
+  "printTitle": "Stampa",
+  "printing": "Si stampa.",
+  "printDone": "Stampato.",
+  "printStopped": "Stampa fermata.",
+  "printFailed": "Stampa non riuscita",
+  "stopPrint": "Ferma la stampa",
+  "printAgain": "Stampa di nuovo",
+  "noPrinter": "Nessuna stampante",
+  "addPrinter": "Aggiungi stampante",
+  "preparing": "Impaginazione in corso…",
+  "mm": "{mm} mm",
+  "@mm": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMm": "{done} di {total} mm",
+  "@progressMm": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reducedTo": "Ridotta per stare in {max} mm",
+  "@reducedTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "tooLong": "Anche la versione più corta supera {max} mm",
+  "@tooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "blockRemoved": "{block} tolto",
+  "@blockRemoved": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "blockShortened": "{block} ridotto",
+  "@blockShortened": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "ready": "Pronta",
+  "quickPrint": "Stampa al volo",
+  "render3d": "Render 3D",
+  "printerCaption": "{name}: carta da {mm} mm.",
+  "@printerCaption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "datelineNumber": "Anno {year} · N. {number}",
+  "@datelineNumber": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "datelineEdition": "Ed. del mattino",
+  "datelinePaper": "{cm} cm di carta",
+  "@datelinePaper": {
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "blocksCount": "{n} blocchi",
+  "@blocksCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "briefNote": "Testo, liste, citazioni",
+  "briefPhoto": "Retinata o adesivo",
+  "briefGame": "Sudoku, scacchi e altri",
+  "briefQr": "Wi-Fi, link, biglietti",
+  "game": "Gioco"
 }

@@ -1,15 +1,30 @@
 import 'package:chronicles/app.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
+import 'package:chronicles/features/print/print_screen.dart';
 import 'package:chronicles/state/edition_state.dart';
+import 'package:chronicles/state/sources_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// No network in widget tests: every source answers 404 and its block stays empty.
+final offline = httpClientProvider.overrideWithValue(MockClient((_) async => http.Response('', 404)));
+
+/// iPhone 18 Pro-like viewport, so the home fits as on the device.
+void phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1206, 2622);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
 
 void main() {
   const it = Locale('it');
 
   testWidgets('shows the three sections and switches between them', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: ChroniclesApp(locale: it)));
+    phone(tester);
+    await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
     expect(find.text('OGGI'), findsOneWidget);
     expect(find.text('SCRIVI'), findsOneWidget);
@@ -22,7 +37,8 @@ void main() {
   });
 
   testWidgets('the edition screen toggles a block in the shared state', (tester) async {
-    final container = ProviderContainer();
+    phone(tester);
+    final container = ProviderContainer(overrides: [offline]);
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
@@ -38,8 +54,25 @@ void main() {
     expect(weatherOn(), isFalse);
   });
 
+  testWidgets('print opens the print screen with a preview', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("STAMPA L'EDIZIONE"));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrintScreen), findsOneWidget);
+    // Rendering and image decoding run on the engine: give them real time.
+    for (var i = 0; i < 50 && find.byType(RawImage).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
+    expect(find.byType(RawImage), findsOneWidget);
+    expect(find.text('STAMPA'), findsOneWidget, reason: 'the simulated printer is available in debug');
+  });
+
   testWidgets('works in English too', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: ChroniclesApp(locale: Locale('en'))));
+    phone(tester);
+    await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: Locale('en'))));
     await tester.pumpAndSettle();
     expect(find.text('TODAY'), findsOneWidget);
   });

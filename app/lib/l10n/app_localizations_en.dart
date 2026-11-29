@@ -139,4 +139,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameChess => 'Chess · mate in two';
+
+  @override
+  String get printTitle => 'Print';
+
+  @override
+  String get printing => 'Printing.';
+
+  @override
+  String get printDone => 'Printed.';
+
+  @override
+  String get printStopped => 'Print stopped.';
+
+  @override
+  String get printFailed => 'Print failed';
+
+  @override
+  String get stopPrint => 'Stop printing';
+
+  @override
+  String get printAgain => 'Print again';
+
+  @override
+  String get noPrinter => 'No printer';
+
+  @override
+  String get addPrinter => 'Add printer';
+
+  @override
+  String get preparing => 'Laying out the edition…';
+
+  @override
+  String mm(int mm) {
+    return '$mm mm';
+  }
+
+  @override
+  String progressMm(int done, int total) {
+    return '$done of $total mm';
+  }
+
+  @override
+  String reducedTo(int max) {
+    return 'Shortened to fit $max mm';
+  }
+
+  @override
+  String tooLong(int max) {
+    return 'Even the shortest version exceeds $max mm';
+  }
+
+  @override
+  String blockRemoved(String block) {
+    return '$block removed';
+  }
+
+  @override
+  String blockShortened(String block) {
+    return '$block shortened';
+  }
+
+  @override
+  String get ready => 'Ready';
+
+  @override
+  String get quickPrint => 'Quick print';
+
+  @override
+  String get render3d => '3D render';
+
+  @override
+  String printerCaption(String name, int mm) {
+    return '$name: $mm mm paper.';
+  }
+
+  @override
+  String datelineNumber(String year, int number) {
+    return 'Year $year · No. $number';
+  }
+
+  @override
+  String get datelineEdition => 'Morning ed.';
+
+  @override
+  String datelinePaper(int cm) {
+    return '$cm cm of paper';
+  }
+
+  @override
+  String blocksCount(int n) {
+    return '$n blocks';
+  }
+
+  @override
+  String get briefNote => 'Text, lists, quotes';
+
+  @override
+  String get briefPhoto => 'Halftone or sticker';
+
+  @override
+  String get briefGame => 'Sudoku, chess and more';
+
+  @override
+  String get briefQr => 'Wi-Fi, links, tickets';
+
+  @override
+  String get game => 'Game';
 }

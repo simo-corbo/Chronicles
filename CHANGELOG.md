@@ -3,6 +3,11 @@
 ## Unreleased
 
 - printing: print jobs can be cancelled between writes (`PrintCancelled`); the transport is always closed.
+- app: receipt renderer (dart:ui → 1-bit), one renderer per block with compact variants, fit to max length, receipt strings IT/EN.
+- app: edition data assembler (weather, news, Wikipedia, sudoku; agenda/reminders wired, providers pending).
+- app: print screen with exact preview, length, shortened blocks, progress ruler and stop; simulated printer in debug builds.
+- app: home aligned with the design canvas (dateline, printer photo, quick prints); paper-on-desk perspective.
+- app: debug launch shortcut `--dart-define=CHRONICLES_START=print|printing`.
 
 ## 0.1.0 — 2026-11-29
 

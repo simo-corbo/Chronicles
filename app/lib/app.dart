@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/theme.dart';
 import 'core/theme/tokens.dart';
+import 'dev/dev_start.dart';
 import 'features/shell.dart';
 import 'l10n/app_localizations.dart';
 
@@ -27,6 +28,6 @@ class ChroniclesApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Shell(),
+        home: const DevStart(child: Shell()),
       );
 }

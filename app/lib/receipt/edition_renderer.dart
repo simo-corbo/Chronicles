@@ -1,0 +1,48 @@
+import 'package:chronicles_edition/chronicles_edition.dart';
+import 'package:chronicles_printing/chronicles_printing.dart';
+
+import 'blocks.dart';
+import 'edition_data.dart';
+import 'raster.dart';
+import 'receipt_builder.dart';
+
+/// The edition as it will come out of the printer.
+class RenderedEdition {
+  const RenderedEdition({required this.bitmap, required this.reductions, required this.dotsPerMm, required this.fits});
+  final MonoBitmap bitmap;
+
+  /// Blocks shortened or removed to respect the maximum length.
+  final List<Reduction> reductions;
+  final double dotsPerMm;
+
+  /// False when even the shortest edition exceeds the maximum length.
+  final bool fits;
+
+  double get lengthMm => bitmap.height / dotsPerMm;
+}
+
+/// Layout + data → 1-bit receipt for [profile]. Blocks follow the user's order; when the
+/// edition is too long, [compose] shortens the blocks with the highest priority first.
+Future<RenderedEdition> renderEdition({
+  required EditionData data,
+  required EditionLayout layout,
+  required BlockCatalogue catalogue,
+  required PrinterProfile profile,
+  required ReceiptStrings strings,
+  required DateTime now,
+  Map<String, BlockRenderer> renderers = blockRenderers,
+}) async {
+  final width = profile.widthDots;
+  final ctx = ReceiptContext(width: width, strings: strings, now: now);
+  final blocks = <BlockVariants<ReceiptPart>>[];
+  for (final slot in layout.printable(catalogue)) {
+    final def = catalogue[slot.blockId]!;
+    final render = renderers[slot.blockId];
+    if (render == null) continue;
+    blocks.add(BlockVariants(id: def.id, priority: def.priority, droppable: def.droppable, variants: render(data, ctx)));
+  }
+  final maxHeight = (layout.maxLengthMm * profile.dotsPerMm).round();
+  final composition = compose<ReceiptPart>(blocks, maxHeight, (p) => p.height);
+  final bitmap = await rasterize([for (final p in composition.parts) p.variant], width);
+  return RenderedEdition(bitmap: bitmap, reductions: composition.reductions, dotsPerMm: profile.dotsPerMm, fits: composition.fits(maxHeight));
+}

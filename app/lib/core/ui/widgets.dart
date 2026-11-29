@@ -57,7 +57,13 @@ class LeaderRow extends StatelessWidget {
     final row = SizedBox(
       height: 44,
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Text(label, style: TextStyles.body(p, color: dimmed ? p.inkSoft : p.ink)),
+        Flexible(
+          flex: 0,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 220),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, color: dimmed ? p.inkSoft : p.ink)),
+          ),
+        ),
         const SizedBox(width: 6),
         Expanded(child: CustomPaint(painter: _DotsPainter(p.inkSoft), size: const Size.fromHeight(2))),
         const SizedBox(width: 6),

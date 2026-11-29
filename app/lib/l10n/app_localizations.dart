@@ -355,6 +355,180 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scacchi · matto in due'**
   String get gameChess;
+
+  /// No description provided for @printTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa'**
+  String get printTitle;
+
+  /// No description provided for @printing.
+  ///
+  /// In it, this message translates to:
+  /// **'Si stampa.'**
+  String get printing;
+
+  /// No description provided for @printDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampato.'**
+  String get printDone;
+
+  /// No description provided for @printStopped.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa fermata.'**
+  String get printStopped;
+
+  /// No description provided for @printFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa non riuscita'**
+  String get printFailed;
+
+  /// No description provided for @stopPrint.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma la stampa'**
+  String get stopPrint;
+
+  /// No description provided for @printAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa di nuovo'**
+  String get printAgain;
+
+  /// No description provided for @noPrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna stampante'**
+  String get noPrinter;
+
+  /// No description provided for @addPrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi stampante'**
+  String get addPrinter;
+
+  /// No description provided for @preparing.
+  ///
+  /// In it, this message translates to:
+  /// **'Impaginazione in corso…'**
+  String get preparing;
+
+  /// No description provided for @mm.
+  ///
+  /// In it, this message translates to:
+  /// **'{mm} mm'**
+  String mm(int mm);
+
+  /// No description provided for @progressMm.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} mm'**
+  String progressMm(int done, int total);
+
+  /// No description provided for @reducedTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Ridotta per stare in {max} mm'**
+  String reducedTo(int max);
+
+  /// No description provided for @tooLong.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche la versione più corta supera {max} mm'**
+  String tooLong(int max);
+
+  /// No description provided for @blockRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'{block} tolto'**
+  String blockRemoved(String block);
+
+  /// No description provided for @blockShortened.
+  ///
+  /// In it, this message translates to:
+  /// **'{block} ridotto'**
+  String blockShortened(String block);
+
+  /// No description provided for @ready.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronta'**
+  String get ready;
+
+  /// No description provided for @quickPrint.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa al volo'**
+  String get quickPrint;
+
+  /// No description provided for @render3d.
+  ///
+  /// In it, this message translates to:
+  /// **'Render 3D'**
+  String get render3d;
+
+  /// No description provided for @printerCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: carta da {mm} mm.'**
+  String printerCaption(String name, int mm);
+
+  /// No description provided for @datelineNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Anno {year} · N. {number}'**
+  String datelineNumber(String year, int number);
+
+  /// No description provided for @datelineEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Ed. del mattino'**
+  String get datelineEdition;
+
+  /// No description provided for @datelinePaper.
+  ///
+  /// In it, this message translates to:
+  /// **'{cm} cm di carta'**
+  String datelinePaper(int cm);
+
+  /// No description provided for @blocksCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} blocchi'**
+  String blocksCount(int n);
+
+  /// No description provided for @briefNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo, liste, citazioni'**
+  String get briefNote;
+
+  /// No description provided for @briefPhoto.
+  ///
+  /// In it, this message translates to:
+  /// **'Retinata o adesivo'**
+  String get briefPhoto;
+
+  /// No description provided for @briefGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Sudoku, scacchi e altri'**
+  String get briefGame;
+
+  /// No description provided for @briefQr.
+  ///
+  /// In it, this message translates to:
+  /// **'Wi-Fi, link, biglietti'**
+  String get briefQr;
+
+  /// No description provided for @game.
+  ///
+  /// In it, this message translates to:
+  /// **'Gioco'**
+  String get game;
 }
 
 class _AppLocalizationsDelegate

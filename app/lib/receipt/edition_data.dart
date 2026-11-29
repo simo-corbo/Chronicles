@@ -1,0 +1,88 @@
+import 'package:chronicles_games/chronicles_games.dart';
+import 'package:chronicles_sources/chronicles_sources.dart';
+
+/// Everything one edition prints, already fetched. Pure data: the renderer turns it
+/// into paper, the assembler fills it from the sources. Missing pieces are empty.
+class EditionData {
+  const EditionData({
+    required this.date,
+    required this.title,
+    this.weather = const [],
+    this.events = const [],
+    this.reminders = const [],
+    this.news = const [],
+    this.featured,
+    this.onThisDay = const [],
+    this.sudoku,
+    this.sources = const [],
+  });
+
+  final DateTime date;
+
+  /// Masthead text, e.g. "Simone's Chronicles".
+  final String title;
+  final List<DayWeather> weather;
+  final List<CalendarEvent> events;
+  final List<Reminder> reminders;
+  final List<NewsSection> news;
+  final FeaturedArticle? featured;
+  final List<HistoricalEvent> onThisDay;
+  final Sudoku? sudoku;
+
+  /// Credits printed in the footer.
+  final List<String> sources;
+}
+
+/// Language of the printed receipt, independent of the app language.
+class ReceiptStrings {
+  const ReceiptStrings._(this.code, this.days, this.months, this.words, this.weather);
+
+  final String code;
+  final List<String> days;
+  final List<String> months;
+  final Map<String, String> words;
+  final Map<int, String> weather;
+
+  String operator [](String key) => words[key] ?? key;
+
+  String weatherName(int code) => weather[code] ?? weather[_nearest(code)] ?? '';
+  int _nearest(int code) => weather.keys.where((k) => k <= code).fold(0, (a, b) => b > a ? b : a);
+
+  static ReceiptStrings of(String code) => code == 'en' ? en : it;
+
+  static const it = ReceiptStrings._(
+    'it',
+    ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'],
+    ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+    {
+      'year': 'Anno', 'number': 'N.', 'morning': 'Edizione del mattino', 'weather': 'Meteo', 'sunrise': 'Alba', 'sunset': 'Tramonto',
+      'rain': 'pioggia', 'agenda': 'Agenda', 'events': 'impegni', 'event': 'impegno', 'noEvents': 'Nessun impegno.', 'allDay': 'Tutto il giorno',
+      'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
+      'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
+      'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+    },
+    {
+      0: 'Sereno', 1: 'Poco nuvoloso', 2: 'Parz. nuvoloso', 3: 'Coperto', 45: 'Nebbia', 51: 'Pioviggine', 56: 'Pioviggine gelata',
+      61: 'Pioggia debole', 63: 'Pioggia', 65: 'Pioggia forte', 66: 'Pioggia gelata', 71: 'Neve debole', 73: 'Neve', 75: 'Neve forte',
+      77: 'Nevischio', 80: 'Rovesci', 85: 'Rovesci di neve', 95: 'Temporale',
+    },
+  );
+
+  static const en = ReceiptStrings._(
+    'en',
+    ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    {
+      'year': 'Year', 'number': 'No.', 'morning': 'Morning edition', 'weather': 'Weather', 'sunrise': 'Sunrise', 'sunset': 'Sunset',
+      'rain': 'rain', 'agenda': 'Agenda', 'events': 'events', 'event': 'event', 'noEvents': 'Nothing scheduled.', 'allDay': 'All day',
+      'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
+      'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
+      'scan': 'Scan for the solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+    },
+    {
+      0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 51: 'Drizzle', 56: 'Freezing drizzle',
+      61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow',
+      77: 'Snow grains', 80: 'Showers', 85: 'Snow showers', 95: 'Thunderstorm',
+    },
+  );
+}
