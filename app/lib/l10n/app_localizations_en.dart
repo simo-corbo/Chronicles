@@ -677,4 +677,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dekLoading => 'Today\'s edition is being prepared…';
+
+  @override
+  String get obWelcomeTitle => 'The morning paper, on your desk.';
+
+  @override
+  String get obWelcomeBody =>
+      'Every morning an edition made for you: weather, agenda, news and a game, printed on a roll of thermal paper.';
+
+  @override
+  String get obStart => 'Start';
+
+  @override
+  String get obNext => 'Next';
+
+  @override
+  String get obSkip => 'Not now';
+
+  @override
+  String get obLater => 'Later';
+
+  @override
+  String get obNameTitle => 'What\'s your name?';
+
+  @override
+  String get obNameBody => 'Your name becomes the masthead of your paper.';
+
+  @override
+  String get obNameHint => 'Name';
+
+  @override
+  String get obAgendaTitle => 'Calendar and reminders';
+
+  @override
+  String get obAgendaBody =>
+      'Today\'s events and a reminder list are read on the phone and printed in the edition. They never leave the phone.';
+
+  @override
+  String get obAllow => 'Allow';
+
+  @override
+  String get obAllowed => 'Access allowed';
+
+  @override
+  String get obWeatherTitle => 'Where are you?';
+
+  @override
+  String get obWeatherBody =>
+      'The city is used only for the weather, rounded. More can be added later.';
+
+  @override
+  String get obPrinterTitle => 'The printer';
+
+  @override
+  String get obPrinterBody =>
+      'A 58 or 80 mm thermal printer, over Bluetooth or on the network. It can also be connected later, from settings.';
+
+  @override
+  String get obSearchPrinters => 'Search printers';
+
+  @override
+  String get obReadyTitle => 'All set.';
+
+  @override
+  String get obReadyBody =>
+      'Today\'s paper is on the table. Swipe to open it, print it whenever you like.';
+
+  @override
+  String get obOpen => 'Open the paper';
+
+  @override
+  String obStep(int n, int total) {
+    return '$n of $total';
+  }
 }

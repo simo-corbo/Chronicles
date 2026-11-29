@@ -17,7 +17,8 @@ abstract final class StoreKeys {
   static const settings = 'edition.settings';
   static const games = 'games.preferences';
   static const printers = 'printers';
-  static const all = {layout, settings, games, printers};
+  static const onboarding = 'onboarding';
+  static const all = {layout, settings, games, printers, onboarding};
 }
 
 class MemoryStore implements LocalStore {

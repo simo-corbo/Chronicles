@@ -19,26 +19,33 @@ final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed
 
 final deviceAgendaProvider = Provider<DeviceAgenda>((_) => const DeviceAgenda());
 
-/// Calendar and reminders access on this phone. Until onboarding asks for it step by
-/// step (docs/PLAN.md), the system prompt is shown once at first use.
+/// Calendar and reminders access on this phone. Only reads the current permission:
+/// the system prompt is shown by the onboarding step (or from settings), never on its own.
 final deviceAccessProvider = FutureProvider<({bool calendar, bool reminders})>((ref) async {
   final device = ref.watch(deviceAgendaProvider);
-  Future<bool> ensure({required bool reminders}) async {
+  Future<bool> granted({required bool reminders}) async {
     try {
-      return switch (await device.status(reminders: reminders)) {
-        DeviceAccess.granted => true,
-        DeviceAccess.unknown => await device.requestAccess(reminders: reminders),
-        _ => false,
-      };
+      return await device.status(reminders: reminders) == DeviceAccess.granted;
     } on Object {
       return false; // no native side (tests) or platform error: the block stays empty
     }
   }
 
-  final calendar = await ensure(reminders: false);
-  final reminders = await ensure(reminders: true);
-  return (calendar: calendar, reminders: reminders);
+  return (calendar: await granted(reminders: false), reminders: await granted(reminders: true));
 });
+
+/// Asks for calendar and reminders access (system prompts), then refreshes the agenda.
+Future<void> requestDeviceAccess(WidgetRef ref) async {
+  final device = ref.read(deviceAgendaProvider);
+  for (final reminders in const [false, true]) {
+    try {
+      await device.requestAccess(reminders: reminders);
+    } on Object {
+      // denied or unavailable: the edition simply has no agenda
+    }
+  }
+  ref.invalidate(deviceAccessProvider);
+}
 
 /// Agenda providers in use: the phone for now; Google and Microsoft join this list.
 final agendaSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {

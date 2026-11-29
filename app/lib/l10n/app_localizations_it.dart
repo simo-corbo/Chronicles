@@ -679,4 +679,77 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dekLoading => 'L\'edizione di oggi si sta preparando…';
+
+  @override
+  String get obWelcomeTitle => 'Il giornale del mattino, sulla tua scrivania.';
+
+  @override
+  String get obWelcomeBody =>
+      'Ogni mattina un\'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.';
+
+  @override
+  String get obStart => 'Inizia';
+
+  @override
+  String get obNext => 'Avanti';
+
+  @override
+  String get obSkip => 'Non ora';
+
+  @override
+  String get obLater => 'Più tardi';
+
+  @override
+  String get obNameTitle => 'Come ti chiami?';
+
+  @override
+  String get obNameBody => 'Il nome diventa la testata del tuo giornale.';
+
+  @override
+  String get obNameHint => 'Nome';
+
+  @override
+  String get obAgendaTitle => 'Calendario e promemoria';
+
+  @override
+  String get obAgendaBody =>
+      'Gli impegni di oggi e una lista di promemoria vengono letti sul telefono e stampati nell\'edizione. Non lasciano mai il telefono.';
+
+  @override
+  String get obAllow => 'Consenti';
+
+  @override
+  String get obAllowed => 'Accesso consentito';
+
+  @override
+  String get obWeatherTitle => 'Dove sei?';
+
+  @override
+  String get obWeatherBody =>
+      'La città serve solo al meteo, arrotondata. Se ne possono aggiungere altre in seguito.';
+
+  @override
+  String get obPrinterTitle => 'La stampante';
+
+  @override
+  String get obPrinterBody =>
+      'Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.';
+
+  @override
+  String get obSearchPrinters => 'Cerca stampanti';
+
+  @override
+  String get obReadyTitle => 'Tutto pronto.';
+
+  @override
+  String get obReadyBody =>
+      'Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.';
+
+  @override
+  String get obOpen => 'Apri il giornale';
+
+  @override
+  String obStep(int n, int total) {
+    return '$n di $total';
+  }
 }

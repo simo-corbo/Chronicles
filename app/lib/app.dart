@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/theme/theme.dart';
 import 'core/theme/tokens.dart';
 import 'dev/dev_start.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'state/onboarding_state.dart';
 import 'features/shell.dart';
 import 'l10n/app_localizations.dart';
 
@@ -33,6 +36,17 @@ class ChroniclesApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const DevStart(child: Shell()),
+        home: const _Root(),
+      );
+}
+
+/// First run shows the setup; afterwards the app.
+class _Root extends ConsumerWidget {
+  const _Root();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        child: !devStart.startsWith('ob') && (ref.watch(onboardingDoneProvider) || devStart.isNotEmpty) ? const DevStart(child: Shell()) : const OnboardingScreen(),
       );
 }

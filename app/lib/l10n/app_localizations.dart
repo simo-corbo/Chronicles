@@ -1285,6 +1285,138 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'L\'edizione di oggi si sta preparando…'**
   String get dekLoading;
+
+  /// No description provided for @obWelcomeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale del mattino, sulla tua scrivania.'**
+  String get obWelcomeTitle;
+
+  /// No description provided for @obWelcomeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni mattina un\'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.'**
+  String get obWelcomeBody;
+
+  /// No description provided for @obStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia'**
+  String get obStart;
+
+  /// No description provided for @obNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanti'**
+  String get obNext;
+
+  /// No description provided for @obSkip.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora'**
+  String get obSkip;
+
+  /// No description provided for @obLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Più tardi'**
+  String get obLater;
+
+  /// No description provided for @obNameTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come ti chiami?'**
+  String get obNameTitle;
+
+  /// No description provided for @obNameBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nome diventa la testata del tuo giornale.'**
+  String get obNameBody;
+
+  /// No description provided for @obNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get obNameHint;
+
+  /// No description provided for @obAgendaTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario e promemoria'**
+  String get obAgendaTitle;
+
+  /// No description provided for @obAgendaBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli impegni di oggi e una lista di promemoria vengono letti sul telefono e stampati nell\'edizione. Non lasciano mai il telefono.'**
+  String get obAgendaBody;
+
+  /// No description provided for @obAllow.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti'**
+  String get obAllow;
+
+  /// No description provided for @obAllowed.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso consentito'**
+  String get obAllowed;
+
+  /// No description provided for @obWeatherTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Dove sei?'**
+  String get obWeatherTitle;
+
+  /// No description provided for @obWeatherBody.
+  ///
+  /// In it, this message translates to:
+  /// **'La città serve solo al meteo, arrotondata. Se ne possono aggiungere altre in seguito.'**
+  String get obWeatherBody;
+
+  /// No description provided for @obPrinterTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La stampante'**
+  String get obPrinterTitle;
+
+  /// No description provided for @obPrinterBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.'**
+  String get obPrinterBody;
+
+  /// No description provided for @obSearchPrinters.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca stampanti'**
+  String get obSearchPrinters;
+
+  /// No description provided for @obReadyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto pronto.'**
+  String get obReadyTitle;
+
+  /// No description provided for @obReadyBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.'**
+  String get obReadyBody;
+
+  /// No description provided for @obOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il giornale'**
+  String get obOpen;
+
+  /// No description provided for @obStep.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} di {total}'**
+  String obStep(int n, int total);
 }
 
 class _AppLocalizationsDelegate

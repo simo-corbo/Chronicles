@@ -421,5 +421,37 @@
     }
   },
   "dekGame": "il sudoku",
-  "dekLoading": "L'edizione di oggi si sta preparando…"
+  "dekLoading": "L'edizione di oggi si sta preparando…",
+  "obWelcomeTitle": "Il giornale del mattino, sulla tua scrivania.",
+  "obWelcomeBody": "Ogni mattina un'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.",
+  "obStart": "Inizia",
+  "obNext": "Avanti",
+  "obSkip": "Non ora",
+  "obLater": "Più tardi",
+  "obNameTitle": "Come ti chiami?",
+  "obNameBody": "Il nome diventa la testata del tuo giornale.",
+  "obNameHint": "Nome",
+  "obAgendaTitle": "Calendario e promemoria",
+  "obAgendaBody": "Gli impegni di oggi e una lista di promemoria vengono letti sul telefono e stampati nell'edizione. Non lasciano mai il telefono.",
+  "obAllow": "Consenti",
+  "obAllowed": "Accesso consentito",
+  "obWeatherTitle": "Dove sei?",
+  "obWeatherBody": "La città serve solo al meteo, arrotondata. Se ne possono aggiungere altre in seguito.",
+  "obPrinterTitle": "La stampante",
+  "obPrinterBody": "Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.",
+  "obSearchPrinters": "Cerca stampanti",
+  "obReadyTitle": "Tutto pronto.",
+  "obReadyBody": "Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.",
+  "obOpen": "Apri il giornale",
+  "obStep": "{n} di {total}",
+  "@obStep": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

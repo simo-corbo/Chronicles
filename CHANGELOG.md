@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- app: first-run setup — welcome, name (sets the masthead), calendar and reminders access (the system prompt now appears only here), weather city, printer; then the newspaper. Debug: `CHRONICLES_START=ob<N>` opens step N.
 - app: home redesigned around one object — the newspaper, centred and large; a one-line summary; Leggi and Stampa. Reading fills the screen with the page, with edit and print floating at the bottom. Printer status and settings are round buttons at the top; tabs back to three.
 - app: one component to read and edit the edition — the open newspaper shows the page in the user's block order; "Modifica" opens the same page as cuttings to drag and switch, with live length. The Menabò diagram is gone.
 - app: the home shows the morning edition as a 3D newspaper (`tools/blender/newspaper.py`): drag it like a page to open it; fully open, the page straightens into a vector preview of today's edition with the real content; printing opens it and folds it back as the paper comes out, with haptic ticks.

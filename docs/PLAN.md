@@ -11,13 +11,16 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Persistence of layout, settings and game choice.
 - Main screens; quick prints (note, list, QR).
 - Home with the 3D newspaper (open by drag, vector preview of the edition, folds while printing); 3D printer in the print sheet; sheets, 2.5D transitions, modern theme.
-- Settings tab; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
+- First-run setup (name, calendar/reminders, weather, printer).
+- Settings; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Onboarding** — the five permission steps and the morning reminder choice.
-2. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
+1. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
+
+2. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step, needs a notifications plugin).
+3. **Newspaper texture from settings** — the 3D front page still shows the default masthead; render it from the user's title.
 
 Later in the receipt: tomorrow and birthdays blocks.
 
