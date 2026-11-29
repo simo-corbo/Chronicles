@@ -54,20 +54,23 @@ void main() {
     expect(weatherOn(), isFalse);
   });
 
-  testWidgets('print opens the print screen with a preview', (tester) async {
+  testWidgets('print starts the job and ends on the done state, no preview', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
     await tester.tap(find.text("STAMPA L'EDIZIONE"));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(PrintScreen), findsOneWidget);
-    // Rendering and image decoding run on the engine: give them real time.
-    for (var i = 0; i < 50 && find.byType(RawImage).evaluate().isEmpty; i++) {
+    // Rendering and the simulated transfer run on real time.
+    for (var i = 0; i < 100 && find.text('TORNA A OGGI').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byType(RawImage), findsOneWidget);
-    expect(find.text('STAMPA'), findsOneWidget, reason: 'the simulated printer is available in debug');
+    expect(find.text('Stampata.'), findsOneWidget);
+    await tester.tap(find.text('TORNA A OGGI'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrintScreen), findsNothing);
   });
 
   testWidgets('works in English too', (tester) async {

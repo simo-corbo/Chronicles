@@ -52,7 +52,7 @@
   "gameChess": "Scacchi · matto in due",
   "printTitle": "Stampa",
   "printing": "Si stampa.",
-  "printDone": "Stampato.",
+  "printDone": "Stampata.",
   "printStopped": "Stampa fermata.",
   "printFailed": "Stampa non riuscita",
   "stopPrint": "Ferma la stampa",
@@ -157,5 +157,40 @@
   "briefPhoto": "Retinata o adesivo",
   "briefGame": "Sudoku, scacchi e altri",
   "briefQr": "Wi-Fi, link, biglietti",
-  "game": "Gioco"
+  "game": "Gioco",
+  "printingKicker": "In stampa",
+  "preparingKicker": "Impaginazione",
+  "preparingTitle": "Si prepara.",
+  "doneKicker": "Stampata",
+  "stoppedKicker": "Fermata",
+  "failedKicker": "Non riuscita",
+  "aboutSeconds": "circa {s} s",
+  "@aboutSeconds": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "ofMm": "di {total} mm",
+  "@ofMm": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "keepOpen": "non chiudere l'app finché la carta non si ferma",
+  "tearHint": "Si può strappare la carta.",
+  "backToToday": "Torna a Oggi",
+  "retry": "Riprova",
+  "printerConnectionFailed": "La stampante non risponde. Controllare che sia accesa e vicina.",
+  "updatedAt": "aggiornata alle {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

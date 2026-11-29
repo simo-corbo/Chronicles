@@ -34,8 +34,11 @@ class PrintIdle extends PrintStatus {
 }
 
 class PrintSending extends PrintStatus {
-  const PrintSending(this.progress);
+  const PrintSending(this.progress, {this.remaining});
   final double progress;
+
+  /// Estimated from the pace so far; null until there is enough to measure.
+  final Duration? remaining;
 }
 
 class PrintDone extends PrintStatus {
@@ -64,16 +67,24 @@ class PrintController extends Notifier<PrintStatus> {
 
   Future<void> print(MonoBitmap bitmap) async {
     final setup = ref.read(printersProvider).current;
-    if (setup == null || busy) return;
+    if (busy) return;
+    if (setup == null) {
+      state = const PrintFailed('no-printer');
+      return;
+    }
     _cancel = false;
     state = const PrintSending(0);
+    final started = DateTime.now();
     final printer = Printer(
       profile: setup.profile,
       protocol: ref.read(protocolRegistryProvider).forProfile(setup.profile),
       transport: setup.connect(),
     );
     try {
-      await printer.print(PrintJob(bitmap), onProgress: (p) => state = PrintSending(p), isCancelled: () => _cancel);
+      await printer.print(PrintJob(bitmap), onProgress: (p) {
+        final elapsed = DateTime.now().difference(started);
+        state = PrintSending(p, remaining: p < 0.05 ? null : elapsed * ((1 - p) / p));
+      }, isCancelled: () => _cancel);
       state = const PrintDone();
     } on PrintCancelled {
       state = const PrintStopped();
@@ -83,5 +94,6 @@ class PrintController extends Notifier<PrintStatus> {
   }
 
   void stop() => _cancel = true;
+  void fail(Object error) => state = PrintFailed(error.runtimeType.toString());
   void reset() => state = const PrintIdle();
 }

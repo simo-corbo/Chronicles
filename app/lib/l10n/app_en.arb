@@ -71,5 +71,19 @@
   "briefPhoto": "Halftone or sticker",
   "briefGame": "Sudoku, chess and more",
   "briefQr": "Wi-Fi, links, tickets",
-  "game": "Game"
+  "game": "Game",
+  "printingKicker": "Printing",
+  "preparingKicker": "Layout",
+  "preparingTitle": "Getting ready.",
+  "doneKicker": "Printed",
+  "stoppedKicker": "Stopped",
+  "failedKicker": "Failed",
+  "aboutSeconds": "about {s} s",
+  "ofMm": "of {total} mm",
+  "keepOpen": "keep the app open until the paper stops",
+  "tearHint": "The paper can be torn off.",
+  "backToToday": "Back to Today",
+  "retry": "Retry",
+  "printerConnectionFailed": "The printer is not responding. Check that it is on and nearby.",
+  "updatedAt": "updated at {time}"
 }

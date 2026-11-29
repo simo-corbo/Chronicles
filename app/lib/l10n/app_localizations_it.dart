@@ -147,7 +147,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get printing => 'Si stampa.';
 
   @override
-  String get printDone => 'Stampato.';
+  String get printDone => 'Stampata.';
 
   @override
   String get printStopped => 'Stampa fermata.';
@@ -246,4 +246,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get game => 'Gioco';
+
+  @override
+  String get printingKicker => 'In stampa';
+
+  @override
+  String get preparingKicker => 'Impaginazione';
+
+  @override
+  String get preparingTitle => 'Si prepara.';
+
+  @override
+  String get doneKicker => 'Stampata';
+
+  @override
+  String get stoppedKicker => 'Fermata';
+
+  @override
+  String get failedKicker => 'Non riuscita';
+
+  @override
+  String aboutSeconds(int s) {
+    return 'circa $s s';
+  }
+
+  @override
+  String ofMm(int total) {
+    return 'di $total mm';
+  }
+
+  @override
+  String get keepOpen => 'non chiudere l\'app finché la carta non si ferma';
+
+  @override
+  String get tearHint => 'Si può strappare la carta.';
+
+  @override
+  String get backToToday => 'Torna a Oggi';
+
+  @override
+  String get retry => 'Riprova';
+
+  @override
+  String get printerConnectionFailed =>
+      'La stampante non risponde. Controllare che sia accesa e vicina.';
+
+  @override
+  String updatedAt(String time) {
+    return 'aggiornata alle $time';
+  }
 }

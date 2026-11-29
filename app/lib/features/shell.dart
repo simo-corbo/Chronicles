@@ -21,7 +21,7 @@ class Shell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final tabs = [l.tabToday, l.tabWrite, l.tabGames];
     return Scaffold(
-      backgroundColor: index == 0 ? p.desk : p.paper,
+      backgroundColor: p.paper,
       body: SafeArea(
         bottom: false,
         child: IndexedStack(index: index, children: const [TodayScreen(), WriteScreen(), GamesScreen()]),

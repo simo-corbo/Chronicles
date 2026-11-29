@@ -7,6 +7,7 @@ import '../storage/local_store.dart';
 class EditionSettings {
   const EditionSettings({
     this.title = "Simone's Chronicles",
+    this.reader = 'Simone',
     this.receiptLanguage = 'it',
     this.places = const [Place('Milano', 45.4642, 9.19)],
     this.newsSections = const [
@@ -22,6 +23,9 @@ class EditionSettings {
   });
 
   final String title;
+
+  /// The name shown in the folio, next to the date.
+  final String reader;
   final String receiptLanguage;
   final List<Place> places;
 
@@ -39,6 +43,7 @@ class EditionSettings {
 
   EditionSettings copyWith({String? title, String? receiptLanguage, List<Place>? places}) => EditionSettings(
         title: title ?? this.title,
+        reader: reader,
         receiptLanguage: receiptLanguage ?? this.receiptLanguage,
         places: places ?? this.places,
         newsSections: newsSections,
@@ -52,6 +57,7 @@ class EditionSettings {
   Map<String, Object?> toJson() => {
         'version': 1,
         'title': title,
+        'reader': reader,
         'receiptLanguage': receiptLanguage,
         'places': [for (final p in places) {'name': p.name, 'lat': p.latitude, 'lon': p.longitude}],
         'news': [for (final (t, ids) in newsSections) {'title': t, 'outlets': ids}],
@@ -69,6 +75,7 @@ class EditionSettings {
     Map<String, Object?> map(Object? o) => Map<String, Object?>.from(o! as Map);
     return EditionSettings(
       title: json['title'] as String? ?? d.title,
+      reader: json['reader'] as String? ?? d.reader,
       receiptLanguage: json['receiptLanguage'] as String? ?? d.receiptLanguage,
       places: list('places')?.map(map).map((p) => Place(p['name']! as String, (p['lat']! as num).toDouble(), (p['lon']! as num).toDouble())).toList() ?? d.places,
       newsSections: list('news')?.map(map).map((n) => (n['title']! as String, [for (final o in n['outlets']! as List<Object?>) o! as String])).toList() ?? d.newsSections,

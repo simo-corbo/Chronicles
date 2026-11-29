@@ -2,11 +2,12 @@
 
 ## Unreleased
 
+- app: home and print screen redrawn to match the design canvas (Oggi and Stampa boards): flat type-and-rules front page; printing starts directly, no receipt preview.
+- app: layout, settings and game choice kept on the device.
 - printing: print jobs can be cancelled between writes (`PrintCancelled`); the transport is always closed.
 - app: receipt renderer (dart:ui → 1-bit), one renderer per block with compact variants, fit to max length, receipt strings IT/EN.
 - app: edition data assembler (weather, news, Wikipedia, sudoku; agenda/reminders wired, providers pending).
-- app: print screen with exact preview, length, shortened blocks, progress ruler and stop; simulated printer in debug builds.
-- app: home aligned with the design canvas (dateline, printer photo, quick prints); paper-on-desk perspective.
+- app: print flow with progress ruler and stop; simulated printer in debug builds.
 - app: debug launch shortcut `--dart-define=CHRONICLES_START=print|printing`.
 - receipt: weather icons, yesterday's sudoku solution, Inter for running text.
 - receipt: sharper 1-bit output — small optical sizes, Playfair only at large sizes, text/rules/grid on whole dots, 14-dot minimum for running text; preview at a whole number of screen pixels per dot.

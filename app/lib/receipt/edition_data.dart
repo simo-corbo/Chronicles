@@ -7,6 +7,7 @@ class EditionData {
   const EditionData({
     required this.date,
     required this.title,
+    this.updatedAt,
     this.weather = const [],
     this.events = const [],
     this.reminders = const [],
@@ -19,6 +20,9 @@ class EditionData {
   });
 
   final DateTime date;
+
+  /// When the sources were read.
+  final DateTime? updatedAt;
 
   /// Masthead text, e.g. "Simone's Chronicles".
   final String title;

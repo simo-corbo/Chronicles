@@ -56,6 +56,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   return EditionData(
     date: day,
+    updatedAt: DateTime.now(),
     title: settings.title,
     weather: w,
     news: n,

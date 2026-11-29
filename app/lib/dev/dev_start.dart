@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/print/print_screen.dart';
-import '../state/print_state.dart';
 
 /// Debug-only shortcut to open a screen at launch, for simulators that cannot be tapped:
-/// `flutter run --dart-define=CHRONICLES_START=print` (or `printing` to also start a job).
+/// `flutter run --dart-define=CHRONICLES_START=print` opens the print screen, which
+/// starts a job on the selected printer (the simulated one in debug).
 /// Does nothing in release builds.
 const devStart = String.fromEnvironment('CHRONICLES_START');
 
@@ -23,13 +23,8 @@ class _DevStartState extends ConsumerState<DevStart> {
   void initState() {
     super.initState();
     if (!kDebugMode || devStart.isEmpty) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrintScreen()));
-      if (devStart == 'printing') {
-        final edition = await ref.read(renderedEditionProvider.future);
-        await ref.read(printControllerProvider.notifier).print(edition.bitmap);
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrintScreen()));
     });
   }
 

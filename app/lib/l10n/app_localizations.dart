@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @printDone.
   ///
   /// In it, this message translates to:
-  /// **'Stampato.'**
+  /// **'Stampata.'**
   String get printDone;
 
   /// No description provided for @printStopped.
@@ -529,6 +529,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gioco'**
   String get game;
+
+  /// No description provided for @printingKicker.
+  ///
+  /// In it, this message translates to:
+  /// **'In stampa'**
+  String get printingKicker;
+
+  /// No description provided for @preparingKicker.
+  ///
+  /// In it, this message translates to:
+  /// **'Impaginazione'**
+  String get preparingKicker;
+
+  /// No description provided for @preparingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Si prepara.'**
+  String get preparingTitle;
+
+  /// No description provided for @doneKicker.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampata'**
+  String get doneKicker;
+
+  /// No description provided for @stoppedKicker.
+  ///
+  /// In it, this message translates to:
+  /// **'Fermata'**
+  String get stoppedKicker;
+
+  /// No description provided for @failedKicker.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riuscita'**
+  String get failedKicker;
+
+  /// No description provided for @aboutSeconds.
+  ///
+  /// In it, this message translates to:
+  /// **'circa {s} s'**
+  String aboutSeconds(int s);
+
+  /// No description provided for @ofMm.
+  ///
+  /// In it, this message translates to:
+  /// **'di {total} mm'**
+  String ofMm(int total);
+
+  /// No description provided for @keepOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'non chiudere l\'app finché la carta non si ferma'**
+  String get keepOpen;
+
+  /// No description provided for @tearHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Si può strappare la carta.'**
+  String get tearHint;
+
+  /// No description provided for @backToToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna a Oggi'**
+  String get backToToday;
+
+  /// No description provided for @retry.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get retry;
+
+  /// No description provided for @printerConnectionFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'La stampante non risponde. Controllare che sia accesa e vicina.'**
+  String get printerConnectionFailed;
+
+  /// No description provided for @updatedAt.
+  ///
+  /// In it, this message translates to:
+  /// **'aggiornata alle {time}'**
+  String updatedAt(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -246,4 +246,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get game => 'Game';
+
+  @override
+  String get printingKicker => 'Printing';
+
+  @override
+  String get preparingKicker => 'Layout';
+
+  @override
+  String get preparingTitle => 'Getting ready.';
+
+  @override
+  String get doneKicker => 'Printed';
+
+  @override
+  String get stoppedKicker => 'Stopped';
+
+  @override
+  String get failedKicker => 'Failed';
+
+  @override
+  String aboutSeconds(int s) {
+    return 'about $s s';
+  }
+
+  @override
+  String ofMm(int total) {
+    return 'of $total mm';
+  }
+
+  @override
+  String get keepOpen => 'keep the app open until the paper stops';
+
+  @override
+  String get tearHint => 'The paper can be torn off.';
+
+  @override
+  String get backToToday => 'Back to Today';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get printerConnectionFailed =>
+      'The printer is not responding. Check that it is on and nearby.';
+
+  @override
+  String updatedAt(String time) {
+    return 'updated at $time';
+  }
 }
