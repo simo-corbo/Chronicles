@@ -391,5 +391,7 @@
   "sectionTitle": "Sezione",
   "swipeToOpen": "Scorri per aprire il giornale",
   "swipeToClose": "Scorri per richiuderlo",
-  "printThisEdition": "Stampa questa edizione"
+  "printThisEdition": "Stampa questa edizione",
+  "nothingToday": "Niente da stampare oggi.",
+  "editHere": "Modifica"
 }

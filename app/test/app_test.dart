@@ -44,7 +44,9 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Modifica edizione →'));
+    await tester.tap(find.text('Impostazioni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Blocchi'));
     await tester.pumpAndSettle();
     expect(find.byType(EditionScreen), findsOneWidget);
 

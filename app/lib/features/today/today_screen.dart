@@ -20,7 +20,7 @@ import '../settings/printers_sheet.dart';
 import '../print/print_screen.dart';
 import '../../receipt/edition_data.dart';
 import '../../dev/dev_start.dart' show devStart;
-import 'edition_preview.dart';
+import '../edition/edition_view.dart';
 
 /// Home: the morning edition as a newspaper on the table. Drag it like a page to open
 /// it; printing folds it back as the paper comes out. Under it, what is in today's
@@ -179,7 +179,33 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with SingleTickerProv
                         ? Padding(
                             key: const ValueKey('preview'),
                             padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
-                            child: EditionPreview(data: data, strings: ReceiptStrings.of(settings.receiptLanguage)),
+                            child: Stack(children: [
+                              Positioned.fill(
+                                child: EditionPage(
+                                  data: data,
+                                  strings: ReceiptStrings.of(settings.receiptLanguage),
+                                  blocks: pageBlocks(ref.watch(editionLayoutProvider), ref.watch(catalogueProvider)),
+                                ),
+                              ),
+                              // The page you read is the page you edit.
+                              Positioned(
+                                bottom: 12,
+                                right: 12,
+                                child: Pressable(
+                                  onTap: editEdition,
+                                  semanticLabel: l.editEditionLink,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                    decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(20)),
+                                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                      Icon(Icons.tune_rounded, size: 14, color: p.paper),
+                                      const SizedBox(width: 6),
+                                      Text(l.editHere, style: TextStyles.body(p, size: 13, color: p.paper).copyWith(fontWeight: FontWeight.w600)),
+                                    ]),
+                                  ),
+                                ),
+                              ),
+                            ]),
                           )
                         : const SizedBox.shrink(key: ValueKey('none')),
                   ),
@@ -214,12 +240,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with SingleTickerProv
           ),
         ),
         const SizedBox(height: 10),
+        // What is inside today's edition; tapping it opens the newspaper.
         Pressable(
-          onTap: editEdition,
-          semanticLabel: l.editEditionLink,
+          onTap: idle ? () => _open.animateTo(1, curve: Curves.easeInOutCubic).then((_) => HapticFeedback.lightImpact()) : null,
+          semanticLabel: l.swipeToOpen,
           child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
             for (final c in chips) _Chip(c),
-            _Chip('${l.editEditionLink} →', accent: true),
           ]),
         ),
         const SizedBox(height: 16),
@@ -238,20 +264,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with SingleTickerProv
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip(this.text, {this.accent = false});
+  const _Chip(this.text);
   final String text;
-  final bool accent;
 
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: accent ? p.cobalt.withValues(alpha: 0.08) : p.tint,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(text, style: TextStyles.body(p, size: 13.5, color: accent ? p.cobalt : p.ink).copyWith(fontWeight: FontWeight.w500)),
+      decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(20)),
+      child: Text(text, style: TextStyles.body(p, size: 13.5).copyWith(fontWeight: FontWeight.w500)),
     );
   }
 }

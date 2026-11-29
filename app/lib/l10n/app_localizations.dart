@@ -1225,6 +1225,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Stampa questa edizione'**
   String get printThisEdition;
+
+  /// No description provided for @nothingToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente da stampare oggi.'**
+  String get nothingToday;
+
+  /// No description provided for @editHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get editHere;
 }
 
 class _AppLocalizationsDelegate

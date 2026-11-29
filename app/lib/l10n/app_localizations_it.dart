@@ -645,4 +645,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get printThisEdition => 'Stampa questa edizione';
+
+  @override
+  String get nothingToday => 'Niente da stampare oggi.';
+
+  @override
+  String get editHere => 'Modifica';
 }

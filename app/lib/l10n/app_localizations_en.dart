@@ -643,4 +643,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printThisEdition => 'Print this edition';
+
+  @override
+  String get nothingToday => 'Nothing to print today.';
+
+  @override
+  String get editHere => 'Edit';
 }

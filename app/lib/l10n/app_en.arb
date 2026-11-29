@@ -187,5 +187,7 @@
   "sectionTitle": "Section",
   "swipeToOpen": "Swipe to open the paper",
   "swipeToClose": "Swipe to fold it",
-  "printThisEdition": "Print this edition"
+  "printThisEdition": "Print this edition",
+  "nothingToday": "Nothing to print today.",
+  "editHere": "Edit"
 }
