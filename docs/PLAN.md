@@ -18,9 +18,10 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 
 ## Next, in order
 
-1. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step).
-2. **Tomorrow and birthdays blocks.**
-3. **First real-printer test** (PM290C over Bluetooth).
+1. **Tomorrow and birthdays blocks.**
+2. **First real-printer test** (PM290C over Bluetooth).
+
+Not needed for now: morning reminder.
 
 Background: Google/Microsoft configuration — app side done, needs the client ids (`docs/ACCOUNTS.md`); picked up later.
 
