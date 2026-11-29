@@ -102,6 +102,18 @@ void main() {
     expect(Profiles.generic58.printableWidthMm, closeTo(48, 0.1));
   });
 
+  test('printer stops between writes when cancelled, and still closes the transport', () async {
+    final transport = RecordingTransport(8);
+    final printer = Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: transport);
+    var writes = 0;
+    await expectLater(
+      printer.print(PrintJob(MonoBitmap(384, 40)), onProgress: (_) => writes++, isCancelled: () => writes >= 3),
+      throwsA(isA<PrintCancelled>()),
+    );
+    expect(transport.writes.length, 3);
+    expect(transport.closed, isTrue);
+  });
+
   test('printer splits writes to the transport limit and reports progress', () async {
     final transport = RecordingTransport(5);
     final printer = Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: transport);

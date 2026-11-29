@@ -1,0 +1,19 @@
+# Changelog
+
+## Unreleased
+
+- printing: print jobs can be cancelled between writes (`PrintCancelled`); the transport is always closed.
+
+## 0.1.0 — 2026-11-29
+
+First scaffold.
+
+- Dart workspace: `app`, `packages/{edition,printing,sources,games}`.
+- printing: 1-bit bitmap, dithering (threshold, Floyd–Steinberg, Atkinson), 58/80 mm profiles, ESC/POS raster protocol, protocol registry, transport interface, `Printer` with progress.
+- edition: block catalogue with availability, user layout (move, toggle, JSON), fit-to-length composer ported from the Python edition.
+- sources: Open-Meteo weather (rounded coordinates), RSS/Atom news with built-in outlets, Wikimedia featured/on-this-day, agenda and reminder interfaces with merge, Discord relay client.
+- games: sudoku ported from Python with a deterministic PRNG, shared or personal.
+- app: theme tokens (light/dark, crimson and cobalt accents), paper-on-desk widgets, module switchboard with "coming soon", tabs Oggi/Scrivi/Giochi, edition editor, IT/EN.
+- relay: stateless Cloudflare Worker for Discord (auth per request, channel allowlist, minimal message fields).
+- tools: Blender scripts for printer and desk renders.
+- docs: checkpoint v1 and architecture.
