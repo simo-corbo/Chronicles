@@ -75,9 +75,10 @@ def columns(d, top, bottom, cols=3, heads=None):
             d.rectangle([x + cw + 17, top, x + cw + 18, bottom], fill=LIGHT)
 
 
-# Front page
+# Front page. The masthead is left blank: the app draws the user's own title there,
+# in perspective, using the corners exported per frame by newspaper.py.
+MAST_BOX = (M, 62, W - M, 236)          # x0, y0, x1, y1 in texture pixels
 img, d = page()
-centered(d, 74, "Simone's Chronicles", mast)
 rule(d, 250, 8)
 rule(d, 266, 2)
 tracked(d, M, 285, "ANNO I", small, 5)
@@ -104,6 +105,8 @@ columns(d, 1110, H - 70, 3, ["Meteo", "Agenda", "Notizie"])
 img.save(os.path.join(out, "front.png"))
 # the front page is seen from the underside of the folded half: mirrored
 ImageOps.mirror(img).save(os.path.join(out, "front_mirrored.png"))
+import json
+json.dump({"width": W, "height": H, "masthead": MAST_BOX}, open(os.path.join(out, "front.json"), "w"))
 
 # Inner left: weather and agenda
 img, d = page()

@@ -20,7 +20,6 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 1. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
 
 2. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step, needs a notifications plugin).
-3. **Newspaper texture from settings** — the 3D front page still shows the default masthead; render it from the user's title.
 
 Later in the receipt: tomorrow and birthdays blocks.
 

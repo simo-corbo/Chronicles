@@ -179,7 +179,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with SingleTickerProv
                 return Semantics(
                   label: l.morningEdition,
                   hint: l.swipeToOpen,
-                  child: PrinterStage(model: StageModel.newspaper, progress: action, dragToTurn: false),
+                  child: PrinterStage(model: StageModel.newspaper, progress: action, dragToTurn: false, masthead: settings.title),
                 );
               },
             ),

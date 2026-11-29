@@ -750,4 +750,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String obStep(int n, int total) {
     return '$n of $total';
   }
+
+  @override
+  String get redoSetup => 'Run the setup again';
+
+  @override
+  String get settingsApp => 'App';
 }

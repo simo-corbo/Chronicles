@@ -1417,6 +1417,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{n} di {total}'**
   String obStep(int n, int total);
+
+  /// No description provided for @redoSetup.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifai la configurazione iniziale'**
+  String get redoSetup;
+
+  /// No description provided for @settingsApp.
+  ///
+  /// In it, this message translates to:
+  /// **'App'**
+  String get settingsApp;
 }
 
 class _AppLocalizationsDelegate

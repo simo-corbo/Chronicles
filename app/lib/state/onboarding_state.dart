@@ -13,4 +13,7 @@ class OnboardingNotifier extends Notifier<bool> {
   }
 
   void complete() => state = true;
+
+  /// Shows the setup again (from settings); current choices are kept as defaults.
+  void restart() => state = false;
 }

@@ -219,5 +219,7 @@
   "obReadyTitle": "All set.",
   "obReadyBody": "Today's paper is on the table. Swipe to open it, print it whenever you like.",
   "obOpen": "Open the paper",
-  "obStep": "{n} of {total}"
+  "obStep": "{n} of {total}",
+  "redoSetup": "Run the setup again",
+  "settingsApp": "App"
 }

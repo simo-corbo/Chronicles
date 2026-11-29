@@ -453,5 +453,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "redoSetup": "Rifai la configurazione iniziale",
+  "settingsApp": "App"
 }

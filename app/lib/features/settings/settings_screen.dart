@@ -6,6 +6,7 @@ import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/edition_state.dart';
+import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../../storage/local_store.dart';
@@ -115,6 +116,15 @@ class SettingsScreen extends ConsumerWidget {
           SettingsRow(label: 'Google', comingSoon: true),
           SettingsRow(label: 'Microsoft', comingSoon: true),
         ]),
+        SettingsGroup(title: l.settingsApp, children: [
+          SettingsRow(
+            label: l.redoSetup,
+            onTap: () {
+              if (inSheet) Navigator.of(context).pop();
+              ref.read(onboardingDoneProvider.notifier).restart();
+            },
+          ),
+        ]),
         SettingsGroup(title: l.settingsPrivacy, footer: l.privacyNote, children: [
           SettingsRow(
             label: l.eraseData,
@@ -138,7 +148,8 @@ class SettingsScreen extends ConsumerWidget {
               ref
                 ..invalidate(editionSettingsProvider)
                 ..invalidate(editionLayoutProvider)
-                ..invalidate(printersProvider);
+                ..invalidate(printersProvider)
+                ..invalidate(onboardingDoneProvider);
             },
           ),
         ]),

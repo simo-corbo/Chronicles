@@ -2,11 +2,14 @@
 transparent floor (shadow kept); it turns by a few degrees and opens to show the inner spread.
 blender -b --factory-startup -P newspaper.py -- <textures_dir> <out_dir> [samples] [percent]
 Writes out_dir/turn_XX.png and out_dir/open_XX.png."""
+import json
 import math
 import os
 import sys
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 TEX, OUT = argv[0], argv[1]
@@ -76,6 +79,7 @@ hinge.location = (0, 0, 0.004)
 hinge.parent = rig
 # Left page: inner spread on top when open; its underside carries the front page.
 left = page("left", 0, page_material("left", "inner_left.png", "front_mirrored.png"), -1)
+left.data.update()
 left.parent = hinge
 
 bpy.ops.mesh.primitive_plane_add(size=60)
@@ -140,7 +144,36 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 
 
+FRONT = json.load(open(os.path.join(TEX, "front.json")))
+corners = {}
+
+
+def masthead_quad():
+    """Screen corners (0..1, top-left origin) of the blank masthead box on the front page,
+    tl, tr, br, bl as read on the page, plus whether the front page faces the camera."""
+    bpy.context.view_layer.update()
+    w, h = FRONT["width"], FRONT["height"]
+    x0, y0, x1, y1 = FRONT["masthead"]
+    mw = left.matrix_world
+    def world(fx, fy):
+        # The front page is the underside of the left page, mirrored: texture x runs
+        # from the hinge outwards, along -x in the page's local space.
+        return mw @ Vector((-fx / w * PW, (0.5 - fy / h) * PH, 0.0))
+    pts = [world(x0, y0), world(x1, y0), world(x1, y1), world(x0, y1)]
+    out = []
+    for p in pts:
+        v = world_to_camera_view(scene, cam, p)
+        out.append([round(v.x, 5), round(1 - v.y, 5)])
+    normal = (mw.to_3x3() @ Vector((0, 0, -1))).normalized()       # underside normal
+    centre = sum(pts, Vector()) / 4
+    facing = normal.dot((cam.matrix_world.translation - centre).normalized()) > 0.05
+    return {"quad": out, "visible": facing}
+
+
 def shot(path):
+    corners[os.path.basename(path)[:-4]] = masthead_quad()
+    if os.environ.get("CORNERS_ONLY"):
+        return
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
@@ -163,4 +196,5 @@ for i in range(OPEN_FRAMES):
     rig.location = (shift * math.cos(BASE), shift * math.sin(BASE), 0)
     hinge.rotation_euler[1] = CLOSED * (1 - e) + math.radians(4) * e   # stays a hair lifted, like paper
     shot(os.path.join(OUT, f"open_{i:02d}.png"))
+json.dump(corners, open(os.path.join(OUT, "masthead.json"), "w"))
 print("done", OUT)

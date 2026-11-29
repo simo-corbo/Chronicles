@@ -80,7 +80,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               onPageChanged: (i) => setState(() => _step = i),
               children: [
                 _Step(
-                  top: const PrinterStage(model: StageModel.newspaper),
+                  top: PrinterStage(model: StageModel.newspaper, masthead: ref.watch(editionSettingsProvider).title),
                   title: l.obWelcomeTitle,
                   body: l.obWelcomeBody,
                   primary: l.obStart,
@@ -91,7 +91,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 _WeatherStep(onNext: _next),
                 _PrinterStep(onNext: _next),
                 _Step(
-                  top: const PrinterStage(model: StageModel.newspaper, interactive: false),
+                  top: PrinterStage(model: StageModel.newspaper, interactive: false, masthead: ref.watch(editionSettingsProvider).title),
                   title: l.obReadyTitle,
                   body: l.obReadyBody,
                   primary: l.obOpen,
