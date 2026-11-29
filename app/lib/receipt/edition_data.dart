@@ -14,6 +14,7 @@ class EditionData {
     this.featured,
     this.onThisDay = const [],
     this.sudoku,
+    this.previousSudoku,
     this.sources = const [],
   });
 
@@ -28,6 +29,9 @@ class EditionData {
   final FeaturedArticle? featured;
   final List<HistoricalEvent> onThisDay;
   final Sudoku? sudoku;
+
+  /// The previous edition's puzzle, whose solution is printed next to today's.
+  final Sudoku? previousSudoku;
 
   /// Credits printed in the footer.
   final List<String> sources;
@@ -59,7 +63,7 @@ class ReceiptStrings {
       'rain': 'pioggia', 'agenda': 'Agenda', 'events': 'impegni', 'event': 'impegno', 'noEvents': 'Nessun impegno.', 'allDay': 'Tutto il giorno',
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
-      'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
     },
     {
       0: 'Sereno', 1: 'Poco nuvoloso', 2: 'Parz. nuvoloso', 3: 'Coperto', 45: 'Nebbia', 51: 'Pioviggine', 56: 'Pioviggine gelata',
@@ -77,7 +81,7 @@ class ReceiptStrings {
       'rain': 'rain', 'agenda': 'Agenda', 'events': 'events', 'event': 'event', 'noEvents': 'Nothing scheduled.', 'allDay': 'All day',
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
-      'scan': 'Scan for the solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
     },
     {
       0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 51: 'Drizzle', 56: 'Freezing drizzle',

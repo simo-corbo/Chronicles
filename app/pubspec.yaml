@@ -42,6 +42,9 @@ flutter:
     - family: Oswald
       fonts:
         - asset: assets/fonts/Oswald.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
     - family: Fraktur
       fonts:
         - asset: assets/fonts/UnifrakturMaguntia.ttf

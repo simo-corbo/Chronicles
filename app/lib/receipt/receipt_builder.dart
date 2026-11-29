@@ -24,7 +24,7 @@ class ReceiptType {
   double get small => 12 * _k;
   double get label => 13 * _k;
   double get section => 18 * _k;
-  double get body => 17 * _k;
+  double get body => 16 * _k;
   double get headline => 20 * _k;
   double get big => 44 * _k;
 }
@@ -60,7 +60,7 @@ class ReceiptBuilder {
 
   TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14}) =>
       style(Fonts.label, size, weight: weight, tracking: size * tracking, height: 1.1);
-  TextStyle bodyStyle([double? size]) => style(Fonts.text, size ?? type.body, height: 1.25);
+  TextStyle bodyStyle([double? size, double weight = 450]) => style(Fonts.receipt, size ?? type.body, weight: weight, height: 1.25);
   TextStyle headlineStyle([double? size]) => style(Fonts.display, size ?? type.headline, weight: 700, height: 1.15);
 
   TextPainter _layout(String text, TextStyle s, double maxWidth, {TextAlign align = TextAlign.left, int? maxLines}) =>
@@ -71,6 +71,9 @@ class ReceiptBuilder {
         maxLines: maxLines,
         ellipsis: maxLines == null ? null : '…',
       )..layout(maxWidth: maxWidth);
+
+  /// Lays out a single line without painting it, for custom compositions.
+  TextPainter measure(String text, TextStyle s) => _layout(text, s, double.infinity);
 
   /// Wrapped paragraph across the content width.
   void text(String text, TextStyle s, {TextAlign align = TextAlign.left, int? maxLines, double indent = 0}) {

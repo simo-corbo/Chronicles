@@ -64,6 +64,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     events: await events,
     reminders: await reminders,
     sudoku: enabled.contains(Blocks.game.id) ? ref.watch(dailySudokuProvider) : null,
+    previousSudoku: enabled.contains(Blocks.game.id) ? ref.watch(previousSudokuProvider) : null,
     sources: [
       if (w.isNotEmpty) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},

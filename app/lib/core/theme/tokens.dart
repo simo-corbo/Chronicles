@@ -63,4 +63,7 @@ abstract final class Fonts {
   static const display = 'Playfair';
   static const text = 'SourceSerif';
   static const label = 'Oswald';
+
+  /// Running text on the receipt: a sans holds up better than a serif at 1 bit.
+  static const receipt = 'Inter';
 }

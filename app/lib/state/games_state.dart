@@ -20,3 +20,12 @@ final dailySudokuProvider = Provider<Sudoku>((ref) {
   final shared = ref.watch(sharedGameProvider);
   return Sudoku.forDay(ref.watch(todayProvider), salt: shared ? 'shared' : ref.watch(personalSaltProvider));
 });
+
+/// The previous edition's puzzle (Friday's on Mondays: no edition at weekends),
+/// whose solution is printed next to today's.
+final previousSudokuProvider = Provider<Sudoku>((ref) {
+  final today = ref.watch(todayProvider);
+  final back = today.weekday == DateTime.monday ? 3 : 1;
+  final shared = ref.watch(sharedGameProvider);
+  return Sudoku.forDay(today.subtract(Duration(days: back)), salt: shared ? 'shared' : ref.watch(personalSaltProvider));
+});
