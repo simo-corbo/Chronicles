@@ -5,7 +5,7 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 ## Done
 
 - Workspace, packages and app shell (see CHANGELOG 0.1.0).
-- Relay for Discord, tested, not deployed.
+- Relay for Discord, tested, not deployed — **paused** (no admin access to the office server to add the bot).
 - Print screen and receipt renderer, with real weather/news/Wikipedia and simulated printing (debug).
 - Receipt polish (icons, sharper 1-bit text, previous sudoku solution).
 - Persistence of layout, settings and game choice.
@@ -17,11 +17,13 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 
 ## Next, in order
 
-1. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
+1. **Accounts** — Google and Microsoft (free tiers).
 
 2. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step, needs a notifications plugin).
 
 Later in the receipt: tomorrow and birthdays blocks.
+
+Paused: Discord (sign-in, relay deploy, Discord block). Code stays in `relay/`; resumes if a server admin adds the bot.
 
 Low priority / coming soon: photos and stickers, other games, photo verification, Notion, Obsidian, mail.
 

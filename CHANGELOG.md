@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- plan: Discord paused; accounts continue with Google and Microsoft.
 - app: the 3D newspaper shows the user's own masthead — frames are rendered with a blank masthead and `newspaper.py` exports its screen corners per frame; the app draws the title warped onto them.
 - app: Settings → "Rifai la configurazione iniziale".
 - app: first-run setup — welcome, name (sets the masthead), calendar and reminders access (the system prompt now appears only here), weather city, printer; then the newspaper. Debug: `CHRONICLES_START=ob<N>` opens step N.
