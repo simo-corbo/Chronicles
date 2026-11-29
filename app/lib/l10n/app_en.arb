@@ -110,5 +110,19 @@
   "streak": "Streak",
   "bestSudoku": "Best sudoku",
   "onThisPhone": "Only on this phone",
-  "gameWordSearchShort": "Word search"
+  "gameWordSearchShort": "Word search",
+  "styleTitle": "Title",
+  "styleLabel": "Label",
+  "styleText": "Text",
+  "styleQuote": "Quote",
+  "styleRow": "Style",
+  "withMasthead": "With masthead",
+  "withoutMasthead": "No masthead",
+  "lengthRow": "Length",
+  "aboutMm": "about {mm} mm",
+  "noteHint": "Write here",
+  "listTitleHint": "List title",
+  "itemHint": "Item",
+  "qrHint": "Text or link",
+  "qrCaptionHint": "Caption, optional"
 }

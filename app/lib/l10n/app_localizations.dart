@@ -763,6 +763,90 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Parole nascoste'**
   String get gameWordSearchShort;
+
+  /// No description provided for @styleTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo'**
+  String get styleTitle;
+
+  /// No description provided for @styleLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Etichetta'**
+  String get styleLabel;
+
+  /// No description provided for @styleText.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo'**
+  String get styleText;
+
+  /// No description provided for @styleQuote.
+  ///
+  /// In it, this message translates to:
+  /// **'Citazione'**
+  String get styleQuote;
+
+  /// No description provided for @styleRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Stile'**
+  String get styleRow;
+
+  /// No description provided for @withMasthead.
+  ///
+  /// In it, this message translates to:
+  /// **'Con testata'**
+  String get withMasthead;
+
+  /// No description provided for @withoutMasthead.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza testata'**
+  String get withoutMasthead;
+
+  /// No description provided for @lengthRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Lunghezza'**
+  String get lengthRow;
+
+  /// No description provided for @aboutMm.
+  ///
+  /// In it, this message translates to:
+  /// **'circa {mm} mm'**
+  String aboutMm(int mm);
+
+  /// No description provided for @noteHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivere qui'**
+  String get noteHint;
+
+  /// No description provided for @listTitleHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo della lista'**
+  String get listTitleHint;
+
+  /// No description provided for @itemHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce'**
+  String get itemHint;
+
+  /// No description provided for @qrHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Testo o link'**
+  String get qrHint;
+
+  /// No description provided for @qrCaptionHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Didascalia, facoltativa'**
+  String get qrCaptionHint;
 }
 
 class _AppLocalizationsDelegate

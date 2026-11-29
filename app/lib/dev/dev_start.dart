@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/edition/edition_screen.dart';
 import '../features/print/print_screen.dart';
 import '../state/navigation_state.dart';
+import '../write/draft.dart';
 
 /// Debug-only shortcut to open a screen at launch, for simulators that cannot be tapped:
 /// `flutter run --dart-define=CHRONICLES_START=print` opens the print screen, which
 /// starts a job on the selected printer (the simulated one in debug); `edition` opens
-/// the edition screen; `games` and `write` select those tabs.
+/// the edition screen; `games` and `write` select those tabs
+/// (`write-sample` with sample text).
 /// Does nothing in release builds.
 const devStart = String.fromEnvironment('CHRONICLES_START');
 
@@ -28,7 +30,16 @@ class _DevStartState extends ConsumerState<DevStart> {
     if (!kDebugMode || devStart.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (devStart == 'games' || devStart == 'write') {
+      if (devStart == 'games' || devStart.startsWith('write')) {
+        if (devStart == 'write-sample') {
+          // Sample text for simulator screenshots, never in release builds.
+          final n = ref.read(writeDraftProvider.notifier)
+            ..setStyle(0, ParagraphStyle.label)
+            ..setText(0, 'Da ricordare');
+          final t = n.split(0, 'Da ricordare', 'Prima di uscire');
+          n.setStyle(t, ParagraphStyle.title);
+          n.split(t, 'Prima di uscire', "Ritirare il pacco in portineria, comprare il pane, chiamare l'idraulico per giovedì.");
+        }
         ref.read(tabProvider.notifier).select(devStart == 'games' ? 2 : 1);
         return;
       }

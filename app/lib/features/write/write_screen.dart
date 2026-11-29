@@ -1,27 +1,384 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:qr/qr.dart';
 
 import '../../core/modules.dart';
-import '../../core/paper/paper_sheet.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/names.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/print_state.dart';
+import '../../write/draft.dart';
+import '../print/print_screen.dart';
 
-/// On-demand prints. Each type is a module; unavailable ones are listed as coming soon.
-class WriteScreen extends StatefulWidget {
+/// Quick prints, as drawn on the "Scrivi" board: type tabs, a sheet to write on with
+/// its style bar, two leader rows (style, length) and the print command.
+class WriteScreen extends ConsumerWidget {
   const WriteScreen({super.key});
 
+  static const _kinds = {'note': DraftKind.note, 'list': DraftKind.list, 'qr': DraftKind.qr};
+
   @override
-  State<WriteScreen> createState() => _WriteScreenState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final draft = ref.watch(writeDraftProvider);
+    final notifier = ref.read(writeDraftProvider.notifier);
+    final lengthMm = ref.watch(renderedQuickPrintProvider).whenOrNull(data: (r) => r.lengthMm.round());
+    final now = DateTime.now();
+    final light = Theme.of(context).brightness == Brightness.light;
+    final sheet = light ? const Color(0xFFFBF9F4) : Color.lerp(p.paper, Colors.white, 0.06)!;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          height: 36,
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+          child: Row(children: [
+            Text(DateFormat('EEEE d MMMM', locale).format(now).toUpperCase(), style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47)),
+            const Spacer(),
+            Text('N. ${now.difference(DateTime(now.year)).inDays + 1}', style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47)),
+          ]),
+        ),
+        const SizedBox(height: 12),
+        Text(l.write, style: TextStyles.headline(p, size: 40)),
+        const SizedBox(height: 10),
+
+        // Type tabs: underlined in ink; modules still to come are greyed.
+        Container(
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (final m in Modules.ofKind(ModuleKind.print))
+                Padding(
+                  padding: const EdgeInsets.only(right: 18),
+                  child: Semantics(
+                    button: true,
+                    selected: _kinds[m.id] == draft.kind,
+                    enabled: _kinds.containsKey(m.id),
+                    child: GestureDetector(
+                      onTap: _kinds.containsKey(m.id) ? () => notifier.select(_kinds[m.id]!) : null,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: _kinds[m.id] == draft.kind ? p.ink : Colors.transparent, width: 3)),
+                        ),
+                        child: Text(
+                          l.moduleName(m.id).toUpperCase(),
+                          style: TextStyles.kicker(p, size: 12, color: !_kinds.containsKey(m.id) ? p.ruleSoft : (_kinds[m.id] == draft.kind ? p.ink : p.inkSoft))
+                              .copyWith(letterSpacing: 1.92),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // The sheet.
+        Container(
+          decoration: BoxDecoration(color: sheet, boxShadow: const [
+            BoxShadow(color: Color(0x1A141311), blurRadius: 2, offset: Offset(0, 1)),
+            BoxShadow(color: Color(0x59141311), blurRadius: 24, spreadRadius: -14, offset: Offset(0, 10)),
+          ]),
+          child: switch (draft.kind) {
+            DraftKind.note => const _NoteEditor(),
+            DraftKind.list => const _ListEditor(),
+            DraftKind.qr => const _QrEditor(),
+          },
+        ),
+        const SizedBox(height: 14),
+        Container(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ink), bottom: BorderSide(color: p.ink))),
+          child: Column(children: [
+            LeaderRow(
+              label: l.styleRow,
+              onTap: notifier.toggleMasthead,
+              value: Text(draft.withMasthead ? l.withMasthead : l.withoutMasthead, style: TextStyles.body(p, size: 14, color: p.cobalt)),
+            ),
+            LeaderRow(label: l.lengthRow, value: Text(lengthMm == null ? '—' : l.aboutMm(lengthMm), style: TextStyles.body(p, size: 14))),
+          ]),
+        ),
+        const SizedBox(height: 14),
+        FilledButton(
+          onPressed: draft.isEmpty
+              ? null
+              : () {
+                  FocusScope.of(context).unfocus();
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PrintScreen(source: renderedQuickPrintProvider)));
+                },
+          child: Text(l.print.toUpperCase()),
+        ),
+      ]),
+    );
+  }
 }
 
-class _WriteScreenState extends State<WriteScreen> {
-  AppModule _selected = Modules.note;
-  final _text = TextEditingController();
+/// A note as paragraphs, each with its own style; the bar restyles the focused one.
+class _NoteEditor extends ConsumerStatefulWidget {
+  const _NoteEditor();
+
+  @override
+  ConsumerState<_NoteEditor> createState() => _NoteEditorState();
+}
+
+class _NoteEditorState extends ConsumerState<_NoteEditor> {
+  final _controllers = <int, TextEditingController>{};
+  final _focus = <int, FocusNode>{};
+  int? _current;
+
+  /// One controller per paragraph, kept in step with the draft unless it is being typed in.
+  TextEditingController _controller(Paragraph p) {
+    final c = _controllers.putIfAbsent(p.id, () => TextEditingController(text: p.text));
+    if (c.text != p.text && !(_focus[p.id]?.hasFocus ?? false)) c.text = p.text;
+    return c;
+  }
+
+  FocusNode _node(int id) => _focus.putIfAbsent(id, () {
+        final node = FocusNode();
+        node.addListener(() {
+          if (node.hasFocus) {
+            setState(() => _current = id);
+          } else {
+            ref.read(writeDraftProvider.notifier).prune(id);
+          }
+        });
+        return node;
+      });
+
+  @override
+  void dispose() {
+    for (final c in _controllers.values) {
+      c.dispose();
+    }
+    for (final f in _focus.values) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  void _changed(Paragraph p, String text) {
+    final notifier = ref.read(writeDraftProvider.notifier);
+    final cut = text.indexOf('\n');
+    if (cut < 0) return notifier.setText(p.id, text);
+    final before = text.substring(0, cut), after = text.substring(cut + 1);
+    _controllers[p.id]!.text = before;
+    final id = notifier.split(p.id, before, after);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _controllers[id];
+      if (c == null) return;
+      c.selection = const TextSelection.collapsed(offset: 0);
+      _focus[id]?.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final paragraphs = ref.watch(writeDraftProvider.select((d) => d.paragraphs));
+    final current = paragraphs.where((x) => x.id == _current).firstOrNull ?? paragraphs.first;
+    final notifier = ref.read(writeDraftProvider.notifier);
+    final light = Theme.of(context).brightness == Brightness.light;
+
+    TextStyle styleOf(ParagraphStyle s) => switch (s) {
+          ParagraphStyle.title => TextStyles.title(p, size: 27).copyWith(height: 1.08),
+          ParagraphStyle.label => TextStyles.kicker(p, color: p.crimson),
+          ParagraphStyle.text => TextStyles.body(p, size: 15).copyWith(height: 1.5),
+          ParagraphStyle.quote => TextStyles.title(p, size: 19).copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w400, height: 1.3),
+        };
+
+    Widget tool(ParagraphStyle s, String label, TextStyle style, {bool first = false}) => Expanded(
+          child: Semantics(
+            button: true,
+            selected: current.style == s,
+            child: GestureDetector(
+              onTap: () {
+                notifier.setStyle(current.id, s);
+                _focus[current.id]?.requestFocus();
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: current.style == s ? (light ? const Color(0xFFE9E3D6) : p.tint) : null,
+                  border: first ? null : Border(left: BorderSide(color: p.ruleSoft)),
+                ),
+                child: Text(label, style: style),
+              ),
+            ),
+          ),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Container(
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ruleSoft))),
+        child: Row(children: [
+          tool(ParagraphStyle.title, l.styleTitle, TextStyles.title(p, size: 13), first: true),
+          tool(ParagraphStyle.label, l.styleLabel.toUpperCase(), TextStyles.kicker(p, size: 11, color: p.ink).copyWith(letterSpacing: 1.54)),
+          tool(ParagraphStyle.text, l.styleText, TextStyles.body(p, size: 13)),
+          tool(ParagraphStyle.quote, l.styleQuote, TextStyles.title(p, size: 13).copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w400)),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, para) in paragraphs.indexed)
+            Padding(
+              padding: EdgeInsets.only(top: i == 0 ? 0 : (para.style == ParagraphStyle.title ? 5 : 8)),
+              child: Container(
+                padding: para.style == ParagraphStyle.quote ? const EdgeInsets.only(left: 12) : null,
+                decoration: para.style == ParagraphStyle.quote ? BoxDecoration(border: Border(left: BorderSide(color: p.ink, width: 3))) : null,
+                child: TextField(
+                  controller: _controller(para),
+                  focusNode: _node(para.id),
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  cursorColor: p.crimson,
+                  cursorWidth: 1.5,
+                  style: styleOf(para.style),
+                  onChanged: (t) => _changed(para, t),
+                  decoration: InputDecoration.collapsed(
+                    hintText: paragraphs.length == 1 ? l.noteHint : null,
+                    hintStyle: styleOf(para.style).copyWith(color: p.inkSoft),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// A title and checklist items; a new line starts the next item.
+class _ListEditor extends ConsumerStatefulWidget {
+  const _ListEditor();
+
+  @override
+  ConsumerState<_ListEditor> createState() => _ListEditorState();
+}
+
+class _ListEditorState extends ConsumerState<_ListEditor> {
+  late final _title = TextEditingController(text: ref.read(writeDraftProvider).listTitle);
+  final _items = <TextEditingController>[];
+  final _nodes = <FocusNode>[];
+
+  @override
+  void dispose() {
+    _title.dispose();
+    for (final c in _items) {
+      c.dispose();
+    }
+    for (final n in _nodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  void _sync(List<String> items) {
+    while (_items.length < items.length) {
+      _items.add(TextEditingController(text: items[_items.length]));
+      _nodes.add(FocusNode());
+    }
+    while (_items.length > items.length) {
+      _items.removeLast().dispose();
+      _nodes.removeLast().dispose();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final items = ref.watch(writeDraftProvider.select((d) => d.items));
+    final notifier = ref.read(writeDraftProvider.notifier);
+    _sync(items);
+    final itemStyle = TextStyles.body(p, size: 15).copyWith(height: 1.5);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TextField(
+          controller: _title,
+          cursorColor: p.crimson,
+          textCapitalization: TextCapitalization.sentences,
+          style: TextStyles.title(p, size: 24),
+          onChanged: notifier.setListTitle,
+          decoration: InputDecoration.collapsed(hintText: l.listTitleHint, hintStyle: TextStyles.title(p, size: 24).copyWith(color: p.inkSoft)),
+        ),
+        const SizedBox(height: 10),
+        for (var i = 0; i < items.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 16,
+                height: 16,
+                margin: const EdgeInsets.only(top: 4, right: 10),
+                decoration: BoxDecoration(border: Border.all(color: p.ink, width: 1.5)),
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _items[i],
+                  focusNode: _nodes[i],
+                  cursorColor: p.crimson,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  style: itemStyle,
+                  onChanged: (t) => notifier.setItem(i, t),
+                  onSubmitted: (_) {
+                    notifier.insertItem(i, '');
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (i + 1 < _nodes.length) _nodes[i + 1].requestFocus();
+                    });
+                  },
+                  decoration: InputDecoration.collapsed(hintText: l.itemHint, hintStyle: itemStyle.copyWith(color: p.inkSoft)),
+                ),
+              ),
+              if (items.length > 1)
+                Semantics(
+                  button: true,
+                  label: '−',
+                  child: GestureDetector(
+                    onTap: () => notifier.removeItem(i),
+                    behavior: HitTestBehavior.opaque,
+                    child: SizedBox(width: 32, height: 24, child: Center(child: Container(width: 10, height: 1.5, color: p.inkSoft))),
+                  ),
+                ),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// Text or link to encode, with the code drawn live beside it.
+class _QrEditor extends ConsumerStatefulWidget {
+  const _QrEditor();
+
+  @override
+  ConsumerState<_QrEditor> createState() => _QrEditorState();
+}
+
+class _QrEditorState extends ConsumerState<_QrEditor> {
+  late final _text = TextEditingController(text: ref.read(writeDraftProvider).qrText);
+  late final _caption = TextEditingController(text: ref.read(writeDraftProvider).qrCaption);
 
   @override
   void dispose() {
     _text.dispose();
+    _caption.dispose();
     super.dispose();
   }
 
@@ -29,45 +386,77 @@ class _WriteScreenState extends State<WriteScreen> {
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final types = Modules.ofKind(ModuleKind.print).toList();
+    final data = ref.watch(writeDraftProvider.select((d) => d.qrText)).trim();
+    final notifier = ref.read(writeDraftProvider.notifier);
+    final field = TextStyles.body(p, size: 15).copyWith(height: 1.5);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-      children: [
-        PageTitle(l.write),
-        const SizedBox(height: 10),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.rule))),
-          child: Wrap(spacing: 18, children: [
-            for (final t in types)
-              InkWell(
-                onTap: t.isAvailable ? () => setState(() => _selected = t) : null,
-                child: Container(
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t == _selected ? p.cobalt : Colors.transparent, width: 3))),
-                  child: Text(l.moduleName(t.id).toUpperCase(),
-                      style: TextStyles.kicker(p, size: 12, color: !t.isAvailable ? p.ruleSoft : (t == _selected ? p.ink : p.inkSoft))),
-                ),
-              ),
+          width: 104,
+          height: 104,
+          color: Colors.white,
+          padding: const EdgeInsets.all(6),
+          child: data.isEmpty
+              ? DecoratedBox(decoration: BoxDecoration(border: Border.all(color: p.ruleSoft)))
+              : CustomPaint(painter: _QrPainter(data)),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Kicker(l.qr, color: p.crimson),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _text,
+              cursorColor: p.crimson,
+              maxLines: 3,
+              minLines: 1,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              style: field,
+              onChanged: notifier.setQr,
+              decoration: InputDecoration.collapsed(hintText: l.qrHint, hintStyle: field.copyWith(color: p.inkSoft)),
+            ),
+            const SizedBox(height: 8),
+            Container(height: 1, color: p.ruleSoft),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _caption,
+              cursorColor: p.crimson,
+              style: field.copyWith(fontStyle: FontStyle.italic),
+              onChanged: notifier.setQrCaption,
+              decoration: InputDecoration.collapsed(hintText: l.qrCaptionHint, hintStyle: field.copyWith(color: p.inkSoft, fontStyle: FontStyle.italic)),
+            ),
           ]),
         ),
-        const SizedBox(height: 16),
-        PaperSheet(
-          lift: 0.25,
-          color: p.paper,
-          padding: const EdgeInsets.all(16),
-          child: TextField(
-            controller: _text,
-            maxLines: 8,
-            minLines: 5,
-            style: TextStyles.body(p),
-            decoration: InputDecoration.collapsed(hintText: l.moduleName(_selected.id), hintStyle: TextStyles.body(p, color: p.inkSoft)),
-          ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: () {}, child: Text(l.print.toUpperCase())),
-      ],
+      ]),
     );
   }
 }
+
+class _QrPainter extends CustomPainter {
+  _QrPainter(this.data);
+  final String data;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final QrImage qr;
+    try {
+      qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.L));
+    } on Object {
+      return; // too long for a code: the box stays empty
+    }
+    final m = size.width / qr.moduleCount;
+    final ink = Paint()..color = const Color(0xFF141311);
+    for (var y = 0; y < qr.moduleCount; y++) {
+      for (var x = 0; x < qr.moduleCount; x++) {
+        if (qr.isDark(y, x)) canvas.drawRect(Rect.fromLTWH(x * m, y * m, m + 0.3, m + 0.3), ink);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_QrPainter old) => old.data != data;
+}
+

@@ -259,5 +259,26 @@
   "streak": "Serie",
   "bestSudoku": "Miglior sudoku",
   "onThisPhone": "Solo su questo telefono",
-  "gameWordSearchShort": "Parole nascoste"
+  "gameWordSearchShort": "Parole nascoste",
+  "styleTitle": "Titolo",
+  "styleLabel": "Etichetta",
+  "styleText": "Testo",
+  "styleQuote": "Citazione",
+  "styleRow": "Stile",
+  "withMasthead": "Con testata",
+  "withoutMasthead": "Senza testata",
+  "lengthRow": "Lunghezza",
+  "aboutMm": "circa {mm} mm",
+  "@aboutMm": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "noteHint": "Scrivere qui",
+  "listTitleHint": "Titolo della lista",
+  "itemHint": "Voce",
+  "qrHint": "Testo o link",
+  "qrCaptionHint": "Didascalia, facoltativa"
 }

@@ -9,15 +9,14 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Print screen and receipt renderer, with real weather/news/Wikipedia and simulated printing (debug).
 - Receipt polish (icons, sharper 1-bit text, previous sudoku solution).
 - Persistence of layout, settings and game choice.
+- Main screens as on the design canvas; quick prints (note, list, QR).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Screens as on the canvas** — Scrivi, Giochi, Menabò still to redraw like their boards (Oggi and Stampa done).
-2. **Transports** — Bluetooth LE and TCP 9100.
-3. **Onboarding** — the five permission steps and the morning reminder choice.
-4. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
-5. **On-demand prints** — note, list, QR.
+1. **Transports** — Bluetooth LE and TCP 9100.
+2. **Onboarding** — the five permission steps and the morning reminder choice.
+3. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
 
 Later in the receipt: tomorrow and birthdays blocks.
 

@@ -388,4 +388,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameWordSearchShort => 'Word search';
+
+  @override
+  String get styleTitle => 'Title';
+
+  @override
+  String get styleLabel => 'Label';
+
+  @override
+  String get styleText => 'Text';
+
+  @override
+  String get styleQuote => 'Quote';
+
+  @override
+  String get styleRow => 'Style';
+
+  @override
+  String get withMasthead => 'With masthead';
+
+  @override
+  String get withoutMasthead => 'No masthead';
+
+  @override
+  String get lengthRow => 'Length';
+
+  @override
+  String aboutMm(int mm) {
+    return 'about $mm mm';
+  }
+
+  @override
+  String get noteHint => 'Write here';
+
+  @override
+  String get listTitleHint => 'List title';
+
+  @override
+  String get itemHint => 'Item';
+
+  @override
+  String get qrHint => 'Text or link';
+
+  @override
+  String get qrCaptionHint => 'Caption, optional';
 }

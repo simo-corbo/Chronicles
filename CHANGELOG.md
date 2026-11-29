@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- app: home and print screen redrawn to match the design canvas (Oggi and Stampa boards): flat type-and-rules front page; printing starts directly, no receipt preview.
+- app: every main screen redrawn as on the design canvas (Oggi, Stampa, Menabò, Giochi, Scrivi): type and rules, no perspective sheet, no receipt preview; the edition is shown as a drawn scale diagram.
+- app: quick prints — note (title, label, text, quote paragraphs), list, QR — with optional masthead; game of the day printable alone.
 - app: layout, settings and game choice kept on the device.
 - printing: print jobs can be cancelled between writes (`PrintCancelled`); the transport is always closed.
 - app: receipt renderer (dart:ui → 1-bit), one renderer per block with compact variants, fit to max length, receipt strings IT/EN.

@@ -388,4 +388,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gameWordSearchShort => 'Parole nascoste';
+
+  @override
+  String get styleTitle => 'Titolo';
+
+  @override
+  String get styleLabel => 'Etichetta';
+
+  @override
+  String get styleText => 'Testo';
+
+  @override
+  String get styleQuote => 'Citazione';
+
+  @override
+  String get styleRow => 'Stile';
+
+  @override
+  String get withMasthead => 'Con testata';
+
+  @override
+  String get withoutMasthead => 'Senza testata';
+
+  @override
+  String get lengthRow => 'Lunghezza';
+
+  @override
+  String aboutMm(int mm) {
+    return 'circa $mm mm';
+  }
+
+  @override
+  String get noteHint => 'Scrivere qui';
+
+  @override
+  String get listTitleHint => 'Titolo della lista';
+
+  @override
+  String get itemHint => 'Voce';
+
+  @override
+  String get qrHint => 'Testo o link';
+
+  @override
+  String get qrCaptionHint => 'Didascalia, facoltativa';
 }

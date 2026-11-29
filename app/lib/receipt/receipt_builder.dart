@@ -163,10 +163,10 @@ class ReceiptBuilder {
 
   /// A QR code with [module] dots per module, at the right edge, starting at [top].
   /// Returns its size in dots.
-  double qrAt(String data, double top, {double module = 2}) {
+  double qrAt(String data, double top, {double module = 2, bool centered = false}) {
     final qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.L));
     final size = qr.moduleCount * module;
-    final x = width - type.margin - size;
+    final x = centered ? ((width - size) / 2).roundToDouble() : width - type.margin - size;
     final paint = Paint()..color = _ink;
     for (var r = 0; r < qr.moduleCount; r++) {
       for (var c = 0; c < qr.moduleCount; c++) {
