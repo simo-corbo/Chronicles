@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/modules.dart';
-import '../../core/paper/paper_sheet.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/names.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/games_state.dart';
+import '../../state/print_state.dart';
+import '../print/print_screen.dart';
 import 'sudoku_grid.dart';
 
+/// Games, as drawn on the "Giochi" board: today's sudoku beside its controls, the
+/// chess problem, local records, and the other games as a leader list.
 class GamesScreen extends ConsumerWidget {
   const GamesScreen({super.key});
 
@@ -17,50 +21,260 @@ class GamesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final sudoku = ref.watch(dailySudokuProvider);
     final shared = ref.watch(sharedGameProvider);
+    final now = DateTime.now();
+    final number = now.difference(DateTime(now.year)).inDays + 1;
+    final date = DateFormat('EEEE d MMMM', locale).format(now);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
-      children: [
-        PageTitle(l.games),
-        const SizedBox(height: 18),
-        const Rule(thickness: 3),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _Folio(left: date, right: 'N. $number'),
+        const SizedBox(height: 12),
+        Text(l.games, style: TextStyles.headline(p, size: 40)),
         const SizedBox(height: 14),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 150, child: PaperSheet(lift: 0.6, padding: const EdgeInsets.all(4), child: SudokuGrid(puzzle: sudoku.puzzle))),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Kicker(l.gameOfTheDay, color: p.crimson),
-              const SizedBox(height: 4),
-              Text(l.gameSudoku, style: TextStyles.title(p)),
-              const SizedBox(height: 10),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: true, label: Text(l.sameForEveryone, style: const TextStyle(fontSize: 11))),
-                  ButtonSegment(value: false, label: Text(l.onlyForMe, style: const TextStyle(fontSize: 11))),
-                ],
-                selected: {shared},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) => ref.read(sharedGameProvider.notifier).set(s.first),
-                style: SegmentedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(),
-                  selectedBackgroundColor: p.cobalt,
-                  selectedForegroundColor: Colors.white,
-                  side: BorderSide(color: p.cobalt, width: 1.5),
-                ),
+
+        // Game of the day.
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ink, width: 3), bottom: BorderSide(color: p.ink))),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(width: 150, color: Colors.white, padding: const EdgeInsets.all(4), child: SudokuGrid(puzzle: sudoku.puzzle)),
               ),
-              const SizedBox(height: 10),
-              FilledButton(onPressed: () {}, child: Text(l.print.toUpperCase())),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Kicker(l.gameOfTheDay, color: p.crimson),
+                  const SizedBox(height: 4),
+                  Text(l.sudokuNumber(number), style: TextStyles.title(p, size: 24).copyWith(height: 1.05)),
+                  const SizedBox(height: 4),
+                  Row(children: [
+                    Text(l.difficulty, style: TextStyles.body(p, size: 12.5, color: p.inkSoft)),
+                    const SizedBox(width: 2),
+                    _Dots(filled: sudoku.level.index + 1),
+                  ]),
+                  const SizedBox(height: 10),
+                  _Choice(
+                    left: l.sameForEveryone,
+                    right: l.onlyForMe,
+                    leftSelected: shared,
+                    onChanged: (left) => ref.read(sharedGameProvider.notifier).set(left),
+                  ),
+                  const SizedBox(height: 10),
+                  const Spacer(),
+                  FilledButton(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PrintScreen(source: renderedGameProvider))),
+                    child: Text(l.print.toUpperCase()),
+                  ),
+                  const SizedBox(height: 6),
+                  // Photo check is a later module: the button is drawn, switched off.
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: null,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      CustomPaint(size: const Size.square(15), painter: _ScanGlyph(p.inkSoft)),
+                      const SizedBox(width: 8),
+                      Text(l.verify.toUpperCase()),
+                    ]),
+                  ),
+                ]),
+              ),
             ]),
           ),
-        ]),
-        const SizedBox(height: 22),
+        ),
+
+        // Chess, coming soon.
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(width: 112, color: Colors.white, padding: const EdgeInsets.all(4), child: const _ChessDiagram()),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Kicker(l.chess),
+                const SizedBox(height: 4),
+                Text(l.mateInTwo, style: TextStyles.title(p, size: 22).copyWith(height: 1.05)),
+                const SizedBox(height: 4),
+                Text(l.chessNote, style: TextStyles.body(p, size: 12.5, color: p.inkSoft).copyWith(height: 1.35)),
+                const SizedBox(height: 10),
+                const ComingSoonTag(),
+              ]),
+            ),
+          ]),
+        ),
+
+        // Local records: kept on this phone only.
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Flexible(child: Text.rich(TextSpan(style: TextStyles.body(p, size: 13, color: p.inkSoft), children: [
+              TextSpan(text: '${l.streak} '),
+              TextSpan(text: '—', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600)),
+              TextSpan(text: '    ${l.bestSudoku} '),
+              TextSpan(text: '—', style: TextStyle(color: p.ink, fontWeight: FontWeight.w600)),
+            ]))),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(l.onThisPhone.toUpperCase(),
+                  textAlign: TextAlign.right, style: TextStyles.kicker(p, size: 9.5).copyWith(letterSpacing: 1.33)),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 12),
         SectionHeader(l.otherGames),
-        for (final m in Modules.ofKind(ModuleKind.game).where((m) => m != Modules.sudoku && m != Modules.photoCheck))
+        const SizedBox(height: 2),
+        for (final m in Modules.ofKind(ModuleKind.game).where((m) => m != Modules.sudoku && m != Modules.photoCheck && m != Modules.chess))
           LeaderRow(label: l.moduleName(m.id), dimmed: !m.isAvailable, value: m.isAvailable ? const SizedBox() : const ComingSoonTag()),
-      ],
+      ]),
     );
   }
+}
+
+class _Folio extends StatelessWidget {
+  const _Folio({required this.left, required this.right});
+  final String left;
+  final String right;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final style = TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47);
+    return Container(
+      height: 36,
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+      child: Row(children: [Text(left.toUpperCase(), style: style), const Spacer(), Text(right, style: style)]),
+    );
+  }
+}
+
+/// Difficulty as filled and empty rings.
+class _Dots extends StatelessWidget {
+  const _Dots({required this.filled});
+  final int filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < 3; i++)
+        Container(
+          width: 6,
+          height: 6,
+          margin: const EdgeInsets.only(left: 3),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: i < filled ? p.ink : null, border: Border.all(color: p.ink)),
+        ),
+    ]);
+  }
+}
+
+/// Two-way choice outlined in cobalt, the selected half filled.
+class _Choice extends StatelessWidget {
+  const _Choice({required this.left, required this.right, required this.leftSelected, required this.onChanged});
+  final String left;
+  final String right;
+  final bool leftSelected;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    Widget half(String label, bool selected, bool value) => Expanded(
+          child: Semantics(
+            inMutuallyExclusiveGroup: true,
+            checked: selected,
+            button: true,
+            child: GestureDetector(
+              onTap: () => onChanged(value),
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                height: 32,
+                alignment: Alignment.center,
+                color: selected ? p.cobalt : null,
+                child: Text(label.toUpperCase(),
+                    textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: selected ? Colors.white : p.cobalt).copyWith(letterSpacing: 1.2)),
+              ),
+            ),
+          ),
+        );
+    return Container(
+      decoration: BoxDecoration(border: Border.all(color: p.cobalt, width: 1.5)),
+      child: Row(children: [half(left, leftSelected, true), half(right, !leftSelected, false)]),
+    );
+  }
+}
+
+/// The chess problem as a printed diagram (always ink on white).
+class _ChessDiagram extends StatelessWidget {
+  const _ChessDiagram();
+
+  static const _position = {
+    (0, 6): '♚', (1, 5): '♟', (1, 6): '♟', (1, 7): '♟', (2, 4): '♞', (4, 2): '♗',
+    (5, 5): '♘', (6, 5): '♙', (6, 6): '♙', (6, 7): '♙', (7, 3): '♕', (7, 6): '♔',
+  };
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(border: Border.all(color: const Color(0xFF141311), width: 1.5)),
+          child: Column(children: [
+            for (var r = 0; r < 8; r++)
+              Expanded(
+                child: Row(children: [
+                  for (var c = 0; c < 8; c++)
+                    Expanded(
+                      child: Container(
+                        color: (r + c).isOdd ? const Color(0xFFB9B1A1) : Colors.white,
+                        alignment: Alignment.center,
+                        child: Text(_position[(r, c)] ?? '', style: const TextStyle(fontSize: 10, height: 1, color: Color(0xFF141311))),
+                      ),
+                    ),
+                ]),
+              ),
+          ]),
+        ),
+      );
+}
+
+class _ScanGlyph extends CustomPainter {
+  _ScanGlyph(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.square;
+    canvas
+      ..scale(size.width / 24)
+      ..drawPath(
+        Path()
+          ..moveTo(4, 8)
+          ..lineTo(4, 4)
+          ..lineTo(8, 4)
+          ..moveTo(16, 4)
+          ..lineTo(20, 4)
+          ..lineTo(20, 8)
+          ..moveTo(20, 16)
+          ..lineTo(20, 20)
+          ..lineTo(16, 20)
+          ..moveTo(8, 20)
+          ..lineTo(4, 20)
+          ..lineTo(4, 16),
+        paint,
+      )
+      ..drawCircle(const Offset(12, 12), 3, paint);
+  }
+
+  @override
+  bool shouldRepaint(_ScanGlyph old) => old.color != color;
 }

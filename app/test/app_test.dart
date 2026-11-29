@@ -32,7 +32,7 @@ void main() {
 
     await tester.tap(find.text('GIOCHI'));
     await tester.pumpAndSettle();
-    expect(find.text('Sudoku'), findsOneWidget);
+    expect(find.textContaining('Sudoku n.'), findsOneWidget);
     expect(find.text('IN ARRIVO'), findsWidgets, reason: 'other games are coming soon');
   });
 

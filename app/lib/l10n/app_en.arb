@@ -100,5 +100,15 @@
   "detailTomorrow": "Events and forecast",
   "detailBirthdays": "From the calendar",
   "detailDiscord": "Channels and mentions",
-  "detailNotion": "Chosen pages"
+  "detailNotion": "Chosen pages",
+  "sudokuNumber": "Sudoku no. {n}",
+  "difficulty": "Difficulty",
+  "verify": "Check",
+  "chess": "Chess",
+  "mateInTwo": "Mate in two",
+  "chessNote": "White to move · solution in tomorrow's print",
+  "streak": "Streak",
+  "bestSudoku": "Best sudoku",
+  "onThisPhone": "Only on this phone",
+  "gameWordSearchShort": "Word search"
 }

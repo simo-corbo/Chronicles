@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../receipt/edition_renderer.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
 
@@ -11,7 +12,10 @@ import '../../state/printer_state.dart';
 /// state, a millimetre ruler filling in cobalt and a single command. Opening the
 /// screen starts the job: there is no intermediate preview step.
 class PrintScreen extends ConsumerStatefulWidget {
-  const PrintScreen({super.key});
+  const PrintScreen({super.key, this.source});
+
+  /// What to print; the morning edition by default.
+  final FutureProvider<RenderedEdition>? source;
 
   @override
   ConsumerState<PrintScreen> createState() => _PrintScreenState();
@@ -24,10 +28,12 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _start());
   }
 
+  FutureProvider<RenderedEdition> get _source => widget.source ?? renderedEditionProvider;
+
   Future<void> _start() async {
     final controller = ref.read(printControllerProvider.notifier)..reset();
     try {
-      final edition = await ref.read(renderedEditionProvider.future);
+      final edition = await ref.read(_source.future);
       if (mounted) await controller.print(edition.bitmap);
     } on Object catch (e) {
       controller.fail(e);
@@ -45,7 +51,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
     final l = AppLocalizations.of(context);
     final status = ref.watch(printControllerProvider);
     final printer = ref.watch(printersProvider).current;
-    final totalMm = ref.watch(renderedEditionProvider).whenOrNull(data: (e) => e.lengthMm.round());
+    final totalMm = ref.watch(_source).whenOrNull(data: (e) => e.lengthMm.round());
     final day = DateTime.now();
     final number = day.difference(DateTime(day.year)).inDays + 1;
 

@@ -242,5 +242,22 @@
   "detailTomorrow": "Impegni e previsioni",
   "detailBirthdays": "Dal calendario",
   "detailDiscord": "Canali e menzioni",
-  "detailNotion": "Pagine scelte"
+  "detailNotion": "Pagine scelte",
+  "sudokuNumber": "Sudoku n. {n}",
+  "@sudokuNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "difficulty": "Difficoltà",
+  "verify": "Verifica",
+  "chess": "Scacchi",
+  "mateInTwo": "Matto in due",
+  "chessNote": "Muove il bianco · soluzione sulla stampa di domani",
+  "streak": "Serie",
+  "bestSudoku": "Miglior sudoku",
+  "onThisPhone": "Solo su questo telefono",
+  "gameWordSearchShort": "Parole nascoste"
 }

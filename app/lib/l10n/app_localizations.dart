@@ -703,6 +703,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pagine scelte'**
   String get detailNotion;
+
+  /// No description provided for @sudokuNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Sudoku n. {n}'**
+  String sudokuNumber(int n);
+
+  /// No description provided for @difficulty.
+  ///
+  /// In it, this message translates to:
+  /// **'Difficoltà'**
+  String get difficulty;
+
+  /// No description provided for @verify.
+  ///
+  /// In it, this message translates to:
+  /// **'Verifica'**
+  String get verify;
+
+  /// No description provided for @chess.
+  ///
+  /// In it, this message translates to:
+  /// **'Scacchi'**
+  String get chess;
+
+  /// No description provided for @mateInTwo.
+  ///
+  /// In it, this message translates to:
+  /// **'Matto in due'**
+  String get mateInTwo;
+
+  /// No description provided for @chessNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Muove il bianco · soluzione sulla stampa di domani'**
+  String get chessNote;
+
+  /// No description provided for @streak.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie'**
+  String get streak;
+
+  /// No description provided for @bestSudoku.
+  ///
+  /// In it, this message translates to:
+  /// **'Miglior sudoku'**
+  String get bestSudoku;
+
+  /// No description provided for @onThisPhone.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo su questo telefono'**
+  String get onThisPhone;
+
+  /// No description provided for @gameWordSearchShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole nascoste'**
+  String get gameWordSearchShort;
 }
 
 class _AppLocalizationsDelegate

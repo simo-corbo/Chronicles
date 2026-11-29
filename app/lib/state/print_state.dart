@@ -1,3 +1,4 @@
+import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:chronicles_printing/chronicles_printing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +20,20 @@ final renderedEditionProvider = FutureProvider<RenderedEdition>((ref) async {
     data: data,
     layout: ref.watch(editionLayoutProvider),
     catalogue: ref.watch(catalogueProvider),
+    profile: ref.watch(paperProfileProvider),
+    strings: ReceiptStrings.of(ref.watch(editionSettingsProvider).receiptLanguage),
+    now: ref.watch(clockProvider)(),
+  );
+});
+
+/// The game of the day alone, with masthead and footer: what "Stampa" in Giochi prints.
+final renderedGameProvider = FutureProvider<RenderedEdition>((ref) async {
+  final data = await ref.watch(editionDataProvider.future);
+  final catalogue = ref.watch(catalogueProvider);
+  return renderEdition(
+    data: data,
+    layout: EditionLayout(slots: [for (final id in const ['masthead', 'game', 'footer']) BlockSlot(blockId: id, enabled: true)]),
+    catalogue: catalogue,
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(ref.watch(editionSettingsProvider).receiptLanguage),
     now: ref.watch(clockProvider)(),

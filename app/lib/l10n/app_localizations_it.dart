@@ -356,4 +356,36 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get detailNotion => 'Pagine scelte';
+
+  @override
+  String sudokuNumber(int n) {
+    return 'Sudoku n. $n';
+  }
+
+  @override
+  String get difficulty => 'Difficoltà';
+
+  @override
+  String get verify => 'Verifica';
+
+  @override
+  String get chess => 'Scacchi';
+
+  @override
+  String get mateInTwo => 'Matto in due';
+
+  @override
+  String get chessNote => 'Muove il bianco · soluzione sulla stampa di domani';
+
+  @override
+  String get streak => 'Serie';
+
+  @override
+  String get bestSudoku => 'Miglior sudoku';
+
+  @override
+  String get onThisPhone => 'Solo su questo telefono';
+
+  @override
+  String get gameWordSearchShort => 'Parole nascoste';
 }

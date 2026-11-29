@@ -36,7 +36,7 @@ class _GridPainter extends CustomPainter {
     for (var i = 0; i < 81; i++) {
       if (puzzle[i] == 0) continue;
       final tp = TextPainter(
-        text: TextSpan(text: '${puzzle[i]}', style: TextStyle(fontFamily: Fonts.text, fontWeight: FontWeight.w700, fontSize: cell * 0.62, color: ink)),
+        text: TextSpan(text: '${puzzle[i]}', style: TextStyle(fontFamily: Fonts.text, fontWeight: FontWeight.w600, fontSize: cell * 0.66, color: ink)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset((i % 9) * cell + (cell - tp.width) / 2, (i ~/ 9) * cell + (cell - tp.height) / 2));
