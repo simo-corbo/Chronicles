@@ -82,6 +82,27 @@ void main() {
     expect(empty.bitmap.height, lessThan(full.bitmap.height));
   });
 
+  testWidgets('tomorrow and birthdays print when they have something, and are cut before the agenda', (tester) async {
+    final base = sample(day);
+    final extra = EditionData(
+      date: base.date,
+      title: base.title,
+      weather: base.weather,
+      news: base.news,
+      onThisDay: base.onThisDay,
+      sudoku: base.sudoku,
+      sources: base.sources,
+      birthdays: const ['Anna', 'Luca'],
+      tomorrowWeather: base.weather.first,
+      tomorrowEvents: [CalendarEvent(title: 'Dentista', start: DateTime(2026, 11, 30, 9), end: DateTime(2026, 11, 30, 10))],
+    );
+    final plain = (await tester.runAsync(() => render(base)))!;
+    final full = (await tester.runAsync(() => render(extra, maxMm: 2000)))!;
+    expect(full.bitmap.height, greaterThan(plain.bitmap.height));
+    final tight = (await tester.runAsync(() => render(extra, maxMm: (plain.lengthMm * 0.8).round())))!;
+    expect(tight.reductions.map((r) => r.blockId), isNot(contains('agenda')));
+  });
+
   testWidgets('prints the rendered bitmap as ESC/POS and can be stopped', (tester) async {
     final edition = (await tester.runAsync(() => render(sample(day))))!;
     final transport = RecordingTransport();

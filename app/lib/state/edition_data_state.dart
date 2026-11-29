@@ -54,6 +54,30 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <Reminder>[],
   );
 
+  final next = start.add(const Duration(days: 1));
+  final wantTomorrow = enabled.contains(Blocks.tomorrow.id);
+  final tomorrowEvents = safe(
+    wantTomorrow,
+    () async => MergedAgenda(await ref.read(agendaSourcesProvider.future)).events(next, next.add(const Duration(days: 1))),
+    <CalendarEvent>[],
+  );
+  final tomorrowWeather = safe<DayWeather?>(
+    wantTomorrow && settings.places.isNotEmpty,
+    () => ref.read(weatherSourceProvider).day(settings.places.first, next),
+    null,
+  );
+  final birthdays = safe(
+    enabled.contains(Blocks.birthdays.id),
+    () async {
+      final events = await MergedAgenda(await ref.read(birthdaySourcesProvider.future)).events(start, next);
+      return [
+        for (final name in {for (final e in events) birthdayName(e.title)})
+          if (name.isNotEmpty) name,
+      ];
+    },
+    <String>[],
+  );
+
   final mail = safe(
     enabled.contains(Blocks.mail.id),
     () async => [
@@ -64,6 +88,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <MailSummary>[],
   );
 
+  final tw = await tomorrowWeather;
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   return EditionData(
     date: day,
@@ -78,8 +103,11 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     sudoku: enabled.contains(Blocks.game.id) ? ref.watch(dailySudokuProvider) : null,
     previousSudoku: enabled.contains(Blocks.game.id) ? ref.watch(previousSudokuProvider) : null,
     mail: await mail,
+    tomorrowEvents: await tomorrowEvents,
+    tomorrowWeather: tw,
+    birthdays: await birthdays,
     sources: [
-      if (w.isNotEmpty) 'Open-Meteo',
+      if (w.isNotEmpty || tw != null) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},
       if (f != null || o.isNotEmpty) 'Wikipedia',
     ],

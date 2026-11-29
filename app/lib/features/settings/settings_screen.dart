@@ -101,6 +101,16 @@ class SettingsScreen extends ConsumerWidget {
               hint: l.commaSeparated,
             ),
           ),
+          SettingsRow(
+            label: l.birthdayCalendars,
+            value: settings.birthdayCalendars.join(', '),
+            onTap: () => editText(
+              l.birthdayCalendars,
+              settings.birthdayCalendars.join(', '),
+              (v) => s.update((x) => x.copyWith(birthdayCalendars: [for (final c in v.split(',')) if (c.trim().isNotEmpty) c.trim()])),
+              hint: l.commaSeparated,
+            ),
+          ),
         ]),
         SettingsGroup(title: l.settingsWikipedia, children: [
           SettingsRow(

@@ -63,6 +63,14 @@ void main() {
     });
   });
 
+  test('birthday names', () {
+    expect(birthdayName('Compleanno di Ada Rossi'), 'Ada Rossi');
+    expect(birthdayName("Ada Rossi's Birthday"), 'Ada Rossi');
+    expect(birthdayName('Ada Rossi’s 30th Birthday'), 'Ada Rossi');
+    expect(birthdayName('Ada Rossi - Compleanno'), 'Ada Rossi');
+    expect(birthdayName('Ada Rossi'), 'Ada Rossi');
+  });
+
   test('sender names', () {
     expect(senderName('"Ada Lovelace" <ada@example.com>'), 'Ada Lovelace');
     expect(senderName('Bob <bob@example.com>'), 'Bob');

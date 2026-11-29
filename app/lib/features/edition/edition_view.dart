@@ -31,6 +31,8 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'weather' => data.weather.isEmpty ? null : _weather(data, s),
       'agenda' => _agenda(data, s),
       'reminders' => data.reminders.isEmpty ? null : _reminders(data, s),
+      'birthdays' => data.birthdays.isEmpty ? null : _birthdays(data, s),
+      'tomorrow' => data.tomorrowWeather == null && data.tomorrowEvents.isEmpty ? null : _tomorrow(data, s),
       'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s),
       'wikipedia' => data.featured == null && data.onThisDay.isEmpty ? null : _wikipedia(data, s),
       'game' => data.sudoku == null ? null : _game(data, s),
@@ -156,6 +158,47 @@ Widget _agenda(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment:
           ]),
         ),
     ]);
+
+Widget _birthdays(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['birthdays']),
+      Text(s['birthdayToday'], style: Paper.body(11.5).copyWith(color: Paper.soft)),
+      const SizedBox(height: 4),
+      for (final name in data.birthdays.take(6)) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(name, style: Paper.head(15.5))),
+    ]);
+
+Widget _tomorrow(EditionData data, ReceiptStrings s) {
+  final day = data.date.add(const Duration(days: 1));
+  final w = data.tomorrowWeather;
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}'),
+    if (w != null)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          CustomPaint(size: const Size(24, 24), painter: _Icon(w.code, 24)),
+          const SizedBox(width: 8),
+          Text('${w.maxTemperature}° / ${w.minTemperature}°', style: Paper.body(14).copyWith(fontWeight: FontWeight.w700)),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              '${s.weatherName(w.code)}${w.rainProbability >= 30 ? ' · ${s['rain']} ${w.rainProbability}%' : ''}',
+              textAlign: TextAlign.right,
+              style: Paper.body(11.5).copyWith(color: Paper.soft),
+            ),
+          ),
+        ]),
+      ),
+    if (data.tomorrowEvents.isEmpty) Text(s['freeDay'], style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    for (final e in data.tomorrowEvents.take(4))
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: Paper.body(12).copyWith(fontWeight: FontWeight.w700))),
+          Expanded(child: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(12.5))),
+        ]),
+      ),
+  ]);
+}
 
 Widget _reminders(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(s['reminders']),

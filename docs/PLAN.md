@@ -12,14 +12,14 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Main screens; quick prints (note, list, QR).
 - Home with the 3D newspaper (open by drag, vector preview of the edition, folds while printing); 3D printer in the print sheet; sheets, 2.5D transitions, modern theme.
 - First-run setup (name, calendar/reminders, accounts, weather, printer).
+- Tomorrow and birthdays blocks.
 - Google and Microsoft sign-in (PKCE, tokens in the Keychain), their calendars in the agenda, Posta block.
 - Settings; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Tomorrow and birthdays blocks.**
-2. **First real-printer test** (PM290C over Bluetooth).
+1. **First real-printer test** (PM290C over Bluetooth).
 
 Not needed for now: morning reminder.
 

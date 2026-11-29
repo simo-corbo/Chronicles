@@ -20,13 +20,15 @@ class ReceiptContext {
 /// empty list means "nothing to print today" and the block is skipped.
 typedef BlockRenderer = List<ReceiptPart> Function(EditionData data, ReceiptContext ctx);
 
-/// Block id → renderer. Blocks without data sources yet (birthdays, tomorrow, Discord)
-/// are simply absent until their module lands.
+/// Block id → renderer. Blocks without data sources yet (Discord) are simply absent
+/// until their module lands.
 const Map<String, BlockRenderer> blockRenderers = {
   'masthead': renderMasthead,
   'weather': renderWeather,
   'agenda': renderAgenda,
   'reminders': renderReminders,
+  'birthdays': renderBirthdays,
+  'tomorrow': renderTomorrow,
   'news': renderNews,
   'wikipedia': renderWikipedia,
   'game': renderGame,
@@ -156,6 +158,68 @@ List<ReceiptPart> renderReminders(EditionData data, ReceiptContext ctx) {
   }
 
   return [variant(6), if (data.reminders.length > 3) variant(3)];
+}
+
+/// Today's birthdays: one name per line, or all on one line when space is short.
+List<ReceiptPart> renderBirthdays(EditionData data, ReceiptContext ctx) {
+  if (data.birthdays.isEmpty) return const [];
+  final s = ctx.strings;
+  ReceiptPart variant({required bool list}) {
+    final b = ReceiptBuilder(ctx.width)..section(s['birthdays']);
+    b
+      ..text(s['birthdayToday'], b.bodyStyle(b.type.small + 1))
+      ..gap(3);
+    if (list) {
+      for (final name in data.birthdays.take(6)) {
+        b
+          ..text(name, b.headlineStyle(b.type.body + 2), maxLines: 1)
+          ..gap(3);
+      }
+    } else {
+      b.text(data.birthdays.join(' · '), b.headlineStyle(b.type.body), maxLines: 2);
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(list: true), if (data.birthdays.length > 1) variant(list: false)];
+}
+
+/// Tomorrow at a glance: the weather of the first place and the first events.
+List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
+  final w = data.tomorrowWeather, events = data.tomorrowEvents;
+  if (w == null && events.isEmpty) return const [];
+  final s = ctx.strings;
+  final day = data.date.add(const Duration(days: 1));
+  ReceiptPart variant(int max) {
+    final b = ReceiptBuilder(ctx.width)..section(s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}');
+    final m = b.type.margin;
+    if (w != null) {
+      const icon = 26.0;
+      final top = b.y;
+      drawWeatherIcon(b.canvas, w.code, Offset(m, top), icon);
+      final t = b.measure('${w.maxTemperature}° / ${w.minTemperature}°', b.bodyStyle(b.type.body + 2, 700));
+      b.paintText(t, Offset(m + icon + 10, top + (icon - t.height) / 2));
+      final rain = w.rainProbability >= 30 ? ' · ${s['rain']} ${w.rainProbability}%' : '';
+      final desc = b.measure('${s.weatherName(w.code)}$rain', b.bodyStyle(b.type.small + 1));
+      b.paintText(desc, Offset(ctx.width - m - desc.width, top + (icon - desc.height) / 2));
+      b
+        ..y = top + icon
+        ..gap(6);
+    }
+    if (events.isEmpty) {
+      b.text(s['freeDay'], b.bodyStyle());
+    }
+    for (final e in events.take(max)) {
+      b
+        ..columns(e.allDay ? s['allDay'].toUpperCase() : _hm(e.start), e.allDay ? b.labelStyle(b.type.small) : b.bodyStyle(b.type.body, 700), 74, e.title,
+            b.bodyStyle(), maxLines: 1)
+        ..gap(4);
+    }
+    if (events.length > max && max > 0) b.text('+${events.length - max}', b.bodyStyle(b.type.small));
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(4), if (events.length > 1) variant(1), if (w != null && events.isNotEmpty) variant(0)];
 }
 
 List<ReceiptPart> renderNews(EditionData data, ReceiptContext ctx) {

@@ -1519,6 +1519,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Collegato: {email}'**
   String obLinked(String email);
+
+  /// No description provided for @birthdayCalendars.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari dei compleanni'**
+  String get birthdayCalendars;
 }
 
 class _AppLocalizationsDelegate

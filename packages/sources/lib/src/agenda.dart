@@ -73,3 +73,13 @@ class MergedAgenda {
     return a.start.compareTo(b.start);
   }
 }
+
+/// A birthday calendar entry reduced to the name: "Compleanno di Ada Rossi",
+/// "Ada Rossi's Birthday", "Ada Rossi's 30th Birthday" → "Ada Rossi".
+String birthdayName(String title) {
+  var t = title.trim();
+  t = t.replaceFirst(RegExp(r'^(compleanno di|buon compleanno|birthday of|birthday:)\s+', caseSensitive: false), '');
+  t = t.replaceFirst(RegExp(r"[’']s?\s+(\d+\w*\s+)?birthday$", caseSensitive: false), '');
+  t = t.replaceFirst(RegExp(r'\s*[-–—:]\s*(compleanno|birthday)$', caseSensitive: false), '');
+  return t.trim();
+}

@@ -811,4 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String obLinked(String email) {
     return 'Linked: $email';
   }
+
+  @override
+  String get birthdayCalendars => 'Birthday calendars';
 }

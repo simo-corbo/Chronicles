@@ -85,9 +85,12 @@ class DeviceAgenda implements AgendaSource, ReminderSource {
 /// Keeps only the calendars meant for the agenda (birthdays and holidays have their own
 /// places on the receipt), matching by name as the Python edition did.
 class FilteredAgenda implements AgendaSource {
-  FilteredAgenda(this.inner, {required this.excludedNames});
+  FilteredAgenda(this.inner, {this.excludedNames = const [], this.onlyNames});
   final AgendaSource inner;
   final List<String> excludedNames;
+
+  /// When set, only calendars matching one of these names (the birthdays block).
+  final List<String>? onlyNames;
 
   @override
   String get provider => inner.provider;
@@ -98,7 +101,11 @@ class FilteredAgenda implements AgendaSource {
   @override
   Future<List<CalendarEvent>> events(DateTime from, DateTime to, {Set<String>? calendarIds}) async {
     final all = await inner.events(from, to, calendarIds: calendarIds);
-    bool excluded(String? name) => name != null && excludedNames.any((x) => name.toLowerCase().contains(x.toLowerCase()));
-    return [for (final e in all) if (!excluded(e.calendar)) e];
+    bool matches(String? name, List<String> names) => name != null && names.any((x) => name.toLowerCase().contains(x.toLowerCase()));
+    final only = onlyNames;
+    return [
+      for (final e in all)
+        if (only == null ? !matches(e.calendar, excludedNames) : matches(e.calendar, only)) e,
+    ];
   }
 }

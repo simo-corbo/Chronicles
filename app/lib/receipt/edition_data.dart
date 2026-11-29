@@ -17,6 +17,9 @@ class EditionData {
     this.sudoku,
     this.previousSudoku,
     this.mail = const [],
+    this.tomorrowEvents = const [],
+    this.tomorrowWeather,
+    this.birthdays = const [],
     this.sources = const [],
   });
 
@@ -40,6 +43,13 @@ class EditionData {
 
   /// Unread mail per linked account (sender and subject only).
   final List<MailSummary> mail;
+
+  /// Tomorrow: the agenda and the weather of the first place.
+  final List<CalendarEvent> tomorrowEvents;
+  final DayWeather? tomorrowWeather;
+
+  /// Names of today's birthdays.
+  final List<String> birthdays;
 
   /// Credits printed in the footer.
   final List<String> sources;
@@ -72,6 +82,7 @@ class ReceiptStrings {
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
       'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
     },
     {
@@ -91,6 +102,7 @@ class ReceiptStrings {
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
       'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
     },
     {

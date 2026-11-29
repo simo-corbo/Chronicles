@@ -20,6 +20,7 @@ class EditionSettings {
     this.onThisDayLanguage = 'it',
     this.reminderList = 'Chronicles',
     this.excludedCalendars = const ['Birthdays', 'Compleanni', 'Festività', 'Holidays'],
+    this.birthdayCalendars = const ['Birthdays', 'Compleanni'],
   });
 
   final String title;
@@ -41,6 +42,9 @@ class EditionSettings {
   /// Calendars kept out of the agenda (matched by name).
   final List<String> excludedCalendars;
 
+  /// Calendars whose events are birthdays (matched by name, like the exclusions).
+  final List<String> birthdayCalendars;
+
   EditionSettings copyWith({
     String? title,
     String? reader,
@@ -52,6 +56,7 @@ class EditionSettings {
     String? onThisDayLanguage,
     String? reminderList,
     List<String>? excludedCalendars,
+    List<String>? birthdayCalendars,
   }) =>
       EditionSettings(
         title: title ?? this.title,
@@ -64,6 +69,7 @@ class EditionSettings {
         onThisDayLanguage: onThisDayLanguage ?? this.onThisDayLanguage,
         reminderList: reminderList ?? this.reminderList,
         excludedCalendars: excludedCalendars ?? this.excludedCalendars,
+        birthdayCalendars: birthdayCalendars ?? this.birthdayCalendars,
       );
 
   Map<String, Object?> toJson() => {
@@ -78,6 +84,7 @@ class EditionSettings {
         'onThisDayLanguage': onThisDayLanguage,
         'reminderList': reminderList,
         'excludedCalendars': excludedCalendars,
+        'birthdayCalendars': birthdayCalendars,
       };
 
   /// Missing fields keep their defaults, so older saved settings still load.
@@ -96,6 +103,7 @@ class EditionSettings {
       onThisDayLanguage: json['onThisDayLanguage'] as String? ?? d.onThisDayLanguage,
       reminderList: json['reminderList'] as String? ?? d.reminderList,
       excludedCalendars: list('excludedCalendars')?.cast<String>() ?? d.excludedCalendars,
+      birthdayCalendars: list('birthdayCalendars')?.cast<String>() ?? d.birthdayCalendars,
     );
   }
 }

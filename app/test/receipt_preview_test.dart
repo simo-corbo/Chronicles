@@ -67,11 +67,27 @@ void main() {
         onThisDay: const [HistoricalEvent(1917, 'Un evento storico di esempio.'), HistoricalEvent(1969, 'Un secondo evento.')],
         sudoku: Sudoku.forDay(day),
         previousSudoku: Sudoku.forDay(day.subtract(const Duration(days: 3))),
+        birthdays: const ['Anna Bianchi', 'Luca'],
+        tomorrowWeather: const DayWeather(
+          place: Place('Milano', 45.46, 9.19),
+          code: 3,
+          minTemperature: 2,
+          maxTemperature: 8,
+          rainProbability: 40,
+          sunrise: '07:42',
+          sunset: '16:41',
+          parts: [],
+          rainWindows: [],
+        ),
+        tomorrowEvents: [
+          CalendarEvent(title: 'Dentista', start: DateTime(2026, 12, 1, 9), end: DateTime(2026, 12, 1, 10)),
+          CalendarEvent(title: 'Pranzo con Marta', start: DateTime(2026, 12, 1, 13), end: DateTime(2026, 12, 1, 14)),
+        ],
         sources: const ['Open-Meteo', 'ANSA', 'Il Post', 'Wikipedia'],
       );
       final edition = await renderEdition(
         data: data,
-        layout: EditionLayout.defaults(Blocks.catalogue),
+        layout: EditionLayout(slots: EditionLayout.defaults(Blocks.catalogue).slots, maxLengthMm: 900),
         catalogue: Blocks.catalogue,
         profile: Profiles.generic58,
         strings: ReceiptStrings.it,

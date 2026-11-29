@@ -48,15 +48,23 @@ Future<void> requestDeviceAccess(WidgetRef ref) async {
   ref.invalidate(deviceAccessProvider);
 }
 
-/// Agenda providers in use: the phone plus the linked Google and Microsoft accounts.
-/// The same event seen twice (a Google calendar also synced on the phone) is merged.
-final agendaSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
+/// Every calendar source, unfiltered: the phone plus the linked Google and Microsoft accounts.
+final calendarSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
   final access = await ref.watch(deviceAccessProvider.future);
+  return [if (access.calendar) ref.watch(deviceAgendaProvider), ...ref.watch(accountAgendasProvider)];
+});
+
+/// Agenda providers in use, without birthday and holiday calendars. The same event seen
+/// twice (a Google calendar also synced on the phone) is merged by [MergedAgenda].
+final agendaSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
   final settings = ref.watch(editionSettingsProvider);
-  return [
-    if (access.calendar) FilteredAgenda(ref.watch(deviceAgendaProvider), excludedNames: settings.excludedCalendars),
-    for (final source in ref.watch(accountAgendasProvider)) FilteredAgenda(source, excludedNames: settings.excludedCalendars),
-  ];
+  return [for (final s in await ref.watch(calendarSourcesProvider.future)) FilteredAgenda(s, excludedNames: settings.excludedCalendars)];
+});
+
+/// Only the birthday calendars, for the birthdays block.
+final birthdaySourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
+  final settings = ref.watch(editionSettingsProvider);
+  return [for (final s in await ref.watch(calendarSourcesProvider.future)) FilteredAgenda(s, onlyNames: settings.birthdayCalendars)];
 });
 
 /// Reminder providers in use, each with the list to print.

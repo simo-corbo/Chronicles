@@ -55,6 +55,12 @@ void main() {
     expect(events.map((e) => e.title), ['Riunione', 'Ferie']);
   });
 
+  test('birthday calendars only, reduced to names', () async {
+    final agenda = FilteredAgenda(const DeviceAgenda(), onlyNames: const ['Birthdays', 'Compleanni']);
+    final events = await agenda.events(day, day.add(const Duration(days: 1)));
+    expect(events.map((e) => birthdayName(e.title)), ['Anna']);
+  });
+
   test('reads the chosen reminder list', () async {
     final reminders = await const DeviceAgenda().open('Chronicles');
     expect(reminders.single.title, 'Ritirare il pacco');
