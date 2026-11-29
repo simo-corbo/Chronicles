@@ -44,7 +44,7 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Impostazioni'));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Blocchi'));
     await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("Stampa l'edizione"));
+    await tester.tap(find.byWidgetPredicate((w) => w is FilledButton).first);
     // Rendering and the simulated transfer run on real time.
     for (var i = 0; i < 100 && find.text('Fatto').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -70,7 +70,7 @@ void main() {
     expect(find.text('Stampata.'), findsOneWidget);
     await tester.tap(find.text('Fatto'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text("Stampa l'edizione"), findsOneWidget);
+    expect(find.text('Leggi'), findsOneWidget, reason: 'back to the newspaper and its two commands');
   });
 
   testWidgets('works in English too', (tester) async {

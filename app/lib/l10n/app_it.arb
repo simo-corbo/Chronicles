@@ -283,7 +283,7 @@
   "qrCaptionHint": "Didascalia, facoltativa",
   "stop": "Ferma",
   "done": "Fatto",
-  "printedHint": "Stampata · si può strappare la carta",
+  "printedHint": "Si può strappare la carta.",
   "morningEdition": "Edizione del mattino",
   "chipEvents": "{n, plural, =0{Nessun impegno} =1{1 impegno} other{{n} impegni}}",
   "@chipEvents": {
@@ -393,5 +393,33 @@
   "swipeToClose": "Scorri per richiuderlo",
   "printThisEdition": "Stampa questa edizione",
   "nothingToday": "Niente da stampare oggi.",
-  "editHere": "Modifica"
+  "editHere": "Modifica",
+  "read": "Leggi",
+  "foldBack": "Richiudi",
+  "printLength": "Stampa · {cm} cm",
+  "@printLength": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      }
+    }
+  },
+  "dekToday": "Oggi",
+  "dekAnd": "e",
+  "dekWeather": "{t}° e {desc} a {place}",
+  "@dekWeather": {
+    "placeholders": {
+      "t": {
+        "type": "int"
+      },
+      "desc": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "dekGame": "il sudoku",
+  "dekLoading": "L'edizione di oggi si sta preparando…"
 }

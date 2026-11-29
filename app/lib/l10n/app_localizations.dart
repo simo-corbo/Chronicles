@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @printedHint.
   ///
   /// In it, this message translates to:
-  /// **'Stampata · si può strappare la carta'**
+  /// **'Si può strappare la carta.'**
   String get printedHint;
 
   /// No description provided for @morningEdition.
@@ -1237,6 +1237,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Modifica'**
   String get editHere;
+
+  /// No description provided for @read.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggi'**
+  String get read;
+
+  /// No description provided for @foldBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Richiudi'**
+  String get foldBack;
+
+  /// No description provided for @printLength.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa · {cm} cm'**
+  String printLength(String cm);
+
+  /// No description provided for @dekToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get dekToday;
+
+  /// No description provided for @dekAnd.
+  ///
+  /// In it, this message translates to:
+  /// **'e'**
+  String get dekAnd;
+
+  /// No description provided for @dekWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'{t}° e {desc} a {place}'**
+  String dekWeather(int t, String desc, String place);
+
+  /// No description provided for @dekGame.
+  ///
+  /// In it, this message translates to:
+  /// **'il sudoku'**
+  String get dekGame;
+
+  /// No description provided for @dekLoading.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'edizione di oggi si sta preparando…'**
+  String get dekLoading;
 }
 
 class _AppLocalizationsDelegate

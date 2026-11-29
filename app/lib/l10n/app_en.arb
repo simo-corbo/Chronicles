@@ -127,7 +127,7 @@
   "qrCaptionHint": "Caption, optional",
   "stop": "Stop",
   "done": "Done",
-  "printedHint": "Printed · the paper can be torn off",
+  "printedHint": "The paper can be torn off.",
   "morningEdition": "Morning edition",
   "chipEvents": "{n, plural, =0{No events} =1{1 event} other{{n} events}}",
   "chipNews": "{n} news",
@@ -189,5 +189,13 @@
   "swipeToClose": "Swipe to fold it",
   "printThisEdition": "Print this edition",
   "nothingToday": "Nothing to print today.",
-  "editHere": "Edit"
+  "editHere": "Edit",
+  "read": "Read",
+  "foldBack": "Fold",
+  "printLength": "Print · {cm} cm",
+  "dekToday": "Today",
+  "dekAnd": "and",
+  "dekWeather": "{t}° and {desc} in {place}",
+  "dekGame": "the sudoku",
+  "dekLoading": "Today's edition is being prepared…"
 }

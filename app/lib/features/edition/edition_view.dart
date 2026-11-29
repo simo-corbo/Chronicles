@@ -40,13 +40,16 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
 
 /// The page for reading: every enabled block that has something to print, in order.
 class EditionPage extends StatelessWidget {
-  const EditionPage({super.key, required this.data, required this.strings, required this.blocks, this.controller});
+  const EditionPage({super.key, required this.data, required this.strings, required this.blocks, this.controller, this.bottomPadding = 22});
   final EditionData data;
   final ReceiptStrings strings;
 
   /// Enabled block ids in edition order.
   final List<String> blocks;
   final ScrollController? controller;
+
+  /// Room at the end of the page for floating commands.
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -55,7 +58,7 @@ class EditionPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           child: SingleChildScrollView(
             controller: controller,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 22),
+            padding: EdgeInsets.fromLTRB(18, 16, 18, bottomPadding),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final id in blocks) ?blockSection(id, data, strings),
             ]),

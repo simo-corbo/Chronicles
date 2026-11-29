@@ -5,7 +5,6 @@ import '../core/theme/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../state/navigation_state.dart';
 import 'games/games_screen.dart';
-import 'settings/settings_screen.dart';
 import 'today/today_screen.dart';
 import 'write/write_screen.dart';
 
@@ -21,14 +20,14 @@ class Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<Shell> {
   var _previous = 0;
 
-  static const _pages = [TodayScreen(), WriteScreen(), GamesScreen(), SettingsScreen()];
+  static const _pages = [TodayScreen(), WriteScreen(), GamesScreen()];
 
   @override
   Widget build(BuildContext context) {
     final index = ref.watch(tabProvider);
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final tabs = [(l.tabToday, Icons.wb_sunny_outlined, Icons.wb_sunny), (l.tabWrite, Icons.edit_outlined, Icons.edit), (l.tabGames, Icons.grid_view_outlined, Icons.grid_view_rounded), (l.tabSettings, Icons.tune_outlined, Icons.tune_rounded)];
+    final tabs = [(l.tabToday, Icons.wb_sunny_outlined, Icons.wb_sunny), (l.tabWrite, Icons.edit_outlined, Icons.edit), (l.tabGames, Icons.grid_view_outlined, Icons.grid_view_rounded)];
     final direction = index >= _previous ? 1.0 : -1.0;
 
     return Scaffold(

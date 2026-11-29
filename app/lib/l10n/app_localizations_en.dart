@@ -440,7 +440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get done => 'Done';
 
   @override
-  String get printedHint => 'Printed · the paper can be torn off';
+  String get printedHint => 'The paper can be torn off.';
 
   @override
   String get morningEdition => 'Morning edition';
@@ -649,4 +649,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editHere => 'Edit';
+
+  @override
+  String get read => 'Read';
+
+  @override
+  String get foldBack => 'Fold';
+
+  @override
+  String printLength(String cm) {
+    return 'Print · $cm cm';
+  }
+
+  @override
+  String get dekToday => 'Today';
+
+  @override
+  String get dekAnd => 'and';
+
+  @override
+  String dekWeather(int t, String desc, String place) {
+    return '$t° and $desc in $place';
+  }
+
+  @override
+  String get dekGame => 'the sudoku';
+
+  @override
+  String get dekLoading => 'Today\'s edition is being prepared…';
 }

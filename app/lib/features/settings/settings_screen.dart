@@ -16,7 +16,10 @@ import 'printers_sheet.dart';
 /// Settings: grouped rows, each opening a small sheet. Everything here is saved on
 /// the phone only.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.inSheet = false});
+
+  /// Opened as a sheet from the home: shows a close control.
+  final bool inSheet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,9 +41,10 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      controller: inSheet ? PrimaryScrollController.of(context) : null,
+      padding: EdgeInsets.fromLTRB(20, inSheet ? 16 : 0, 20, 24),
       children: [
-        PageHeader(title: l.settings),
+        PageHeader(title: l.settings, onClose: inSheet ? () => Navigator.of(context).pop() : null),
         const SizedBox(height: 16),
         SettingsGroup(title: l.printers, children: [
           SettingsRow(

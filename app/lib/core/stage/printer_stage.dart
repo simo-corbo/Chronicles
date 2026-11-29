@@ -12,7 +12,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 /// The middle turn frame and the first action frame share the same angle, so the
 /// model turns to face the viewer before the action and the switch is seamless.
 class StageModel {
-  const StageModel({required this.folder, required this.action, required this.actionFrames, this.turnFrames = 25, this.restScale = 1.22, this.actionScale = 1.0, this.label = ''});
+  const StageModel({required this.folder, required this.action, required this.actionFrames, this.turnFrames = 25, this.restScale = 1.22, this.actionScale = 1.0, this.anchor = const Alignment(0, 0.75), this.label = ''});
   final String folder;
   final String action;
   final int actionFrames;
@@ -23,13 +23,17 @@ class StageModel {
 
   /// Camera for the action (wider shot: the paper grows, the newspaper opens).
   final double actionScale;
+
+  /// Where the frame sits in its box and the point the camera zooms on: the printer
+  /// stands on the bottom (paper grows upwards), the newspaper lies in the middle.
+  final Alignment anchor;
   final String label;
 
   String turnAsset(int i) => '$folder/turn_${i.toString().padLeft(2, '0')}.webp';
   String actionAsset(int i) => '$folder/${action}_${i.toString().padLeft(2, '0')}.webp';
 
   /// tools/blender/newspaper.py — the home.
-  static const newspaper = StageModel(folder: 'assets/newspaper', action: 'open', actionFrames: 30, restScale: 1.62, actionScale: 1.2, label: 'Il giornale del mattino');
+  static const newspaper = StageModel(folder: 'assets/newspaper', action: 'open', actionFrames: 30, restScale: 1.72, actionScale: 1.22, anchor: Alignment.center, label: 'Il giornale del mattino');
 
   /// tools/blender/animate.py — the print sheet.
   static const printer = StageModel(folder: 'assets/printer', action: 'print', actionFrames: 40, label: 'Stampante');
@@ -127,11 +131,11 @@ class _PrinterStageState extends State<PrinterStage> with SingleTickerProviderSt
     // The render's shadow reaches the frame edges: a radial fade hides the rectangle.
     final image = ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (r) => const RadialGradient(
-        center: Alignment(0, 0.35),
+      shaderCallback: (r) => RadialGradient(
+        center: m.anchor == Alignment.center ? const Alignment(0, 0.05) : const Alignment(0, 0.35),
         radius: 0.72,
-        colors: [Colors.white, Colors.white, Colors.transparent],
-        stops: [0, 0.62, 1],
+        colors: const [Colors.white, Colors.white, Colors.transparent],
+        stops: const [0, 0.62, 1],
       ).createShader(r),
       child: ShaderMask(
         blendMode: BlendMode.dstIn,
@@ -141,13 +145,13 @@ class _PrinterStageState extends State<PrinterStage> with SingleTickerProviderSt
           colors: [Colors.white, Colors.white, Colors.transparent],
           stops: [0, 0.8, 1],
         ).createShader(r),
-        child: Image.asset(asset, fit: BoxFit.contain, alignment: Alignment.bottomCenter, gaplessPlayback: true, excludeFromSemantics: true),
+        child: Image.asset(asset, fit: BoxFit.contain, alignment: m.anchor == Alignment.center ? Alignment.center : Alignment.bottomCenter, gaplessPlayback: true, excludeFromSemantics: true),
       ),
     );
     // At rest the camera is closer; it pulls back when the paper starts to come out.
     final framed = AnimatedScale(
       scale: progress == null ? m.restScale : m.actionScale,
-      alignment: const Alignment(0, 0.15),
+      alignment: m.anchor,
       duration: const Duration(milliseconds: 700),
       curve: Curves.easeInOutCubic,
       child: image,

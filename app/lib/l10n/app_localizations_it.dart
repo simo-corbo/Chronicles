@@ -440,7 +440,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get done => 'Fatto';
 
   @override
-  String get printedHint => 'Stampata · si può strappare la carta';
+  String get printedHint => 'Si può strappare la carta.';
 
   @override
   String get morningEdition => 'Edizione del mattino';
@@ -651,4 +651,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get editHere => 'Modifica';
+
+  @override
+  String get read => 'Leggi';
+
+  @override
+  String get foldBack => 'Richiudi';
+
+  @override
+  String printLength(String cm) {
+    return 'Stampa · $cm cm';
+  }
+
+  @override
+  String get dekToday => 'Oggi';
+
+  @override
+  String get dekAnd => 'e';
+
+  @override
+  String dekWeather(int t, String desc, String place) {
+    return '$t° e $desc a $place';
+  }
+
+  @override
+  String get dekGame => 'il sudoku';
+
+  @override
+  String get dekLoading => 'L\'edizione di oggi si sta preparando…';
 }

@@ -6,7 +6,9 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 
 import '../features/edition/edition_screen.dart';
 import '../state/print_state.dart';
+import '../core/ui/settings_widgets.dart';
 import '../features/print/print_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../state/navigation_state.dart';
 import '../write/draft.dart';
 
@@ -34,7 +36,7 @@ class _DevStartState extends ConsumerState<DevStart> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (devStart == 'settings') {
-        ref.read(tabProvider.notifier).select(3);
+        showSheet<void>(context, const SettingsScreen(inSheet: true));
         return;
       }
       if (devStart == 'games' || devStart.startsWith('write')) {
