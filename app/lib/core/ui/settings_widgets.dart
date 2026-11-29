@@ -38,7 +38,7 @@ class SettingsGroup extends StatelessWidget {
         Container(
           decoration: BoxDecoration(color: p.tint.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(16)),
           clipBehavior: Clip.antiAlias,
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0) Padding(padding: const EdgeInsets.only(left: 16), child: Container(height: 1, color: p.ruleSoft.withValues(alpha: 0.6))),
               children[i],
@@ -75,15 +75,14 @@ class SettingsRow extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(children: [
-              Flexible(
-                flex: 3,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 210),
                 child: Text(label,
                     style: TextStyles.body(p, size: 15.5, color: destructive ? p.crimson : (comingSoon ? p.inkSoft : p.ink)).copyWith(fontWeight: FontWeight.w500)),
               ),
               const SizedBox(width: 12),
               // Values sit flush right, before the chevron.
               Expanded(
-                flex: 2,
                 child: comingSoon
                     ? const Align(alignment: Alignment.centerRight, child: ComingSoonTag())
                     : Text(value ?? '', textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 15, color: p.inkSoft)),
