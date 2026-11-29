@@ -84,26 +84,26 @@ List<ReceiptPart> renderWeather(EditionData data, ReceiptContext ctx) {
       final top = b.y;
       drawWeatherIcon(b.canvas, w.code, Offset(m, top), icon);
       final max = b.measure('${w.maxTemperature}°', b.headlineStyle(40));
-      max.paint(b.canvas, Offset(m + icon + 10, top - 4));
-      final min = b.measure('/ ${w.minTemperature}°', b.headlineStyle(20));
-      min.paint(b.canvas, Offset(m + icon + 16 + max.width, top + max.height - min.height - 8));
+      b.paintText(max, Offset(m + icon + 10, top - 4));
+      final min = b.measure('/ ${w.minTemperature}°', b.bodyStyle(20, 600));
+      b.paintText(min, Offset(m + icon + 16 + max.width, top + max.height - min.height - 8));
       final desc = b.measure(s.weatherName(w.code), b.bodyStyle(b.type.small + 1));
-      desc.paint(b.canvas, Offset(ctx.width - m - desc.width, top + max.height - desc.height - 8));
+      b.paintText(desc, Offset(ctx.width - m - desc.width, top + max.height - desc.height - 8));
       b.y = top + (max.height > icon ? max.height : icon) + 2;
       if (parts) {
         for (final p in w.parts) {
           b
-            ..rule(0.75)
+            ..rule(1)
             ..gap(4);
           final row = b.y;
           final label = b.measure(p.part.short, b.labelStyle(b.type.small, weight: 600));
-          label.paint(b.canvas, Offset(m, row + 3));
+          b.paintText(label, Offset(m, row + 3));
           drawWeatherIcon(b.canvas, p.code, Offset(m + 52, row), 20, isDay: p.isDay);
-          final t = b.measure('${p.temperature}°', b.headlineStyle(b.type.body + 1));
-          t.paint(b.canvas, Offset(m + 82, row));
+          final t = b.measure('${p.temperature}°', b.bodyStyle(b.type.body + 1, 700));
+          b.paintText(t, Offset(m + 82, row));
           drawDrop(b.canvas, Offset(m + 142, row + 3), 13);
           final rain = b.measure('${p.rainProbability}%', b.bodyStyle(b.type.small + 2, 550));
-          rain.paint(b.canvas, Offset(m + 160, row + 1));
+          b.paintText(rain, Offset(m + 160, row + 1));
           b
             ..y = row + (t.height > 20 ? t.height : 20)
             ..gap(3);
@@ -236,17 +236,20 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
   final black = Paint()..color = const Color(0xFF000000);
 
   void grid(ReceiptBuilder b, List<int> cells, double left, double top, double cell, {required double thin, required double thick, required double font, double weight = 700}) {
+    left = left.roundToDouble();
+    top = top.roundToDouble();
     final size = cell * 9;
     for (var i = 0; i <= 9; i++) {
       final w = i % 3 == 0 ? thick : thin;
+      final o = (w / 2).floorToDouble();
       b.canvas
-        ..drawRect(Rect.fromLTWH(left + i * cell - w / 2, top, w, size), black)
-        ..drawRect(Rect.fromLTWH(left, top + i * cell - w / 2, size, w), black);
+        ..drawRect(Rect.fromLTWH(left + i * cell - o, top - o, w, size + w), black)
+        ..drawRect(Rect.fromLTWH(left - o, top + i * cell - o, size + w, w), black);
     }
     for (var i = 0; i < 81; i++) {
       if (cells[i] == 0) continue;
       final tp = b.measure('${cells[i]}', ReceiptBuilder.style(Fonts.receipt, font, weight: weight));
-      tp.paint(b.canvas, Offset(left + (i % 9) * cell + (cell - tp.width) / 2, top + (i ~/ 9) * cell + (cell - tp.height) / 2));
+      b.paintText(tp, Offset(left + (i % 9) * cell + (cell - tp.width) / 2, top + (i ~/ 9) * cell + (cell - tp.height) / 2));
     }
   }
 
@@ -258,15 +261,15 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
     final side = previous == null ? 0.0 : b.type.contentWidth * 0.30;
     final cell = ((b.type.contentWidth - side - (previous == null ? 0 : 12)) / 9).floorToDouble().clamp(0, 30.0).toDouble();
     final left = previous == null ? (ctx.width - cell * 9) / 2 : m;
-    grid(b, sudoku.puzzle, left, top, cell, thin: 1, thick: 2.5, font: cell * 0.6);
+    grid(b, sudoku.puzzle, left, top, cell, thin: 1, thick: 3, font: cell * 0.6);
     var bottom = top + cell * 9;
 
     if (previous != null) {
       final x = ctx.width - m - side;
       final label = b.measure(s['solution'].toUpperCase(), b.labelStyle(b.type.small - 1, weight: 600));
-      label.paint(b.canvas, Offset(x, top));
+      b.paintText(label, Offset(x, top));
       final mini = (side / 9).floorToDouble();
-      grid(b, previous.solution, x, top + label.height + 4, mini, thin: 0.75, thick: 1.5, font: mini * 0.66, weight: 600);
+      grid(b, previous.solution, x, top + label.height + 4, mini, thin: 1, thick: 2, font: mini * 0.7, weight: 700);
       bottom = bottom > top + label.height + 4 + mini * 9 ? bottom : top + label.height + 4 + mini * 9;
     }
     b.y = bottom + 10;
@@ -275,7 +278,7 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
     final qrTop = b.y;
     final qrSize = b.qrAt('chronicles:${sudoku.id}@${ctx.now.toUtc().toIso8601String().substring(0, 16)}', qrTop);
     final hint = b.measure(s['scan'].toUpperCase(), b.labelStyle(b.type.small));
-    hint.paint(b.canvas, Offset(ctx.width - m - qrSize - 8 - hint.width, qrTop + (qrSize - hint.height) / 2));
+    b.paintText(hint, Offset(ctx.width - m - qrSize - 8 - hint.width, qrTop + (qrSize - hint.height) / 2));
     b.y = qrTop + qrSize;
     return b.finish(bottomGap: 8);
   }

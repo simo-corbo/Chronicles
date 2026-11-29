@@ -7,16 +7,18 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Workspace, packages and app shell (see CHANGELOG 0.1.0).
 - Relay for Discord, tested, not deployed.
 - Print screen and receipt renderer, with real weather/news/Wikipedia and simulated printing (debug).
+- Receipt polish (icons, sharper 1-bit text, previous sudoku solution).
+- Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Receipt polish** — small text is rough at 1 bit; tune sizes/weights and threshold, weather icons, previous sudoku solution, tomorrow and birthdays blocks.
-2. **Phone agenda and reminders** — EventKit (iOS) and calendar provider (Android) behind `AgendaSource`/`ReminderSource`.
-3. **Persistence** — layout and settings on the device.
-4. **Transports** — Bluetooth LE and TCP 9100.
-5. **Onboarding** — the five permission steps and the morning reminder choice.
-6. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
-7. **On-demand prints** — note, list, QR.
+1. **Persistence** — layout and settings on the device.
+2. **Transports** — Bluetooth LE and TCP 9100.
+3. **Onboarding** — the five permission steps and the morning reminder choice.
+4. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
+5. **On-demand prints** — note, list, QR.
+
+Later in the receipt: tomorrow and birthdays blocks.
 
 Low priority / coming soon: photos and stickers, other games, photo verification, Notion, Obsidian, mail.
 

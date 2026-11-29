@@ -46,7 +46,9 @@ class ReceiptBuilder {
 
   ui.Canvas get canvas => _canvas;
 
-  static TextStyle style(String family, double size, {double weight = 400, double tracking = 0, bool italic = false, double height = 1.2}) =>
+  /// [opsz] picks the optical size on variable fonts that have one: small optical
+  /// sizes have thicker hairlines and wider spacing, which survive the 1-bit threshold.
+  static TextStyle style(String family, double size, {double weight = 400, double tracking = 0, bool italic = false, double height = 1.2, double? opsz}) =>
       TextStyle(
         fontFamily: family,
         fontSize: size,
@@ -55,13 +57,27 @@ class ReceiptBuilder {
         color: _ink,
         fontStyle: italic ? FontStyle.italic : FontStyle.normal,
         fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
-        fontVariations: [ui.FontVariation('wght', weight)],
+        fontVariations: [ui.FontVariation('wght', weight), if (opsz != null) ui.FontVariation('opsz', opsz)],
       );
 
   TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14}) =>
       style(Fonts.label, size, weight: weight, tracking: size * tracking, height: 1.1);
-  TextStyle bodyStyle([double? size, double weight = 450]) => style(Fonts.receipt, size ?? type.body, weight: weight, height: 1.25);
-  TextStyle headlineStyle([double? size]) => style(Fonts.display, size ?? type.headline, weight: 700, height: 1.15);
+  /// Running text never goes below 14 dots: smaller, the dot of the i fuses with the stem.
+  TextStyle bodyStyle([double? size, double weight = 450]) {
+    final s = size ?? type.body, floor = 14 * type.width / 384;
+    return style(Fonts.receipt, s < floor ? floor : s, weight: weight, height: 1.25, opsz: 14);
+  }
+
+  /// Headlines: Playfair only where it is large enough for its hairlines to print;
+  /// below that Source Serif at its caption optical size, which keeps the newspaper
+  /// voice with strokes the thermal head can render.
+  TextStyle headlineStyle([double? size]) {
+    final s = size ?? type.headline;
+    return s >= 30 ? style(Fonts.display, s, weight: 800, height: 1.1) : style(Fonts.text, s, weight: 700, height: 1.15, opsz: 8);
+  }
+
+  /// Paints text on whole dots: fractional positions blur glyph edges before the threshold.
+  void paintText(TextPainter tp, Offset at) => tp.paint(_canvas, Offset(at.dx.roundToDouble(), at.dy.roundToDouble()));
 
   TextPainter _layout(String text, TextStyle s, double maxWidth, {TextAlign align = TextAlign.left, int? maxLines}) =>
       TextPainter(
@@ -78,7 +94,7 @@ class ReceiptBuilder {
   /// Wrapped paragraph across the content width.
   void text(String text, TextStyle s, {TextAlign align = TextAlign.left, int? maxLines, double indent = 0}) {
     final tp = _layout(text, s, type.contentWidth - indent, align: align, maxLines: maxLines);
-    tp.paint(_canvas, Offset(type.margin + indent + (align == TextAlign.center ? (type.contentWidth - indent - tp.width) / 2 : 0), y));
+    paintText(tp, Offset(type.margin + indent + (align == TextAlign.center ? (type.contentWidth - indent - tp.width) / 2 : 0), y));
     y += tp.height;
   }
 
@@ -87,8 +103,8 @@ class ReceiptBuilder {
     final r = _layout(right, rs, type.contentWidth / 2);
     final l = _layout(left, ls, type.contentWidth - r.width - 8, maxLines: 1);
     final h = l.height > r.height ? l.height : r.height;
-    l.paint(_canvas, Offset(type.margin, y + (h - l.height)));
-    r.paint(_canvas, Offset(width - type.margin - r.width, y + (h - r.height)));
+    paintText(l, Offset(type.margin, y + (h - l.height)));
+    paintText(r, Offset(width - type.margin - r.width, y + (h - r.height)));
     y += h;
   }
 
@@ -96,12 +112,12 @@ class ReceiptBuilder {
   void columns(String left, TextStyle ls, double leftWidth, String right, TextStyle rs, {int? maxLines, String? note, TextStyle? noteStyle}) {
     final l = _layout(left, ls, leftWidth);
     final r = _layout(right, rs, type.contentWidth - leftWidth, maxLines: maxLines);
-    l.paint(_canvas, Offset(type.margin, y + 2));
-    r.paint(_canvas, Offset(type.margin + leftWidth, y));
+    paintText(l, Offset(type.margin, y + 2));
+    paintText(r, Offset(type.margin + leftWidth, y));
     var h = r.height > l.height ? r.height : l.height;
     if (note != null && note.isNotEmpty) {
       final n = _layout(note, noteStyle ?? bodyStyle(type.small), type.contentWidth - leftWidth, maxLines: 1);
-      n.paint(_canvas, Offset(type.margin + leftWidth, y + r.height));
+      paintText(n, Offset(type.margin + leftWidth, y + r.height));
       h = r.height + n.height > h ? r.height + n.height : h;
     }
     y += h;
@@ -115,13 +131,16 @@ class ReceiptBuilder {
       size -= 1;
       tp = _layout(text, s.copyWith(fontSize: size), double.infinity);
     }
-    tp.paint(_canvas, Offset((width - tp.width) / 2, y));
+    paintText(tp, Offset((width - tp.width) / 2, y));
     y += tp.height;
   }
 
+  /// Horizontal rule, snapped to whole dots (at least one) so every rule prints evenly.
   void rule([double thickness = 1]) {
-    _canvas.drawRect(Rect.fromLTWH(type.margin, y, type.contentWidth, thickness), Paint()..color = _ink);
-    y += thickness;
+    final t = thickness.roundToDouble().clamp(1, 8).toDouble();
+    y = y.roundToDouble();
+    _canvas.drawRect(Rect.fromLTWH(type.margin.roundToDouble(), y, type.contentWidth.roundToDouble(), t), Paint()..color = _ink);
+    y += t;
   }
 
   void gap(double dots) => y += dots;
@@ -130,7 +149,7 @@ class ReceiptBuilder {
   void section(String title, {String right = ''}) {
     rule(2);
     gap(5);
-    row(title.toUpperCase(), labelStyle(type.section, weight: 600, tracking: 0.18), right, bodyStyle(type.small));
+    row(title.toUpperCase(), labelStyle(type.section, weight: 600, tracking: 0.18), right.toUpperCase(), labelStyle(type.small + 1, weight: 500, tracking: 0.08));
     gap(5);
   }
 
@@ -138,7 +157,7 @@ class ReceiptBuilder {
   void checkbox(double x, double top, double size) {
     _canvas.drawRect(Rect.fromLTWH(x, top, size, size), Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = 2
       ..color = _ink);
   }
 

@@ -120,8 +120,12 @@ class _PreviewState extends State<_Preview> {
   Widget build(BuildContext context) {
     final image = _image;
     if (image == null) return const SizedBox.expand();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(builder: (context, box) {
-      final width = (box.maxWidth - 72).clamp(200.0, 360.0);
+      // Whole screen pixels per printer dot: with a fractional scale some dots come out
+      // wider than others and the edges look ragged. 3 px per dot on a 3x phone.
+      final factor = ((box.maxWidth - 16) * dpr / image.width).floorToDouble().clamp(1.0, 8.0);
+      final width = image.width * factor / dpr;
       return SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 22),
         child: Center(

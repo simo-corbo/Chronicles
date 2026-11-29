@@ -16,6 +16,8 @@ class EditionSettings {
     this.newsPerSection = 2,
     this.featuredLanguage = 'it',
     this.onThisDayLanguage = 'it',
+    this.reminderList = 'Chronicles',
+    this.excludedCalendars = const ['Birthdays', 'Compleanni', 'Festività', 'Holidays'],
   });
 
   final String title;
@@ -28,6 +30,12 @@ class EditionSettings {
   final String featuredLanguage;
   final String onThisDayLanguage;
 
+  /// The reminder list printed every morning.
+  final String reminderList;
+
+  /// Calendars kept out of the agenda (matched by name).
+  final List<String> excludedCalendars;
+
   EditionSettings copyWith({String? title, String? receiptLanguage, List<Place>? places}) => EditionSettings(
         title: title ?? this.title,
         receiptLanguage: receiptLanguage ?? this.receiptLanguage,
@@ -36,6 +44,8 @@ class EditionSettings {
         newsPerSection: newsPerSection,
         featuredLanguage: featuredLanguage,
         onThisDayLanguage: onThisDayLanguage,
+        reminderList: reminderList,
+        excludedCalendars: excludedCalendars,
       );
 }
 

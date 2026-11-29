@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

@@ -44,12 +44,12 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final onThisDay = safe(wantWiki, () => wiki.onThisDay(settings.onThisDayLanguage, start), <HistoricalEvent>[]);
   final events = safe(
     enabled.contains(Blocks.agenda.id),
-    () => MergedAgenda(ref.read(agendaSourcesProvider)).events(start, start.add(const Duration(days: 1))),
+    () async => MergedAgenda(await ref.read(agendaSourcesProvider.future)).events(start, start.add(const Duration(days: 1))),
     <CalendarEvent>[],
   );
   final reminders = safe(
     enabled.contains(Blocks.reminders.id),
-    () async => [for (final (source, list) in ref.read(reminderSourcesProvider)) ...await source.open(list)],
+    () async => [for (final (source, list) in await ref.read(reminderSourcesProvider.future)) ...await source.open(list)],
     <Reminder>[],
   );
 

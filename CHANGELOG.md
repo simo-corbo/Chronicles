@@ -8,6 +8,9 @@
 - app: print screen with exact preview, length, shortened blocks, progress ruler and stop; simulated printer in debug builds.
 - app: home aligned with the design canvas (dateline, printer photo, quick prints); paper-on-desk perspective.
 - app: debug launch shortcut `--dart-define=CHRONICLES_START=print|printing`.
+- receipt: weather icons, yesterday's sudoku solution, Inter for running text.
+- receipt: sharper 1-bit output — small optical sizes, Playfair only at large sizes, text/rules/grid on whole dots, 14-dot minimum for running text; preview at a whole number of screen pixels per dot.
+- app: phone calendar and reminders (EventKit on iOS, CalendarContract on Android; Android has no system reminders), birthday/holiday calendars excluded by name.
 
 ## 0.1.0 — 2026-11-29
 
