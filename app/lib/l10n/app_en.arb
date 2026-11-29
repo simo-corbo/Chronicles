@@ -221,5 +221,20 @@
   "obOpen": "Open the paper",
   "obStep": "{n} of {total}",
   "redoSetup": "Run the setup again",
-  "settingsApp": "App"
+  "settingsApp": "App",
+  "accountLink": "Link",
+  "accountRelink": "Sign in again",
+  "accountsNote": "Sign-in happens on Google's or Microsoft's own page, and the phone gets read-only access. Calendar and mail go straight from the provider to the phone: for mail only the sender and subject of unread messages are read, never the text.",
+  "accountCalendar": "Calendar",
+  "accountCalendarValue": "In the agenda",
+  "accountMail": "Mail in the edition",
+  "accountUnlink": "Unlink",
+  "accountUnlinkNote": "Access is revoked and the sign-in data is deleted from the phone.",
+  "accountSignInAgain": "Sign in again",
+  "accountExpiredNote": "Access has expired: a new sign-in is needed.",
+  "accountError": "Sign-in failed ({code}).",
+  "obAccountsTitle": "Google and Microsoft",
+  "obAccountsBody": "Optional: link an account to get its calendar and unread messages (sender and subject only) in the edition.",
+  "obContinueWith": "Continue with {provider}",
+  "obLinked": "Linked: {email}"
 }

@@ -5,12 +5,15 @@ import '../../core/theme/theme.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../../accounts/accounts.dart';
+import '../../state/accounts_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
+import 'account_sheet.dart';
 import 'places_sheet.dart';
 import 'printers_sheet.dart';
 
@@ -111,10 +114,10 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => pickLanguage(l.onThisDayLanguage, settings.onThisDayLanguage, (v) => s.update((x) => x.copyWith(onThisDayLanguage: v))),
           ),
         ]),
-        SettingsGroup(title: l.settingsAccounts, children: const [
+        SettingsGroup(title: l.settingsAccounts, footer: l.accountsNote, children: const [
+          AccountRow(AccountKind.google),
+          AccountRow(AccountKind.microsoft),
           SettingsRow(label: 'Discord', comingSoon: true),
-          SettingsRow(label: 'Google', comingSoon: true),
-          SettingsRow(label: 'Microsoft', comingSoon: true),
         ]),
         SettingsGroup(title: l.settingsApp, children: [
           SettingsRow(
@@ -141,6 +144,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
               if (ok != true) return;
+              await ref.read(accountsProvider.notifier).unlinkAll();
               final store = ref.read(storeProvider);
               for (final key in StoreKeys.all) {
                 await store.remove(key);
@@ -149,7 +153,8 @@ class SettingsScreen extends ConsumerWidget {
                 ..invalidate(editionSettingsProvider)
                 ..invalidate(editionLayoutProvider)
                 ..invalidate(printersProvider)
-                ..invalidate(onboardingDoneProvider);
+                ..invalidate(onboardingDoneProvider)
+                ..invalidate(accountsProvider);
             },
           ),
         ]),

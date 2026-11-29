@@ -11,13 +11,14 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Persistence of layout, settings and game choice.
 - Main screens; quick prints (note, list, QR).
 - Home with the 3D newspaper (open by drag, vector preview of the edition, folds while printing); 3D printer in the print sheet; sheets, 2.5D transitions, modern theme.
-- First-run setup (name, calendar/reminders, weather, printer).
+- First-run setup (name, calendar/reminders, accounts, weather, printer).
+- Google and Microsoft sign-in (PKCE, tokens in the Keychain), their calendars in the agenda, Posta block.
 - Settings; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Accounts** — Google and Microsoft (free tiers).
+1. **Accounts: configuration** — app side done (sign-in, calendar in the agenda, Posta block); needs the Google and Microsoft client ids (`docs/ACCOUNTS.md`), then a real sign-in test.
 
 2. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step, needs a notifications plugin).
 

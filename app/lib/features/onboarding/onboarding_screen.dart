@@ -11,10 +11,13 @@ import '../../core/theme/theme.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../dev/dev_start.dart' show devStart;
 import '../../l10n/app_localizations.dart';
+import '../../accounts/accounts.dart';
+import '../../state/accounts_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/sources_state.dart';
+import '../settings/account_sheet.dart';
 import '../settings/printers_sheet.dart';
 
 /// First run: one page per step, a picture or a field on top, a few words, the commands
@@ -30,7 +33,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   // Debug: CHRONICLES_START=ob<N> opens step N (simulator screenshots).
   late var _step = kDebugMode && devStart.startsWith('ob') ? (int.tryParse(devStart.substring(2)) ?? 0) : 0;
   late final _pages = PageController(initialPage: _step);
-  static const _count = 6;
+  var _count = 6;
 
   @override
   void dispose() {
@@ -53,6 +56,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
+    // The accounts step only when this build has Google or Microsoft set up.
+    final withAccounts = AccountKind.values.any((k) => ref.watch(accountConfigProvider(k)) != null);
+    final pages = <Widget>[
+      _Step(
+        top: PrinterStage(model: StageModel.newspaper, masthead: ref.watch(editionSettingsProvider).title),
+        title: l.obWelcomeTitle,
+        body: l.obWelcomeBody,
+        primary: l.obStart,
+        onPrimary: _next,
+      ),
+      _NameStep(onNext: _next),
+      _AgendaStep(onNext: _next),
+      if (withAccounts) _AccountsStep(onNext: _next),
+      _WeatherStep(onNext: _next),
+      _PrinterStep(onNext: _next),
+      _Step(
+        top: PrinterStage(model: StageModel.newspaper, interactive: false, masthead: ref.watch(editionSettingsProvider).title),
+        title: l.obReadyTitle,
+        body: l.obReadyBody,
+        primary: l.obOpen,
+        onPrimary: _next,
+      ),
+    ];
+    _count = pages.length;
     return Scaffold(
       backgroundColor: p.paper,
       resizeToAvoidBottomInset: true,
@@ -78,26 +105,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _pages,
               physics: const NeverScrollableScrollPhysics(),
               onPageChanged: (i) => setState(() => _step = i),
-              children: [
-                _Step(
-                  top: PrinterStage(model: StageModel.newspaper, masthead: ref.watch(editionSettingsProvider).title),
-                  title: l.obWelcomeTitle,
-                  body: l.obWelcomeBody,
-                  primary: l.obStart,
-                  onPrimary: _next,
-                ),
-                _NameStep(onNext: _next),
-                _AgendaStep(onNext: _next),
-                _WeatherStep(onNext: _next),
-                _PrinterStep(onNext: _next),
-                _Step(
-                  top: PrinterStage(model: StageModel.newspaper, interactive: false, masthead: ref.watch(editionSettingsProvider).title),
-                  title: l.obReadyTitle,
-                  body: l.obReadyBody,
-                  primary: l.obOpen,
-                  onPrimary: _next,
-                ),
-              ],
+              children: pages,
             ),
           ),
         ]),
@@ -231,6 +239,43 @@ class _AgendaStep extends ConsumerWidget {
             },
       secondary: granted ? l.obAllowed : l.obSkip,
       onSecondary: granted ? null : onNext,
+    );
+  }
+}
+
+class _AccountsStep extends ConsumerWidget {
+  const _AccountsStep({required this.onNext});
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final linked = ref.watch(accountsProvider);
+    return _Step(
+      top: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final kind in AccountKind.values)
+          if (ref.watch(accountConfigProvider(kind)) != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: linked[kind] != null && !linked[kind]!.needsSignIn
+                  ? Container(
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(14)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.check_rounded, size: 18, color: p.cobalt),
+                        const SizedBox(width: 8),
+                        Flexible(child: Text(l.obLinked(linked[kind]!.email), overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 15).copyWith(fontWeight: FontWeight.w500))),
+                      ]),
+                    )
+                  : OutlinedButton(onPressed: () => linkAccount(context, ref, kind), child: Text(l.obContinueWith(kind.label))),
+            ),
+      ]),
+      title: l.obAccountsTitle,
+      body: l.obAccountsBody,
+      primary: linked.isEmpty ? l.obSkip : l.obNext,
+      onPrimary: onNext,
     );
   }
 }

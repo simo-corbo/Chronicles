@@ -20,8 +20,8 @@ class ReceiptContext {
 /// empty list means "nothing to print today" and the block is skipped.
 typedef BlockRenderer = List<ReceiptPart> Function(EditionData data, ReceiptContext ctx);
 
-/// Block id → renderer. Blocks without data sources yet (birthdays, tomorrow, Discord,
-/// mail) are simply absent until their module lands.
+/// Block id → renderer. Blocks without data sources yet (birthdays, tomorrow, Discord)
+/// are simply absent until their module lands.
 const Map<String, BlockRenderer> blockRenderers = {
   'masthead': renderMasthead,
   'weather': renderWeather,
@@ -30,6 +30,7 @@ const Map<String, BlockRenderer> blockRenderers = {
   'news': renderNews,
   'wikipedia': renderWikipedia,
   'game': renderGame,
+  'mail': renderMail,
   'footer': renderFooter,
 };
 
@@ -284,6 +285,38 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
   }
 
   return [if (data.previousSudoku != null) variant(withSolution: true), variant(withSolution: false)];
+}
+
+/// Mail: per account the unread count, then sender and subject of the latest ones.
+List<ReceiptPart> renderMail(EditionData data, ReceiptContext ctx) {
+  if (data.mail.isEmpty) return const [];
+  final s = ctx.strings;
+  String count(int n) => '$n ${n == 1 ? s['unreadOne'] : s['unread']}';
+  ReceiptPart variant(int max) {
+    final total = data.mail.fold<int>(0, (n, m) => n + m.unread);
+    final b = ReceiptBuilder(ctx.width)..section(s['mail'], right: count(total));
+    for (final box in data.mail) {
+      if (data.mail.length > 1) {
+        b
+          ..row(box.account.toUpperCase(), b.labelStyle(b.type.label, weight: 600), count(box.unread), b.labelStyle(b.type.label))
+          ..gap(4);
+      }
+      if (box.messages.isEmpty) {
+        b
+          ..text(s['noMail'], b.bodyStyle())
+          ..gap(6);
+      }
+      for (final m in box.messages.take(max)) {
+        b
+          ..text(m.from, b.labelStyle(b.type.small + 1, weight: 600), maxLines: 1)
+          ..text(m.subject.isEmpty ? '—' : m.subject, b.bodyStyle(), maxLines: 2)
+          ..gap(6);
+      }
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(5), variant(2), variant(0)];
 }
 
 List<ReceiptPart> renderFooter(EditionData data, ReceiptContext ctx) {

@@ -1429,6 +1429,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'App'**
   String get settingsApp;
+
+  /// No description provided for @accountLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega'**
+  String get accountLink;
+
+  /// No description provided for @accountRelink.
+  ///
+  /// In it, this message translates to:
+  /// **'Da ricollegare'**
+  String get accountRelink;
+
+  /// No description provided for @accountsNote.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'accesso avviene sulla pagina di Google o Microsoft, e il telefono riceve un permesso di sola lettura. Calendario e posta passano direttamente dal provider al telefono: della posta si leggono solo mittente e oggetto dei messaggi non letti, mai il testo.'**
+  String get accountsNote;
+
+  /// No description provided for @accountCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario'**
+  String get accountCalendar;
+
+  /// No description provided for @accountCalendarValue.
+  ///
+  /// In it, this message translates to:
+  /// **'Nell\'agenda'**
+  String get accountCalendarValue;
+
+  /// No description provided for @accountMail.
+  ///
+  /// In it, this message translates to:
+  /// **'Posta nell\'edizione'**
+  String get accountMail;
+
+  /// No description provided for @accountUnlink.
+  ///
+  /// In it, this message translates to:
+  /// **'Scollega'**
+  String get accountUnlink;
+
+  /// No description provided for @accountUnlinkNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il permesso viene revocato e i dati di accesso cancellati dal telefono.'**
+  String get accountUnlinkNote;
+
+  /// No description provided for @accountSignInAgain.
+  ///
+  /// In it, this message translates to:
+  /// **'Accedi di nuovo'**
+  String get accountSignInAgain;
+
+  /// No description provided for @accountExpiredNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il permesso è scaduto: serve un nuovo accesso.'**
+  String get accountExpiredNote;
+
+  /// No description provided for @accountError.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso non riuscito ({code}).'**
+  String accountError(String code);
+
+  /// No description provided for @obAccountsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Google e Microsoft'**
+  String get obAccountsTitle;
+
+  /// No description provided for @obAccountsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Facoltativo: collega un account per avere nell\'edizione il suo calendario e i messaggi non letti, solo mittente e oggetto.'**
+  String get obAccountsBody;
+
+  /// No description provided for @obContinueWith.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua con {provider}'**
+  String obContinueWith(String provider);
+
+  /// No description provided for @obLinked.
+  ///
+  /// In it, this message translates to:
+  /// **'Collegato: {email}'**
+  String obLinked(String email);
 }
 
 class _AppLocalizationsDelegate

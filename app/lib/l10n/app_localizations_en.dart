@@ -756,4 +756,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsApp => 'App';
+
+  @override
+  String get accountLink => 'Link';
+
+  @override
+  String get accountRelink => 'Sign in again';
+
+  @override
+  String get accountsNote =>
+      'Sign-in happens on Google\'s or Microsoft\'s own page, and the phone gets read-only access. Calendar and mail go straight from the provider to the phone: for mail only the sender and subject of unread messages are read, never the text.';
+
+  @override
+  String get accountCalendar => 'Calendar';
+
+  @override
+  String get accountCalendarValue => 'In the agenda';
+
+  @override
+  String get accountMail => 'Mail in the edition';
+
+  @override
+  String get accountUnlink => 'Unlink';
+
+  @override
+  String get accountUnlinkNote =>
+      'Access is revoked and the sign-in data is deleted from the phone.';
+
+  @override
+  String get accountSignInAgain => 'Sign in again';
+
+  @override
+  String get accountExpiredNote =>
+      'Access has expired: a new sign-in is needed.';
+
+  @override
+  String accountError(String code) {
+    return 'Sign-in failed ($code).';
+  }
+
+  @override
+  String get obAccountsTitle => 'Google and Microsoft';
+
+  @override
+  String get obAccountsBody =>
+      'Optional: link an account to get its calendar and unread messages (sender and subject only) in the edition.';
+
+  @override
+  String obContinueWith(String provider) {
+    return 'Continue with $provider';
+  }
+
+  @override
+  String obLinked(String email) {
+    return 'Linked: $email';
+  }
 }

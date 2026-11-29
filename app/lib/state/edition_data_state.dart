@@ -3,6 +3,7 @@ import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../receipt/edition_data.dart';
+import 'accounts_state.dart';
 import 'edition_state.dart';
 import 'games_state.dart';
 import 'settings_state.dart';
@@ -53,6 +54,16 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <Reminder>[],
   );
 
+  final mail = safe(
+    enabled.contains(Blocks.mail.id),
+    () async => [
+      for (final source in ref.read(mailSourcesProvider))
+        // One inbox failing (expired grant, offline) leaves the others.
+        ?await source.unread().then<MailSummary?>((m) => m, onError: (Object _) => null),
+    ],
+    <MailSummary>[],
+  );
+
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   return EditionData(
     date: day,
@@ -66,6 +77,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     reminders: await reminders,
     sudoku: enabled.contains(Blocks.game.id) ? ref.watch(dailySudokuProvider) : null,
     previousSudoku: enabled.contains(Blocks.game.id) ? ref.watch(previousSudokuProvider) : null,
+    mail: await mail,
     sources: [
       if (w.isNotEmpty) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},

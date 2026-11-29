@@ -16,6 +16,7 @@ class EditionData {
     this.onThisDay = const [],
     this.sudoku,
     this.previousSudoku,
+    this.mail = const [],
     this.sources = const [],
   });
 
@@ -36,6 +37,9 @@ class EditionData {
 
   /// The previous edition's puzzle, whose solution is printed next to today's.
   final Sudoku? previousSudoku;
+
+  /// Unread mail per linked account (sender and subject only).
+  final List<MailSummary> mail;
 
   /// Credits printed in the footer.
   final List<String> sources;
@@ -68,6 +72,7 @@ class ReceiptStrings {
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
     },
     {
       0: 'Sereno', 1: 'Poco nuvoloso', 2: 'Parz. nuvoloso', 3: 'Coperto', 45: 'Nebbia', 51: 'Pioviggine', 56: 'Pioviggine gelata',
@@ -86,6 +91,7 @@ class ReceiptStrings {
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
     },
     {
       0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 51: 'Drizzle', 56: 'Freezing drizzle',

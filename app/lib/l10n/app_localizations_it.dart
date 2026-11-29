@@ -758,4 +758,59 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsApp => 'App';
+
+  @override
+  String get accountLink => 'Collega';
+
+  @override
+  String get accountRelink => 'Da ricollegare';
+
+  @override
+  String get accountsNote =>
+      'L\'accesso avviene sulla pagina di Google o Microsoft, e il telefono riceve un permesso di sola lettura. Calendario e posta passano direttamente dal provider al telefono: della posta si leggono solo mittente e oggetto dei messaggi non letti, mai il testo.';
+
+  @override
+  String get accountCalendar => 'Calendario';
+
+  @override
+  String get accountCalendarValue => 'Nell\'agenda';
+
+  @override
+  String get accountMail => 'Posta nell\'edizione';
+
+  @override
+  String get accountUnlink => 'Scollega';
+
+  @override
+  String get accountUnlinkNote =>
+      'Il permesso viene revocato e i dati di accesso cancellati dal telefono.';
+
+  @override
+  String get accountSignInAgain => 'Accedi di nuovo';
+
+  @override
+  String get accountExpiredNote =>
+      'Il permesso è scaduto: serve un nuovo accesso.';
+
+  @override
+  String accountError(String code) {
+    return 'Accesso non riuscito ($code).';
+  }
+
+  @override
+  String get obAccountsTitle => 'Google e Microsoft';
+
+  @override
+  String get obAccountsBody =>
+      'Facoltativo: collega un account per avere nell\'edizione il suo calendario e i messaggi non letti, solo mittente e oggetto.';
+
+  @override
+  String obContinueWith(String provider) {
+    return 'Continua con $provider';
+  }
+
+  @override
+  String obLinked(String email) {
+    return 'Collegato: $email';
+  }
 }

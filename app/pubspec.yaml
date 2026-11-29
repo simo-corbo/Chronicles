@@ -24,6 +24,8 @@ dependencies:
   shared_preferences: ^2.5.6
   sensors_plus: ^7.1.1
   universal_ble: ^3.4.2
+  flutter_web_auth_2: ^6.1.0
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

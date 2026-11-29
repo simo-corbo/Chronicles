@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Google and Microsoft accounts: OAuth with PKCE straight from the phone, tokens in the Keychain, revoked on unlink. Calendars merge into the agenda; new Posta block (unread count, sender and subject only). Settings rows, optional setup step, expired grants shown as "Da ricollegare". Setup: `docs/ACCOUNTS.md`.
 - plan: Discord paused; accounts continue with Google and Microsoft.
 - app: the 3D newspaper shows the user's own masthead — frames are rendered with a blank masthead and `newspaper.py` exports its screen corners per frame; the app draws the title warped onto them.
 - app: Settings → "Rifai la configurazione iniziale".

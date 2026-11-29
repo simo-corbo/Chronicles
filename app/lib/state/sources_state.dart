@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../platform/device_agenda.dart';
+import 'accounts_state.dart';
 import 'settings_state.dart';
 
 /// One HTTP client for all sources; tests override it with a mock.
@@ -47,12 +48,14 @@ Future<void> requestDeviceAccess(WidgetRef ref) async {
   ref.invalidate(deviceAccessProvider);
 }
 
-/// Agenda providers in use: the phone for now; Google and Microsoft join this list.
+/// Agenda providers in use: the phone plus the linked Google and Microsoft accounts.
+/// The same event seen twice (a Google calendar also synced on the phone) is merged.
 final agendaSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
   final access = await ref.watch(deviceAccessProvider.future);
   final settings = ref.watch(editionSettingsProvider);
   return [
     if (access.calendar) FilteredAgenda(ref.watch(deviceAgendaProvider), excludedNames: settings.excludedCalendars),
+    for (final source in ref.watch(accountAgendasProvider)) FilteredAgenda(source, excludedNames: settings.excludedCalendars),
   ];
 });
 

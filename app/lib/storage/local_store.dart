@@ -18,7 +18,10 @@ abstract final class StoreKeys {
   static const games = 'games.preferences';
   static const printers = 'printers';
   static const onboarding = 'onboarding';
-  static const all = {layout, settings, games, printers, onboarding};
+
+  /// Linked accounts (address and name only; tokens are in the Keychain).
+  static const accounts = 'accounts';
+  static const all = {layout, settings, games, printers, onboarding, accounts};
 }
 
 class MemoryStore implements LocalStore {

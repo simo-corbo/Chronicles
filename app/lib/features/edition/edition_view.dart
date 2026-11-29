@@ -34,6 +34,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s),
       'wikipedia' => data.featured == null && data.onThisDay.isEmpty ? null : _wikipedia(data, s),
       'game' => data.sudoku == null ? null : _game(data, s),
+      'mail' => data.mail.isEmpty ? null : _mail(data, s),
       'footer' => data.sources.isEmpty ? null : _footer(data, s),
       _ => null,
     };
@@ -167,6 +168,33 @@ Widget _reminders(EditionData data, ReceiptStrings s) => Column(crossAxisAlignme
           ]),
         ),
     ]);
+
+Widget _mail(EditionData data, ReceiptStrings s) {
+  String count(int n) => '$n ${n == 1 ? s['unreadOne'] : s['unread']}';
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(s['mail'], right: count(data.mail.fold<int>(0, (n, m) => n + m.unread))),
+    for (final box in data.mail) ...[
+      if (data.mail.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 4),
+          child: Row(children: [
+            Expanded(child: Text(box.account.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.label(Paper.soft).copyWith(fontSize: 9.5))),
+            Text(count(box.unread), style: Paper.body(11).copyWith(color: Paper.soft)),
+          ]),
+        ),
+      if (box.messages.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s['noMail'], style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic))),
+      for (final m in box.messages)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(m.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.label().copyWith(fontSize: 10)),
+            const SizedBox(height: 1),
+            Text(m.subject.isEmpty ? '—' : m.subject, maxLines: 2, overflow: TextOverflow.ellipsis, style: Paper.body(12.5)),
+          ]),
+        ),
+    ],
+  ]);
+}
 
 Widget _news(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(s['news']),

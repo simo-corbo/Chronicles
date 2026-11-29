@@ -1,5 +1,5 @@
 name: chronicles_sources
-description: Data sources for the edition behind small interfaces - weather, news, Wikipedia, agenda, Discord relay.
+description: Data sources for the edition behind small interfaces - weather, news, Wikipedia, agenda, mail, Google and Microsoft accounts, Discord relay.
 publish_to: none
 resolution: workspace
 
@@ -7,6 +7,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
+  crypto: ^3.0.8
   http: ^1.5.0
   xml: ^6.6.0
 
