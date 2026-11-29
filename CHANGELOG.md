@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- app: the home shows the morning edition as a 3D newspaper (`tools/blender/newspaper.py`): drag it like a page to open it; fully open, the page straightens into a vector preview of today's edition with the real content; printing opens it and folds it back as the paper comes out, with haptic ticks.
+- app: Settings tab — printers (Bluetooth search, network by IP, paper width), masthead and name, blocks, maximum length, receipt language, weather places (city search), news outlets per section, reminder list, excluded calendars, Wikipedia languages, accounts (coming soon), privacy and data erase.
+- printing: Bluetooth LE transport (universal_ble; picks the print characteristic, chunks to the MTU) and TCP 9100 transport; printers saved on the device.
+- sources: Open-Meteo geocoding for place search.
 - app: home is one scene — the 3D printer (Blender frame sequences, `tools/blender/animate.py`) turns with the phone's tilt or a drag and prints in place: the paper comes out with the real progress, the button becomes the progress bar.
 - app: Edizione and printing from Scrivi/Giochi open as sheets over the page (the page behind steps back); tabs switch with a slight turn in depth; tiles respond to touch in 2.5D.
 - app: more modern look — Inter for the interface, rounded controls, softer rules; Fraktur masthead and Playfair titles kept.

@@ -5,16 +5,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-/// The printer, rendered in Blender as two frame sequences (tools/blender/animate.py):
-/// `turn_XX` — the printer turning by a few degrees, scrubbed by the phone's tilt or a
-/// horizontal drag, swaying slowly on its own when left alone;
-/// `print_XX` — the paper coming out, driven by the real print progress.
-/// The middle turn frame and the first print frame share the same angle, so the
-/// printer turns to face the viewer before printing and the switch is seamless.
-class PrinterStage extends StatefulWidget {
-  const PrinterStage({super.key, this.progress, this.interactive = true});
+/// A model rendered in Blender as two frame sequences:
+/// `turn_XX` — turning by a few degrees, scrubbed by the phone's tilt or a horizontal
+/// drag, swaying slowly on its own when left alone;
+/// an action sequence driven by progress (the paper coming out, the newspaper opening).
+/// The middle turn frame and the first action frame share the same angle, so the
+/// model turns to face the viewer before the action and the switch is seamless.
+class StageModel {
+  const StageModel({required this.folder, required this.action, required this.actionFrames, this.turnFrames = 25, this.restScale = 1.22, this.actionScale = 1.0, this.label = ''});
+  final String folder;
+  final String action;
+  final int actionFrames;
+  final int turnFrames;
 
-  /// Paper out so far, 0..1; null while not printing.
+  /// Camera closer at rest; it pulls back to 1.0 for the action.
+  final double restScale;
+
+  /// Camera for the action (wider shot: the paper grows, the newspaper opens).
+  final double actionScale;
+  final String label;
+
+  String turnAsset(int i) => '$folder/turn_${i.toString().padLeft(2, '0')}.webp';
+  String actionAsset(int i) => '$folder/${action}_${i.toString().padLeft(2, '0')}.webp';
+
+  /// tools/blender/newspaper.py — the home.
+  static const newspaper = StageModel(folder: 'assets/newspaper', action: 'open', actionFrames: 30, restScale: 1.62, actionScale: 1.2, label: 'Il giornale del mattino');
+
+  /// tools/blender/animate.py — the print sheet.
+  static const printer = StageModel(folder: 'assets/printer', action: 'print', actionFrames: 40, label: 'Stampante');
+}
+
+class PrinterStage extends StatefulWidget {
+  const PrinterStage({super.key, this.progress, this.interactive = true, this.dragToTurn = true, this.model = StageModel.printer});
+
+  /// When false, horizontal drags are left to the parent (the home uses them to open the newspaper).
+  final bool dragToTurn;
+
+  final StageModel model;
+
+  /// Position in the action sequence, 0..1 (paper out, newspaper open); null at rest.
   final double? progress;
   final bool interactive;
 
@@ -22,15 +51,10 @@ class PrinterStage extends StatefulWidget {
   static Stream<double> Function() tiltSource =
       () => accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval).map((e) => e.x);
 
-  static const turnFrames = 25;
-  static const printFrames = 40;
-  static String turnAsset(int i) => 'assets/printer/turn_${i.toString().padLeft(2, '0')}.webp';
-  static String printAsset(int i) => 'assets/printer/print_${i.toString().padLeft(2, '0')}.webp';
-
   /// Decodes every frame ahead of time: switching frames must never flash.
-  static Future<void> precache(BuildContext context) => Future.wait([
-        for (var i = 0; i < turnFrames; i++) precacheImage(AssetImage(turnAsset(i)), context),
-        for (var i = 0; i < printFrames; i++) precacheImage(AssetImage(printAsset(i)), context),
+  static Future<void> precache(BuildContext context, StageModel m) => Future.wait([
+        for (var i = 0; i < m.turnFrames; i++) precacheImage(AssetImage(m.turnAsset(i)), context),
+        for (var i = 0; i < m.actionFrames; i++) precacheImage(AssetImage(m.actionAsset(i)), context),
       ]);
 
   @override
@@ -68,7 +92,7 @@ class _PrinterStageState extends State<PrinterStage> with SingleTickerProviderSt
     super.didChangeDependencies();
     if (!_precached) {
       _precached = true;
-      PrinterStage.precache(context);
+      PrinterStage.precache(context, widget.model);
     }
   }
 
@@ -93,11 +117,12 @@ class _PrinterStageState extends State<PrinterStage> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final progress = widget.progress;
-    // Print frames only once the printer faces the viewer.
-    final showPrint = progress != null && _turn.abs() < 0.04;
-    final asset = showPrint
-        ? PrinterStage.printAsset((progress.clamp(0.0, 1.0) * (PrinterStage.printFrames - 1)).round())
-        : PrinterStage.turnAsset(((_turn + 1) / 2 * (PrinterStage.turnFrames - 1)).round());
+    // Action frames only once the model faces the viewer.
+    final m = widget.model;
+    final showAction = progress != null && _turn.abs() < 0.04;
+    final asset = showAction
+        ? m.actionAsset((progress.clamp(0.0, 1.0) * (m.actionFrames - 1)).round())
+        : m.turnAsset(((_turn + 1) / 2 * (m.turnFrames - 1)).round());
 
     // The render's shadow reaches the frame edges: a radial fade hides the rectangle.
     final image = ShaderMask(
@@ -121,20 +146,20 @@ class _PrinterStageState extends State<PrinterStage> with SingleTickerProviderSt
     );
     // At rest the camera is closer; it pulls back when the paper starts to come out.
     final framed = AnimatedScale(
-      scale: progress == null ? 1.22 : 1.0,
-      alignment: const Alignment(0, 0.75),
+      scale: progress == null ? m.restScale : m.actionScale,
+      alignment: const Alignment(0, 0.15),
       duration: const Duration(milliseconds: 700),
       curve: Curves.easeInOutCubic,
       child: image,
     );
-    if (!widget.interactive) return framed;
+    if (!widget.interactive || !widget.dragToTurn) return Semantics(image: true, label: m.label, child: framed);
     return GestureDetector(
       onHorizontalDragUpdate: (d) {
         _lastInput = _elapsed;
         _drag = (_drag + d.delta.dx / 160).clamp(-1.0, 1.0);
       },
       onHorizontalDragEnd: (_) => _drag = 0,
-      child: Semantics(image: true, label: 'Stampante', child: framed),
+      child: Semantics(image: true, label: m.label, child: framed),
     );
   }
 }

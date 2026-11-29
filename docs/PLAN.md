@@ -10,20 +10,22 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Receipt polish (icons, sharper 1-bit text, previous sudoku solution).
 - Persistence of layout, settings and game choice.
 - Main screens; quick prints (note, list, QR).
-- Single-scene home with animated 3D printer, sheets, 2.5D transitions, modern theme. The design canvas does not show this version yet.
+- Home with the 3D newspaper (open by drag, vector preview of the edition, folds while printing); 3D printer in the print sheet; sheets, 2.5D transitions, modern theme.
+- Settings tab; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order
 
-1. **Transports** — Bluetooth LE and TCP 9100.
-2. **Onboarding** — the five permission steps and the morning reminder choice.
-3. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
+1. **Onboarding** — the five permission steps and the morning reminder choice.
+2. **Accounts** — Discord sign-in and relay deploy, then Google and Microsoft (free tiers).
 
 Later in the receipt: tomorrow and birthdays blocks.
 
 Low priority / coming soon: photos and stickers, other games, photo verification, Notion, Obsidian, mail.
 
 ## Open points
+
+- First real-printer test: check the BLE characteristic chosen and the write pacing on the PM290C.
 
 - Bluetooth protocol of the target printer is unknown (printer not yet available); ESC/POS assumed.
 - Italian crossword clue datasets: licences to verify before use.

@@ -14,6 +14,7 @@ final httpClientProvider = Provider<http.Client>((ref) {
 
 final weatherSourceProvider = Provider<WeatherSource>((ref) => OpenMeteoWeather(ref.watch(httpClientProvider)));
 final newsSourceProvider = Provider<NewsSource>((ref) => RssNews(ref.watch(httpClientProvider)));
+final geocodingProvider = Provider<GeocodingSource>((ref) => OpenMeteoGeocoding(ref.watch(httpClientProvider)));
 final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed(ref.watch(httpClientProvider)));
 
 final deviceAgendaProvider = Provider<DeviceAgenda>((_) => const DeviceAgenda());

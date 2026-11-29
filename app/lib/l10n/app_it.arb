@@ -320,5 +320,76 @@
         "type": "int"
       }
     }
-  }
+  },
+  "printers": "Stampanti",
+  "yourPrinters": "Le tue stampanti",
+  "nearby": "Nelle vicinanze",
+  "onNetwork": "In rete",
+  "searching": "Ricerca in corso…",
+  "btOff": "Bluetooth spento: attivarlo nelle Impostazioni.",
+  "btDenied": "Accesso al Bluetooth negato: consentirlo nelle Impostazioni dell'app.",
+  "btUnsupported": "Bluetooth non disponibile su questo dispositivo.",
+  "noneNearby": "Nessuna stampante trovata. Accenderla e tenerla vicina.",
+  "paper": "Carta",
+  "add": "Aggiungi",
+  "remove": "Rimuovi",
+  "printerName": "Nome",
+  "ipAddress": "Indirizzo IP",
+  "paperMm": "{mm} mm",
+  "@paperMm": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
+  "addPrinterTitle": "Nuova stampante",
+  "printerSubtitle": "Carta da {mm} mm · {via}",
+  "@printerSubtitle": {
+    "placeholders": {
+      "mm": {
+        "type": "int"
+      },
+      "via": {
+        "type": "String"
+      }
+    }
+  },
+  "tabSettings": "Impostazioni",
+  "settings": "Impostazioni",
+  "settingsEdition": "Edizione",
+  "masthead": "Testata",
+  "yourName": "Il tuo nome",
+  "maxLength": "Lunghezza massima",
+  "receiptLanguage": "Lingua dello scontrino",
+  "blocks": "Blocchi",
+  "settingsWeather": "Meteo",
+  "places": "Luoghi",
+  "settingsNews": "Notizie",
+  "outlets": "Testate",
+  "perSection": "Notizie per sezione",
+  "settingsAgenda": "Agenda e promemoria",
+  "reminderList": "Lista dei promemoria",
+  "excludedCalendars": "Calendari esclusi",
+  "settingsWikipedia": "Wikipedia",
+  "featuredLanguage": "Voce del giorno",
+  "onThisDayLanguage": "Accadde oggi",
+  "settingsAccounts": "Account",
+  "settingsPrivacy": "Privacy",
+  "privacyNote": "Calendario, promemoria, note e stampe restano su questo telefono. Le fonti ricevono solo ciò che serve: la città per il meteo, nient'altro.",
+  "eraseData": "Cancella i dati dell'app",
+  "eraseConfirm": "Impostazioni, edizione e stampanti salvate verranno cancellate da questo telefono.",
+  "cancel": "Annulla",
+  "erase": "Cancella",
+  "save": "Salva",
+  "addPlace": "Aggiungi luogo",
+  "searchCity": "Cerca una città",
+  "italian": "Italiano",
+  "english": "Inglese",
+  "version": "Versione",
+  "commaSeparated": "Separati da virgola",
+  "sectionTitle": "Sezione",
+  "swipeToOpen": "Scorri per aprire il giornale",
+  "swipeToClose": "Scorri per richiuderlo",
+  "printThisEdition": "Stampa questa edizione"
 }

@@ -474,4 +474,175 @@ class AppLocalizationsIt extends AppLocalizations {
   String printingProgress(int done, int total) {
     return '$done di $total mm';
   }
+
+  @override
+  String get printers => 'Stampanti';
+
+  @override
+  String get yourPrinters => 'Le tue stampanti';
+
+  @override
+  String get nearby => 'Nelle vicinanze';
+
+  @override
+  String get onNetwork => 'In rete';
+
+  @override
+  String get searching => 'Ricerca in corso…';
+
+  @override
+  String get btOff => 'Bluetooth spento: attivarlo nelle Impostazioni.';
+
+  @override
+  String get btDenied =>
+      'Accesso al Bluetooth negato: consentirlo nelle Impostazioni dell\'app.';
+
+  @override
+  String get btUnsupported =>
+      'Bluetooth non disponibile su questo dispositivo.';
+
+  @override
+  String get noneNearby =>
+      'Nessuna stampante trovata. Accenderla e tenerla vicina.';
+
+  @override
+  String get paper => 'Carta';
+
+  @override
+  String get add => 'Aggiungi';
+
+  @override
+  String get remove => 'Rimuovi';
+
+  @override
+  String get printerName => 'Nome';
+
+  @override
+  String get ipAddress => 'Indirizzo IP';
+
+  @override
+  String paperMm(int mm) {
+    return '$mm mm';
+  }
+
+  @override
+  String get addPrinterTitle => 'Nuova stampante';
+
+  @override
+  String printerSubtitle(int mm, String via) {
+    return 'Carta da $mm mm · $via';
+  }
+
+  @override
+  String get tabSettings => 'Impostazioni';
+
+  @override
+  String get settings => 'Impostazioni';
+
+  @override
+  String get settingsEdition => 'Edizione';
+
+  @override
+  String get masthead => 'Testata';
+
+  @override
+  String get yourName => 'Il tuo nome';
+
+  @override
+  String get maxLength => 'Lunghezza massima';
+
+  @override
+  String get receiptLanguage => 'Lingua dello scontrino';
+
+  @override
+  String get blocks => 'Blocchi';
+
+  @override
+  String get settingsWeather => 'Meteo';
+
+  @override
+  String get places => 'Luoghi';
+
+  @override
+  String get settingsNews => 'Notizie';
+
+  @override
+  String get outlets => 'Testate';
+
+  @override
+  String get perSection => 'Notizie per sezione';
+
+  @override
+  String get settingsAgenda => 'Agenda e promemoria';
+
+  @override
+  String get reminderList => 'Lista dei promemoria';
+
+  @override
+  String get excludedCalendars => 'Calendari esclusi';
+
+  @override
+  String get settingsWikipedia => 'Wikipedia';
+
+  @override
+  String get featuredLanguage => 'Voce del giorno';
+
+  @override
+  String get onThisDayLanguage => 'Accadde oggi';
+
+  @override
+  String get settingsAccounts => 'Account';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get privacyNote =>
+      'Calendario, promemoria, note e stampe restano su questo telefono. Le fonti ricevono solo ciò che serve: la città per il meteo, nient\'altro.';
+
+  @override
+  String get eraseData => 'Cancella i dati dell\'app';
+
+  @override
+  String get eraseConfirm =>
+      'Impostazioni, edizione e stampanti salvate verranno cancellate da questo telefono.';
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get erase => 'Cancella';
+
+  @override
+  String get save => 'Salva';
+
+  @override
+  String get addPlace => 'Aggiungi luogo';
+
+  @override
+  String get searchCity => 'Cerca una città';
+
+  @override
+  String get italian => 'Italiano';
+
+  @override
+  String get english => 'Inglese';
+
+  @override
+  String get version => 'Versione';
+
+  @override
+  String get commaSeparated => 'Separati da virgola';
+
+  @override
+  String get sectionTitle => 'Sezione';
+
+  @override
+  String get swipeToOpen => 'Scorri per aprire il giornale';
+
+  @override
+  String get swipeToClose => 'Scorri per richiuderlo';
+
+  @override
+  String get printThisEdition => 'Stampa questa edizione';
 }

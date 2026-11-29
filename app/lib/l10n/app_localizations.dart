@@ -901,6 +901,330 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{done} di {total} mm'**
   String printingProgress(int done, int total);
+
+  /// No description provided for @printers.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampanti'**
+  String get printers;
+
+  /// No description provided for @yourPrinters.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue stampanti'**
+  String get yourPrinters;
+
+  /// No description provided for @nearby.
+  ///
+  /// In it, this message translates to:
+  /// **'Nelle vicinanze'**
+  String get nearby;
+
+  /// No description provided for @onNetwork.
+  ///
+  /// In it, this message translates to:
+  /// **'In rete'**
+  String get onNetwork;
+
+  /// No description provided for @searching.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricerca in corso…'**
+  String get searching;
+
+  /// No description provided for @btOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Bluetooth spento: attivarlo nelle Impostazioni.'**
+  String get btOff;
+
+  /// No description provided for @btDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Accesso al Bluetooth negato: consentirlo nelle Impostazioni dell\'app.'**
+  String get btDenied;
+
+  /// No description provided for @btUnsupported.
+  ///
+  /// In it, this message translates to:
+  /// **'Bluetooth non disponibile su questo dispositivo.'**
+  String get btUnsupported;
+
+  /// No description provided for @noneNearby.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna stampante trovata. Accenderla e tenerla vicina.'**
+  String get noneNearby;
+
+  /// No description provided for @paper.
+  ///
+  /// In it, this message translates to:
+  /// **'Carta'**
+  String get paper;
+
+  /// No description provided for @add.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi'**
+  String get add;
+
+  /// No description provided for @remove.
+  ///
+  /// In it, this message translates to:
+  /// **'Rimuovi'**
+  String get remove;
+
+  /// No description provided for @printerName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get printerName;
+
+  /// No description provided for @ipAddress.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo IP'**
+  String get ipAddress;
+
+  /// No description provided for @paperMm.
+  ///
+  /// In it, this message translates to:
+  /// **'{mm} mm'**
+  String paperMm(int mm);
+
+  /// No description provided for @addPrinterTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova stampante'**
+  String get addPrinterTitle;
+
+  /// No description provided for @printerSubtitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Carta da {mm} mm · {via}'**
+  String printerSubtitle(int mm, String via);
+
+  /// No description provided for @tabSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get tabSettings;
+
+  /// No description provided for @settings.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni'**
+  String get settings;
+
+  /// No description provided for @settingsEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Edizione'**
+  String get settingsEdition;
+
+  /// No description provided for @masthead.
+  ///
+  /// In it, this message translates to:
+  /// **'Testata'**
+  String get masthead;
+
+  /// No description provided for @yourName.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo nome'**
+  String get yourName;
+
+  /// No description provided for @maxLength.
+  ///
+  /// In it, this message translates to:
+  /// **'Lunghezza massima'**
+  String get maxLength;
+
+  /// No description provided for @receiptLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua dello scontrino'**
+  String get receiptLanguage;
+
+  /// No description provided for @blocks.
+  ///
+  /// In it, this message translates to:
+  /// **'Blocchi'**
+  String get blocks;
+
+  /// No description provided for @settingsWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo'**
+  String get settingsWeather;
+
+  /// No description provided for @places.
+  ///
+  /// In it, this message translates to:
+  /// **'Luoghi'**
+  String get places;
+
+  /// No description provided for @settingsNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Notizie'**
+  String get settingsNews;
+
+  /// No description provided for @outlets.
+  ///
+  /// In it, this message translates to:
+  /// **'Testate'**
+  String get outlets;
+
+  /// No description provided for @perSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Notizie per sezione'**
+  String get perSection;
+
+  /// No description provided for @settingsAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'Agenda e promemoria'**
+  String get settingsAgenda;
+
+  /// No description provided for @reminderList.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista dei promemoria'**
+  String get reminderList;
+
+  /// No description provided for @excludedCalendars.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari esclusi'**
+  String get excludedCalendars;
+
+  /// No description provided for @settingsWikipedia.
+  ///
+  /// In it, this message translates to:
+  /// **'Wikipedia'**
+  String get settingsWikipedia;
+
+  /// No description provided for @featuredLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce del giorno'**
+  String get featuredLanguage;
+
+  /// No description provided for @onThisDayLanguage.
+  ///
+  /// In it, this message translates to:
+  /// **'Accadde oggi'**
+  String get onThisDayLanguage;
+
+  /// No description provided for @settingsAccounts.
+  ///
+  /// In it, this message translates to:
+  /// **'Account'**
+  String get settingsAccounts;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In it, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @privacyNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario, promemoria, note e stampe restano su questo telefono. Le fonti ricevono solo ciò che serve: la città per il meteo, nient\'altro.'**
+  String get privacyNote;
+
+  /// No description provided for @eraseData.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella i dati dell\'app'**
+  String get eraseData;
+
+  /// No description provided for @eraseConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Impostazioni, edizione e stampanti salvate verranno cancellate da questo telefono.'**
+  String get eraseConfirm;
+
+  /// No description provided for @cancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get cancel;
+
+  /// No description provided for @erase.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella'**
+  String get erase;
+
+  /// No description provided for @save.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get save;
+
+  /// No description provided for @addPlace.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi luogo'**
+  String get addPlace;
+
+  /// No description provided for @searchCity.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca una città'**
+  String get searchCity;
+
+  /// No description provided for @italian.
+  ///
+  /// In it, this message translates to:
+  /// **'Italiano'**
+  String get italian;
+
+  /// No description provided for @english.
+  ///
+  /// In it, this message translates to:
+  /// **'Inglese'**
+  String get english;
+
+  /// No description provided for @version.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione'**
+  String get version;
+
+  /// No description provided for @commaSeparated.
+  ///
+  /// In it, this message translates to:
+  /// **'Separati da virgola'**
+  String get commaSeparated;
+
+  /// No description provided for @sectionTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sezione'**
+  String get sectionTitle;
+
+  /// No description provided for @swipeToOpen.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri per aprire il giornale'**
+  String get swipeToOpen;
+
+  /// No description provided for @swipeToClose.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri per richiuderlo'**
+  String get swipeToClose;
+
+  /// No description provided for @printThisEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa questa edizione'**
+  String get printThisEdition;
 }
 
 class _AppLocalizationsDelegate

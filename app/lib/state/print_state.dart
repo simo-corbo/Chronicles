@@ -107,7 +107,7 @@ class PrintController extends Notifier<PrintStatus> {
     final printer = Printer(
       profile: setup.profile,
       protocol: ref.read(protocolRegistryProvider).forProfile(setup.profile),
-      transport: setup.connect(),
+      transport: ref.read(transportFactoryProvider)(setup.address),
     );
     try {
       await printer.print(PrintJob(bitmap), onProgress: (p) {

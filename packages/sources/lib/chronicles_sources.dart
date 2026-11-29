@@ -5,6 +5,7 @@ library;
 
 export 'src/agenda.dart';
 export 'src/discord.dart';
+export 'src/geocoding.dart';
 export 'src/http.dart' show SourceException;
 export 'src/news.dart';
 export 'src/weather.dart';

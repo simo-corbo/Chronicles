@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:chronicles/printing/address.dart';
 import 'package:chronicles/receipt/edition_data.dart';
 import 'package:chronicles/receipt/edition_renderer.dart';
 import 'package:chronicles/state/print_state.dart';
@@ -84,9 +85,9 @@ void main() {
   testWidgets('prints the rendered bitmap as ESC/POS and can be stopped', (tester) async {
     final edition = (await tester.runAsync(() => render(sample(day))))!;
     final transport = RecordingTransport();
-    final container = ProviderContainer();
+    final container = ProviderContainer(overrides: [transportFactoryProvider.overrideWithValue((_) => transport)]);
     addTearDown(container.dispose);
-    container.read(printersProvider.notifier).add(PrinterSetup(name: 'Test', profile: Profiles.generic58, connect: () => transport));
+    container.read(printersProvider.notifier).add(const PrinterSetup(name: 'Test', profile: Profiles.generic58, address: TcpAddress('test')));
 
     await tester.runAsync(() => container.read(printControllerProvider.notifier).print(edition.bitmap));
     expect(container.read(printControllerProvider), isA<PrintDone>());

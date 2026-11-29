@@ -33,6 +33,10 @@ class _DevStartState extends ConsumerState<DevStart> {
     if (!kDebugMode || devStart.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (devStart == 'settings') {
+        ref.read(tabProvider.notifier).select(3);
+        return;
+      }
       if (devStart == 'games' || devStart.startsWith('write')) {
         if (devStart == 'write-sample') {
           // Sample text for simulator screenshots, never in release builds.
@@ -51,8 +55,10 @@ class _DevStartState extends ConsumerState<DevStart> {
           Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen()));
         case 'print-sheet':
           showPrintSheet(context, renderedGameProvider);
-        default:
+        case 'print':
           startPrint(ref, renderedEditionProvider);
+        default:
+          break; // handled elsewhere (e.g. `open` by the home)
       }
     });
   }

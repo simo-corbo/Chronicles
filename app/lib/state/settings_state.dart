@@ -41,17 +41,29 @@ class EditionSettings {
   /// Calendars kept out of the agenda (matched by name).
   final List<String> excludedCalendars;
 
-  EditionSettings copyWith({String? title, String? receiptLanguage, List<Place>? places}) => EditionSettings(
+  EditionSettings copyWith({
+    String? title,
+    String? reader,
+    String? receiptLanguage,
+    List<Place>? places,
+    List<(String, List<String>)>? newsSections,
+    int? newsPerSection,
+    String? featuredLanguage,
+    String? onThisDayLanguage,
+    String? reminderList,
+    List<String>? excludedCalendars,
+  }) =>
+      EditionSettings(
         title: title ?? this.title,
-        reader: reader,
+        reader: reader ?? this.reader,
         receiptLanguage: receiptLanguage ?? this.receiptLanguage,
         places: places ?? this.places,
-        newsSections: newsSections,
-        newsPerSection: newsPerSection,
-        featuredLanguage: featuredLanguage,
-        onThisDayLanguage: onThisDayLanguage,
-        reminderList: reminderList,
-        excludedCalendars: excludedCalendars,
+        newsSections: newsSections ?? this.newsSections,
+        newsPerSection: newsPerSection ?? this.newsPerSection,
+        featuredLanguage: featuredLanguage ?? this.featuredLanguage,
+        onThisDayLanguage: onThisDayLanguage ?? this.onThisDayLanguage,
+        reminderList: reminderList ?? this.reminderList,
+        excludedCalendars: excludedCalendars ?? this.excludedCalendars,
       );
 
   Map<String, Object?> toJson() => {

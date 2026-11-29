@@ -474,4 +474,173 @@ class AppLocalizationsEn extends AppLocalizations {
   String printingProgress(int done, int total) {
     return '$done of $total mm';
   }
+
+  @override
+  String get printers => 'Printers';
+
+  @override
+  String get yourPrinters => 'Your printers';
+
+  @override
+  String get nearby => 'Nearby';
+
+  @override
+  String get onNetwork => 'On the network';
+
+  @override
+  String get searching => 'Searching…';
+
+  @override
+  String get btOff => 'Bluetooth is off: turn it on in Settings.';
+
+  @override
+  String get btDenied =>
+      'Bluetooth access denied: allow it in the app\'s Settings.';
+
+  @override
+  String get btUnsupported => 'Bluetooth is not available on this device.';
+
+  @override
+  String get noneNearby => 'No printer found. Turn it on and keep it close.';
+
+  @override
+  String get paper => 'Paper';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get printerName => 'Name';
+
+  @override
+  String get ipAddress => 'IP address';
+
+  @override
+  String paperMm(int mm) {
+    return '$mm mm';
+  }
+
+  @override
+  String get addPrinterTitle => 'New printer';
+
+  @override
+  String printerSubtitle(int mm, String via) {
+    return '$mm mm paper · $via';
+  }
+
+  @override
+  String get tabSettings => 'Settings';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get settingsEdition => 'Edition';
+
+  @override
+  String get masthead => 'Masthead';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get maxLength => 'Maximum length';
+
+  @override
+  String get receiptLanguage => 'Receipt language';
+
+  @override
+  String get blocks => 'Blocks';
+
+  @override
+  String get settingsWeather => 'Weather';
+
+  @override
+  String get places => 'Places';
+
+  @override
+  String get settingsNews => 'News';
+
+  @override
+  String get outlets => 'Outlets';
+
+  @override
+  String get perSection => 'Stories per section';
+
+  @override
+  String get settingsAgenda => 'Agenda and reminders';
+
+  @override
+  String get reminderList => 'Reminder list';
+
+  @override
+  String get excludedCalendars => 'Excluded calendars';
+
+  @override
+  String get settingsWikipedia => 'Wikipedia';
+
+  @override
+  String get featuredLanguage => 'Featured article';
+
+  @override
+  String get onThisDayLanguage => 'On this day';
+
+  @override
+  String get settingsAccounts => 'Accounts';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get privacyNote =>
+      'Calendar, reminders, notes and prints stay on this phone. Sources get only what they need: the city for the weather, nothing else.';
+
+  @override
+  String get eraseData => 'Erase app data';
+
+  @override
+  String get eraseConfirm =>
+      'Settings, edition and saved printers will be erased from this phone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get erase => 'Erase';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get addPlace => 'Add place';
+
+  @override
+  String get searchCity => 'Search a city';
+
+  @override
+  String get italian => 'Italian';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get commaSeparated => 'Comma separated';
+
+  @override
+  String get sectionTitle => 'Section';
+
+  @override
+  String get swipeToOpen => 'Swipe to open the paper';
+
+  @override
+  String get swipeToClose => 'Swipe to fold it';
+
+  @override
+  String get printThisEdition => 'Print this edition';
 }

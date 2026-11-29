@@ -2,24 +2,45 @@ import 'package:chronicles_printing/chronicles_printing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../printing/address.dart';
+import '../printing/ble_transport.dart';
 import '../printing/simulated_transport.dart';
+import '../printing/tcp_transport.dart';
+import '../printing/universal_ble_link.dart';
+import '../storage/local_store.dart';
 
 /// The protocols the app can speak. A new printer family = one more entry.
 final protocolRegistryProvider = Provider<ProtocolRegistry>((_) => ProtocolRegistry([const EscPosProtocol()]));
 
 /// A printer the user added: which model it is and how to reach it.
 class PrinterSetup {
-  const PrinterSetup({required this.name, required this.profile, required this.connect, this.simulated = false});
+  const PrinterSetup({required this.name, required this.profile, required this.address});
   final String name;
   final PrinterProfile profile;
+  final PrinterAddress address;
 
-  /// Opens a fresh transport for each job (Bluetooth, TCP...).
-  final PrinterTransport Function() connect;
-  final bool simulated;
+  bool get simulated => address is SimulatedAddress;
+
+  Map<String, Object?> toJson() => {'name': name, 'profile': profile.toJson(), 'address': address.toJson()};
+
+  factory PrinterSetup.fromJson(Map<String, Object?> json) => PrinterSetup(
+        name: json['name']! as String,
+        profile: PrinterProfile.fromJson(Map<String, Object?>.from(json['profile']! as Map)),
+        address: PrinterAddress.fromJson(Map<String, Object?>.from(json['address']! as Map)),
+      );
 }
 
-/// The printers known to the app and the one in use. Real transports (Bluetooth LE,
-/// TCP 9100) plug in here; until then debug builds get a simulated 58 mm printer.
+/// Address → a fresh transport for one job. Tests replace it with a recording one.
+final transportFactoryProvider = Provider<PrinterTransport Function(PrinterAddress)>(
+  (_) => (address) => switch (address) {
+        BleAddress(:final deviceId) => BleTransport(const UniversalBleLink(), deviceId),
+        TcpAddress(:final host, :final port) => TcpTransport(host, port: port),
+        SimulatedAddress() => SimulatedTransport(),
+      },
+);
+
+/// The printers known to the app and the one in use, kept on the phone.
+/// Debug builds also list a simulated 58 mm printer, never saved.
 class PrintersState {
   const PrintersState({this.printers = const [], this.selected});
   final List<PrinterSetup> printers;
@@ -31,16 +52,48 @@ class PrintersState {
 final printersProvider = NotifierProvider<PrintersNotifier, PrintersState>(PrintersNotifier.new);
 
 class PrintersNotifier extends Notifier<PrintersState> {
-  @override
-  PrintersState build() => kDebugMode
-      ? PrintersState(printers: [
-          PrinterSetup(name: 'Stampante simulata', profile: Profiles.generic58, connect: SimulatedTransport.new, simulated: true),
-        ], selected: 0)
-      : const PrintersState();
+  static const _simulated = PrinterSetup(name: 'Stampante simulata', profile: Profiles.generic58, address: SimulatedAddress());
+  static const _key = StoreKeys.printers;
 
-  void add(PrinterSetup printer) => state = PrintersState(printers: [...state.printers, printer], selected: state.printers.length);
-  void select(int index) => state = PrintersState(printers: state.printers, selected: index);
+  List<PrinterSetup> get _builtIn => kDebugMode ? const [_simulated] : const [];
+
+  @override
+  PrintersState build() {
+    final saved = restore<(List<PrinterSetup>, int?)>(
+      ref,
+      _key,
+      decode: (json) => (
+        [for (final p in json['printers']! as List<Object?>) PrinterSetup.fromJson(Map<String, Object?>.from(p! as Map))],
+        json['selected'] as int?,
+      ),
+      fallback: () => (const <PrinterSetup>[], null),
+    );
+    final all = [..._builtIn, ...saved.$1];
+    final selected = saved.$2 != null && saved.$2! < all.length ? saved.$2 : (all.isEmpty ? null : 0);
+    return PrintersState(printers: all, selected: selected);
+  }
+
+  void _save(PrintersState next) {
+    state = next;
+    ref.read(storeProvider).write(_key, {
+      'printers': [for (final p in next.printers) if (!p.simulated) p.toJson()],
+      'selected': next.selected,
+    });
+  }
+
+  void add(PrinterSetup printer) => _save(PrintersState(printers: [...state.printers, printer], selected: state.printers.length));
+  void select(int index) => _save(PrintersState(printers: state.printers, selected: index));
+
+  void remove(int index) {
+    if (state.printers[index].simulated) return;
+    final printers = [...state.printers]..removeAt(index);
+    final sel = state.selected;
+    _save(PrintersState(
+      printers: printers,
+      selected: printers.isEmpty ? null : (sel == null || sel == index ? 0 : (sel > index ? sel - 1 : sel)),
+    ));
+  }
 }
 
-/// The paper the preview is laid out for: the selected printer, or 58 mm by default.
+/// The paper the edition is laid out for: the selected printer, or 58 mm by default.
 final paperProfileProvider = Provider<PrinterProfile>((ref) => ref.watch(printersProvider).current?.profile ?? Profiles.generic58);

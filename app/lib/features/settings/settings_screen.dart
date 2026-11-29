@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/theme/theme.dart';
+import '../../core/ui/settings_widgets.dart';
+import '../../core/ui/widgets.dart';
+import '../../l10n/app_localizations.dart';
+import '../../state/edition_state.dart';
+import '../../state/printer_state.dart';
+import '../../state/settings_state.dart';
+import '../../storage/local_store.dart';
+import '../edition/edition_screen.dart';
+import 'places_sheet.dart';
+import 'printers_sheet.dart';
+
+/// Settings: grouped rows, each opening a small sheet. Everything here is saved on
+/// the phone only.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final settings = ref.watch(editionSettingsProvider);
+    final layout = ref.watch(editionLayoutProvider);
+    final printers = ref.watch(printersProvider);
+    final s = ref.read(editionSettingsProvider.notifier);
+    String lang(String code) => code == 'en' ? l.english : l.italian;
+
+    Future<void> editText(String title, String initial, void Function(String) apply, {String? hint}) async {
+      final v = await showSheet<String>(context, TextEditSheet(title: title, initial: initial, hint: hint));
+      if (v != null && v.isNotEmpty) apply(v);
+    }
+
+    Future<void> pickLanguage(String title, String current, void Function(String) apply) async {
+      final v = await showSheet<String>(context, ChoiceSheet(title: title, choices: [('it', l.italian), ('en', l.english)], selected: current));
+      if (v != null) apply(v);
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      children: [
+        PageHeader(title: l.settings),
+        const SizedBox(height: 16),
+        SettingsGroup(title: l.printers, children: [
+          SettingsRow(
+            label: l.printers,
+            value: printers.current?.name ?? l.noPrinter,
+            onTap: () => showSheet<void>(context, const PrintersSheet()),
+          ),
+        ]),
+        SettingsGroup(title: l.settingsEdition, children: [
+          SettingsRow(label: l.masthead, value: settings.title, onTap: () => editText(l.masthead, settings.title, (v) => s.update((x) => x.copyWith(title: v)))),
+          SettingsRow(label: l.yourName, value: settings.reader, onTap: () => editText(l.yourName, settings.reader, (v) => s.update((x) => x.copyWith(reader: v)))),
+          SettingsRow(label: l.blocks, onTap: () => showSheet<void>(context, const EditionScreen())),
+          SettingsRow(
+            label: l.maxLength,
+            value: l.mm(layout.maxLengthMm),
+            onTap: () async {
+              final v = await showSheet<int>(context, ChoiceSheet(title: l.maxLength, choices: [for (final mm in const [200, 250, 300, 350, 450, 600]) (mm, l.mm(mm))], selected: layout.maxLengthMm));
+              if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
+            },
+          ),
+          SettingsRow(
+            label: l.receiptLanguage,
+            value: lang(settings.receiptLanguage),
+            onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((x) => x.copyWith(receiptLanguage: v))),
+          ),
+        ]),
+        SettingsGroup(title: l.settingsWeather, children: [
+          SettingsRow(label: l.places, value: settings.places.map((p) => p.name).join(', '), onTap: () => showSheet<void>(context, const PlacesSheet())),
+        ]),
+        SettingsGroup(title: l.settingsNews, children: [
+          SettingsRow(
+            label: l.outlets,
+            value: '${{for (final (_, ids) in settings.newsSections) ...ids}.length}',
+            onTap: () => showSheet<void>(context, const NewsSheet()),
+          ),
+        ]),
+        SettingsGroup(title: l.settingsAgenda, children: [
+          SettingsRow(
+            label: l.reminderList,
+            value: settings.reminderList,
+            onTap: () => editText(l.reminderList, settings.reminderList, (v) => s.update((x) => x.copyWith(reminderList: v))),
+          ),
+          SettingsRow(
+            label: l.excludedCalendars,
+            value: settings.excludedCalendars.join(', '),
+            onTap: () => editText(
+              l.excludedCalendars,
+              settings.excludedCalendars.join(', '),
+              (v) => s.update((x) => x.copyWith(excludedCalendars: [for (final c in v.split(',')) if (c.trim().isNotEmpty) c.trim()])),
+              hint: l.commaSeparated,
+            ),
+          ),
+        ]),
+        SettingsGroup(title: l.settingsWikipedia, children: [
+          SettingsRow(
+            label: l.featuredLanguage,
+            value: lang(settings.featuredLanguage),
+            onTap: () => pickLanguage(l.featuredLanguage, settings.featuredLanguage, (v) => s.update((x) => x.copyWith(featuredLanguage: v))),
+          ),
+          SettingsRow(
+            label: l.onThisDayLanguage,
+            value: lang(settings.onThisDayLanguage),
+            onTap: () => pickLanguage(l.onThisDayLanguage, settings.onThisDayLanguage, (v) => s.update((x) => x.copyWith(onThisDayLanguage: v))),
+          ),
+        ]),
+        SettingsGroup(title: l.settingsAccounts, children: const [
+          SettingsRow(label: 'Discord', comingSoon: true),
+          SettingsRow(label: 'Google', comingSoon: true),
+          SettingsRow(label: 'Microsoft', comingSoon: true),
+        ]),
+        SettingsGroup(title: l.settingsPrivacy, footer: l.privacyNote, children: [
+          SettingsRow(
+            label: l.eraseData,
+            destructive: true,
+            onTap: () async {
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (c) => AlertDialog(
+                  content: Text(l.eraseConfirm),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.cancel)),
+                    TextButton(onPressed: () => Navigator.of(c).pop(true), child: Text(l.erase, style: TextStyle(color: ChroniclesTheme.of(c).crimson))),
+                  ],
+                ),
+              );
+              if (ok != true) return;
+              final store = ref.read(storeProvider);
+              for (final key in StoreKeys.all) {
+                await store.remove(key);
+              }
+              ref
+                ..invalidate(editionSettingsProvider)
+                ..invalidate(editionLayoutProvider)
+                ..invalidate(printersProvider);
+            },
+          ),
+        ]),
+      ],
+    );
+  }
+}

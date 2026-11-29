@@ -22,4 +22,7 @@ class EditionLayoutNotifier extends Notifier<EditionLayout> {
   void toggle(String blockId) => state = state.update(blockId, (s) => s.copyWith(enabled: !s.enabled));
 
   void move(int from, int to) => state = state.move(from, to);
+
+  /// Longest edition allowed, in millimetres of paper.
+  void setMaxLength(int mm) => state = EditionLayout(slots: state.slots, maxLengthMm: mm);
 }

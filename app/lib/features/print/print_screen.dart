@@ -121,7 +121,7 @@ class PrintPanel extends ConsumerWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.print_outlined, size: 19),
             const SizedBox(width: 10),
-            Text(idleLabel ?? l.printTitle),
+            Flexible(child: Text(idleLabel ?? l.printTitle, overflow: TextOverflow.ellipsis)),
           ]),
         ),
     };
@@ -175,6 +175,8 @@ class _ProgressBar extends StatelessWidget {
               child: Row(children: [
                 Expanded(
                   child: Text(l.printingProgress((progress * total).round(), total),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyles.body(p, size: 15, color: progress > 0.45 ? Colors.white : p.ink).copyWith(fontWeight: FontWeight.w600)),
                 ),
                 TextButton(
