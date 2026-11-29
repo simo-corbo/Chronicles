@@ -9,7 +9,8 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Print screen and receipt renderer, with real weather/news/Wikipedia and simulated printing (debug).
 - Receipt polish (icons, sharper 1-bit text, previous sudoku solution).
 - Persistence of layout, settings and game choice.
-- Main screens as on the design canvas; quick prints (note, list, QR).
+- Main screens; quick prints (note, list, QR).
+- Single-scene home with animated 3D printer, sheets, 2.5D transitions, modern theme. The design canvas does not show this version yet.
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
 
 ## Next, in order

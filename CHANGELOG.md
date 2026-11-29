@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- app: home is one scene — the 3D printer (Blender frame sequences, `tools/blender/animate.py`) turns with the phone's tilt or a drag and prints in place: the paper comes out with the real progress, the button becomes the progress bar.
+- app: Edizione and printing from Scrivi/Giochi open as sheets over the page (the page behind steps back); tabs switch with a slight turn in depth; tiles respond to touch in 2.5D.
+- app: more modern look — Inter for the interface, rounded controls, softer rules; Fraktur masthead and Playfair titles kept.
 - app: every main screen redrawn as on the design canvas (Oggi, Stampa, Menabò, Giochi, Scrivi): type and rules, no perspective sheet, no receipt preview; the edition is shown as a drawn scale diagram.
 - app: quick prints — note (title, label, text, quote paragraphs), list, QR — with optional masthead; game of the day printable alone.
 - app: layout, settings and game choice kept on the device.

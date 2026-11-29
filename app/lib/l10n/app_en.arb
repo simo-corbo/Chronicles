@@ -124,5 +124,14 @@
   "listTitleHint": "List title",
   "itemHint": "Item",
   "qrHint": "Text or link",
-  "qrCaptionHint": "Caption, optional"
+  "qrCaptionHint": "Caption, optional",
+  "stop": "Stop",
+  "done": "Done",
+  "printedHint": "Printed · the paper can be torn off",
+  "morningEdition": "Morning edition",
+  "chipEvents": "{n, plural, =0{No events} =1{1 event} other{{n} events}}",
+  "chipNews": "{n} news",
+  "chipReminders": "{n} reminders",
+  "editEditionLink": "Edit edition",
+  "printingProgress": "{done} of {total} mm"
 }

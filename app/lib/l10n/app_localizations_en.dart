@@ -432,4 +432,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrCaptionHint => 'Caption, optional';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get printedHint => 'Printed · the paper can be torn off';
+
+  @override
+  String get morningEdition => 'Morning edition';
+
+  @override
+  String chipEvents(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n events',
+      one: '1 event',
+      zero: 'No events',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chipNews(int n) {
+    return '$n news';
+  }
+
+  @override
+  String chipReminders(int n) {
+    return '$n reminders';
+  }
+
+  @override
+  String get editEditionLink => 'Edit edition';
+
+  @override
+  String printingProgress(int done, int total) {
+    return '$done of $total mm';
+  }
 }

@@ -60,36 +60,12 @@ class EditionScreen extends ConsumerWidget {
 
     return Scaffold(
       body: Padding(
-        padding: EdgeInsets.only(top: insets.top),
+        padding: EdgeInsets.only(top: insets.top + 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(
-                height: 36,
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
-                child: Row(children: [
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      behavior: HitTestBehavior.opaque,
-                      child: SizedBox(
-                        height: 36,
-                        child: Row(children: [
-                          CustomPaint(size: const Size.square(10), painter: _Back(p.ink)),
-                          const SizedBox(width: 6),
-                          Text(l.tabToday.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.ink).copyWith(letterSpacing: 1.47)),
-                        ]),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Text('N. ${now.difference(DateTime(now.year)).inDays + 1}', style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47)),
-                ]),
-              ),
-              const SizedBox(height: 12),
-              Text(l.edition, style: TextStyles.headline(p, size: 40)),
+              PageHeader(title: l.edition, overline: 'N. ${now.difference(DateTime(now.year)).inDays + 1}', onClose: () => Navigator.of(context).maybePop()),
             ]),
           ),
           Expanded(
@@ -126,7 +102,7 @@ class EditionScreen extends ConsumerWidget {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(children: [
-                    Container(height: 1, color: p.ink),
+                    Container(height: 1, color: p.ruleSoft),
                     Expanded(
                       child: ReorderableListView.builder(
                         padding: EdgeInsets.zero,
@@ -202,7 +178,7 @@ class EditionScreen extends ConsumerWidget {
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 18),
             padding: EdgeInsets.only(top: 12, bottom: insets.bottom + 12),
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ink, width: 3))),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ruleSoft))),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -218,8 +194,8 @@ class EditionScreen extends ConsumerWidget {
               const SizedBox(width: 14),
               FilledButton(
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 22)),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrintScreen())),
-                child: Text(l.print.toUpperCase()),
+                onPressed: () => showPrintSheet(context, renderedEditionProvider),
+                child: Text(l.print),
               ),
             ]),
           ),
@@ -429,7 +405,7 @@ class _SquareCheck extends StatelessWidget {
             child: Container(
               width: 24,
               height: 24,
-              decoration: BoxDecoration(color: value ? p.ink : null, border: Border.all(color: p.ink, width: 1.5)),
+              decoration: BoxDecoration(color: value ? p.ink : null, borderRadius: BorderRadius.circular(7), border: Border.all(color: p.ink, width: 1.5)),
               child: value ? CustomPaint(painter: _Tick(p.paper)) : null,
             ),
           ),
@@ -479,21 +455,4 @@ class _Lock extends CustomPainter {
 
   @override
   bool shouldRepaint(_Lock old) => old.color != color;
-}
-
-class _Back extends CustomPainter {
-  _Back(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawPath(
-        Path()..moveTo(6.5, 2)..lineTo(3.5, 5)..lineTo(6.5, 8),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4,
-      );
-
-  @override
-  bool shouldRepaint(_Back old) => old.color != color;
 }

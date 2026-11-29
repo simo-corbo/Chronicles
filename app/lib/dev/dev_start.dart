@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
+
 import '../features/edition/edition_screen.dart';
+import '../state/print_state.dart';
 import '../features/print/print_screen.dart';
 import '../state/navigation_state.dart';
 import '../write/draft.dart';
@@ -43,11 +46,14 @@ class _DevStartState extends ConsumerState<DevStart> {
         ref.read(tabProvider.notifier).select(devStart == 'games' ? 2 : 1);
         return;
       }
-      final screen = switch (devStart) {
-        'edition' => const EditionScreen(),
-        _ => const PrintScreen(),
-      };
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+      switch (devStart) {
+        case 'edition':
+          Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen()));
+        case 'print-sheet':
+          showPrintSheet(context, renderedGameProvider);
+        default:
+          startPrint(ref, renderedEditionProvider);
+      }
     });
   }
 

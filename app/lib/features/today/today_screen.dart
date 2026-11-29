@@ -1,20 +1,23 @@
+import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
+import '../../core/stage/printer_stage.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
-import '../../state/navigation_state.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../edition/edition_screen.dart';
 import '../print/print_screen.dart';
 
-/// Home, as drawn on the "Oggi" board: a front page made of type and rules.
+/// Home: one scene. The printer in the middle, what is in today's edition under it,
+/// one command. Printing happens here: the paper comes out of the printer while the
+/// button becomes the progress bar.
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
@@ -23,263 +26,119 @@ class TodayScreen extends ConsumerWidget {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final now = DateTime.now();
     final settings = ref.watch(editionSettingsProvider);
-    final printers = ref.watch(printersProvider);
-    final printer = printers.current;
+    final status = ref.watch(printControllerProvider);
+    final data = ref.watch(editionDataProvider).value;
+    final rendered = ref.watch(renderedEditionProvider).value;
     final blocks = ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider)).length;
-    final lengthMm = ref.watch(renderedEditionProvider).whenOrNull(data: (e) => e.lengthMm.round());
-    final updatedAt = ref.watch(editionDataProvider).whenOrNull(data: (d) => d.updatedAt);
-    final date = _capitalised(DateFormat('EEEE d MMMM y', locale).format(now));
-    final number = now.difference(DateTime(now.year)).inDays + 1;
 
-    void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    void editEdition() => Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen()));
 
-    final meta = [
-      l.blocksCount(blocks),
-      if (lengthMm != null) l.mm(lengthMm),
-      if (updatedAt != null) l.updatedAt(DateFormat.Hm(locale).format(updatedAt)),
-    ].join(' · ');
+    final weather = data?.weather.firstOrNull;
+    final newsCount = data?.news.fold<int>(0, (n, s) => n + s.items.length) ?? 0;
+    final chips = <String>[
+      if (weather != null) '${weather.maxTemperature}° ${weather.place.name}',
+      if (data != null) l.chipEvents(data.events.length),
+      if (data != null && data.reminders.isNotEmpty) l.chipReminders(data.reminders.length),
+      if (newsCount > 0) l.chipNews(newsCount),
+      if (data?.sudoku != null) l.gameSudoku,
+    ];
+    final idleNote = [l.blocksCount(blocks), if (rendered != null) l.mm(rendered.lengthMm.round())].join(' · ');
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // Folio: date, reader.
         SizedBox(
-          height: 30,
+          height: 32,
           child: Row(children: [
-            Expanded(child: Text(date.toUpperCase(), style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47), overflow: TextOverflow.ellipsis)),
-            _ReaderMenu(name: settings.reader),
+            Expanded(child: Text(capitalised(DateFormat('EEEE d MMMM', locale).format(DateTime.now())), style: TextStyles.body(p, size: 13, color: p.inkSoft))),
+            const _PrinterChip(),
           ]),
         ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(settings.title, textAlign: TextAlign.center, style: TextStyles.masthead(p, size: 43)),
+        const SizedBox(height: 4),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(settings.title, style: TextStyles.masthead(p, size: 32))),
+
+        // The scene.
+        Expanded(child: PrinterStage(progress: printProgress(status))),
+
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: Text(
+            status is PrintIdle ? l.morningEdition : printTitle(l, status),
+            key: ValueKey(status.runtimeType),
+            textAlign: TextAlign.center,
+            style: TextStyles.headline(p, size: 28),
+          ),
         ),
-        const SizedBox(height: 6),
-        const DoubleRule(),
-        _Dateline(cells: [
-          l.datelineNumber('I', number),
-          l.datelineEdition,
-          if (lengthMm != null) l.datelinePaper((lengthMm / 10).round()) else '—',
-        ]),
-        const SizedBox(height: 16),
-        Kicker(l.ready, color: p.crimson),
-        const SizedBox(height: 5),
-        Text(l.editionReady, style: TextStyles.title(p, size: 29).copyWith(height: 1.08, letterSpacing: -0.29)),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 196,
-          child: Image.asset('assets/images/printer_desk.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.2),
-              semanticLabel: 'Rendering della stampante termica con lo scontrino del mattino che esce'),
-        ),
-        Container(
-          padding: const EdgeInsets.only(top: 6, bottom: 7),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-            Expanded(
-              child: Text(
-                printer == null ? l.noPrinter : l.printerCaption(printer.name, printer.profile.widthDots <= 384 ? 58 : 80),
-                style: TextStyles.body(p, size: 12.5).copyWith(fontStyle: FontStyle.italic, height: 1.35),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(l.render3d.toUpperCase(), style: TextStyles.kicker(p, size: 8.5)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: () => open(const PrintScreen()),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            CustomPaint(size: const Size.square(16), painter: _PrinterGlyph(p.paper)),
-            const SizedBox(width: 10),
-            Text(l.printEdition.toUpperCase()),
-          ]),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 30,
-          child: Row(children: [
-            Expanded(child: Text(meta, style: TextStyles.body(p, size: 13, color: p.inkSoft), overflow: TextOverflow.ellipsis)),
-            _CobaltLink(label: '${l.editEdition} →', onTap: () => open(const EditionScreen())),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        SectionHeader(l.quickPrint),
         const SizedBox(height: 10),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _Brief(title: l.note, text: l.briefNote, first: true, onTap: () => ref.read(tabProvider.notifier).select(1)),
-            _Brief(title: l.photo, text: l.briefPhoto, comingSoon: true),
-            _Brief(title: l.game, text: l.briefGame, onTap: () => ref.read(tabProvider.notifier).select(2)),
-            _Brief(title: l.qr, text: l.briefQr, last: true, onTap: () => ref.read(tabProvider.notifier).select(1)),
+        Pressable(
+          onTap: editEdition,
+          semanticLabel: l.editEditionLink,
+          child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+            for (final c in chips) _Chip(c),
+            _Chip('${l.editEditionLink} →', accent: true),
           ]),
         ),
+        const SizedBox(height: 16),
+        PrintPanel(source: renderedEditionProvider, onStart: () => startPrint(ref, renderedEditionProvider), idleLabel: l.printEdition, idleNote: idleNote),
       ]),
     );
   }
-
-  static String _capitalised(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 }
 
-/// The reader's name with a chevron: switches printer until accounts arrive.
-class _ReaderMenu extends ConsumerWidget {
-  const _ReaderMenu({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = ChroniclesTheme.of(context);
-    final printers = ref.watch(printersProvider);
-    return PopupMenuButton<int>(
-      tooltip: name,
-      position: PopupMenuPosition.under,
-      color: p.paper,
-      shape: RoundedRectangleBorder(side: BorderSide(color: p.ink)),
-      onSelected: ref.read(printersProvider.notifier).select,
-      itemBuilder: (_) => [
-        for (var i = 0; i < printers.printers.length; i++)
-          CheckedPopupMenuItem(value: i, checked: i == printers.selected, child: Text(printers.printers[i].name, style: TextStyles.body(p, size: 14))),
-      ],
-      child: SizedBox(
-        height: 30,
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(name.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.ink).copyWith(letterSpacing: 1.47)),
-          const SizedBox(width: 6),
-          CustomPaint(size: const Size.square(10), painter: _Chevron(p.ink)),
-        ]),
-      ),
-    );
-  }
-}
-
-/// The three cells under the masthead.
-class _Dateline extends StatelessWidget {
-  const _Dateline({required this.cells});
-  final List<String> cells;
+class _Chip extends StatelessWidget {
+  const _Chip(this.text, {this.accent = false});
+  final String text;
+  final bool accent;
 
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     return Container(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
-      child: IntrinsicHeight(
-        child: Row(children: [
-          for (var i = 0; i < cells.length; i++)
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: BoxDecoration(border: i < cells.length - 1 ? Border(right: BorderSide(color: p.ink)) : null),
-                child: Text(cells[i].toUpperCase(), textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 9.5, color: p.ink).copyWith(letterSpacing: 1.33)),
-              ),
-            ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: accent ? p.cobalt.withValues(alpha: 0.08) : p.tint,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(text, style: TextStyles.body(p, size: 13.5, color: accent ? p.cobalt : p.ink).copyWith(fontWeight: FontWeight.w500)),
+    );
+  }
+}
+
+/// Printer status at the top right; tapping it switches printer.
+class _PrinterChip extends ConsumerWidget {
+  const _PrinterChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final printers = ref.watch(printersProvider);
+    final current = printers.current;
+    return PopupMenuButton<int>(
+      tooltip: current?.name ?? l.noPrinter,
+      position: PopupMenuPosition.under,
+      color: p.paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      onSelected: ref.read(printersProvider.notifier).select,
+      itemBuilder: (_) => [
+        for (var i = 0; i < printers.printers.length; i++)
+          CheckedPopupMenuItem(value: i, checked: i == printers.selected, child: Text(printers.printers[i].name, style: TextStyles.body(p, size: 14))),
+      ],
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 5, 8, 5),
+        decoration: BoxDecoration(color: p.tint, borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: current == null ? p.crimson : const Color(0xFF2F8F5B), shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 7),
+          Text(current?.name ?? l.noPrinter, style: TextStyles.body(p, size: 12.5).copyWith(fontWeight: FontWeight.w500)),
+          Icon(Icons.expand_more_rounded, size: 16, color: p.inkSoft),
         ]),
       ),
     );
   }
-}
-
-class _CobaltLink extends StatelessWidget {
-  const _CobaltLink({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = ChroniclesTheme.of(context);
-    return Semantics(
-      link: true,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.centerRight,
-          child: Container(
-            padding: const EdgeInsets.only(bottom: 1),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.cobalt))),
-            child: Text(label.toUpperCase(), style: TextStyles.kicker(p, color: p.cobalt).copyWith(letterSpacing: 1.54)),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Brief extends StatelessWidget {
-  const _Brief({required this.title, required this.text, this.onTap, this.comingSoon = false, this.first = false, this.last = false});
-  final String title;
-  final String text;
-  final VoidCallback? onTap;
-  final bool comingSoon;
-  final bool first;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = ChroniclesTheme.of(context);
-    return Expanded(
-      child: Semantics(
-        button: !comingSoon,
-        child: GestureDetector(
-          onTap: comingSoon ? null : onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: EdgeInsets.fromLTRB(first ? 0 : 10, 2, last ? 0 : 10, 0),
-            decoration: BoxDecoration(border: first ? null : Border(left: BorderSide(color: p.ruleSoft))),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: TextStyles.title(p, size: 18).copyWith(color: comingSoon ? p.inkSoft : p.ink)),
-              const SizedBox(height: 3),
-              Text(text, style: TextStyles.body(p, size: 11.5, color: p.inkSoft).copyWith(height: 1.3)),
-              if (comingSoon) ...[const SizedBox(height: 4), const ComingSoonTag()],
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The printer pictogram of the main button (24-unit grid, square caps).
-class _PrinterGlyph extends CustomPainter {
-  _PrinterGlyph(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 24);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.square;
-    canvas
-      ..drawPath(Path()..moveTo(6, 9)..lineTo(6, 3)..lineTo(18, 3)..lineTo(18, 9), paint)
-      ..drawRect(const Rect.fromLTRB(3, 9, 21, 17), paint)
-      ..drawRect(const Rect.fromLTRB(7, 14, 17, 21), paint);
-  }
-
-  @override
-  bool shouldRepaint(_PrinterGlyph old) => old.color != color;
-}
-
-class _Chevron extends CustomPainter {
-  _Chevron(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      Path()..moveTo(2, 3.5)..lineTo(5, 6.5)..lineTo(8, 3.5),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Chevron old) => old.color != color;
 }

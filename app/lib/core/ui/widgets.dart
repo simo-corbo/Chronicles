@@ -120,3 +120,104 @@ class PageTitle extends StatelessWidget {
     ]);
   }
 }
+
+/// Page header shared by every section: a quiet date line, then the title.
+/// [trailing] sits at the right of the date line (printer status, number…).
+class PageHeader extends StatelessWidget {
+  const PageHeader({super.key, required this.title, this.overline, this.trailing, this.onClose});
+  final String title;
+  final String? overline;
+  final Widget? trailing;
+
+  /// For sheets: a close control at the right of the title.
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(
+        height: 32,
+        child: Row(children: [
+          if (overline != null) Expanded(child: Text(overline!, style: TextStyles.body(p, size: 13, color: p.inkSoft), overflow: TextOverflow.ellipsis)),
+          if (overline == null) const Spacer(),
+          ?trailing,
+        ]),
+      ),
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Expanded(child: Text(title, style: TextStyles.headline(p, size: 34))),
+        if (onClose != null)
+          Semantics(
+            button: true,
+            label: MaterialLocalizations.of(context).closeButtonTooltip,
+            child: GestureDetector(
+              onTap: onClose,
+              behavior: HitTestBehavior.opaque,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: p.tint, shape: BoxShape.circle),
+                child: Icon(Icons.close_rounded, size: 18, color: p.inkSoft),
+              ),
+            ),
+          ),
+      ]),
+    ]);
+  }
+}
+
+/// Capitalises the first letter (dates come lower-case in Italian).
+String capitalised(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// Scales down a little under the finger and tilts toward the touch point: the small
+/// 2.5D response used by cards and tiles.
+class Pressable extends StatefulWidget {
+  const Pressable({super.key, required this.child, this.onTap, this.semanticLabel});
+  final Widget child;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  Offset? _touch;
+  Size _size = Size.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _touch;
+    final dx = t == null || _size.width == 0 ? 0.0 : (t.dx / _size.width - 0.5);
+    final dy = t == null || _size.height == 0 ? 0.0 : (t.dy / _size.height - 0.5);
+    return Semantics(
+      button: widget.onTap != null,
+      label: widget.semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: widget.onTap == null ? null : (d) => setState(() => _touch = d.localPosition),
+        onTapUp: (_) => setState(() => _touch = null),
+        onTapCancel: () => setState(() => _touch = null),
+        onTap: widget.onTap,
+        child: LayoutBuilder(builder: (context, box) {
+          _size = box.biggest;
+          return TweenAnimationBuilder<double>(
+            tween: Tween(end: t == null ? 0 : 1),
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            builder: (_, v, child) => Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()
+                ..setEntry(3, 2, 0.0015)
+                ..rotateX(-dy * 0.12 * v)
+                ..rotateY(dx * 0.12 * v)
+                ..scaleByDouble(1 - 0.03 * v, 1 - 0.03 * v, 1, 1),
+              child: child,
+            ),
+            child: widget.child,
+          );
+        }),
+      ),
+    );
+  }
+}

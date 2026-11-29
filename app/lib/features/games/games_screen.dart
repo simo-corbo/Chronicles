@@ -29,22 +29,25 @@ class GamesScreen extends ConsumerWidget {
     final date = DateFormat('EEEE d MMMM', locale).format(now);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _Folio(left: date, right: 'N. $number'),
-        const SizedBox(height: 12),
-        Text(l.games, style: TextStyles.headline(p, size: 40)),
+        PageHeader(title: l.games, overline: capitalised(date)),
         const SizedBox(height: 14),
 
         // Game of the day.
         Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ink, width: 3), bottom: BorderSide(color: p.ink))),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ruleSoft), bottom: BorderSide(color: p.ruleSoft))),
           child: IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Align(
                 alignment: Alignment.topCenter,
-                child: Container(width: 150, color: Colors.white, padding: const EdgeInsets.all(4), child: SudokuGrid(puzzle: sudoku.puzzle)),
+                child: Container(
+                  width: 150,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x14141311), blurRadius: 12, offset: Offset(0, 4))]),
+                  child: SudokuGrid(puzzle: sudoku.puzzle),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -69,8 +72,8 @@ class GamesScreen extends ConsumerWidget {
                   const Spacer(),
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PrintScreen(source: renderedGameProvider))),
-                    child: Text(l.print.toUpperCase()),
+                    onPressed: () => showPrintSheet(context, renderedGameProvider),
+                    child: Text(l.print),
                   ),
                   const SizedBox(height: 6),
                   // Photo check is a later module: the button is drawn, switched off.
@@ -80,7 +83,7 @@ class GamesScreen extends ConsumerWidget {
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       CustomPaint(size: const Size.square(15), painter: _ScanGlyph(p.inkSoft)),
                       const SizedBox(width: 8),
-                      Text(l.verify.toUpperCase()),
+                      Flexible(child: Text(l.verify, overflow: TextOverflow.ellipsis)),
                     ]),
                   ),
                 ]),
@@ -92,9 +95,14 @@ class GamesScreen extends ConsumerWidget {
         // Chess, coming soon.
         Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ruleSoft))),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 112, color: Colors.white, padding: const EdgeInsets.all(4), child: const _ChessDiagram()),
+            Container(
+              width: 112,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x14141311), blurRadius: 12, offset: Offset(0, 4))]),
+              child: const _ChessDiagram(),
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -133,23 +141,6 @@ class GamesScreen extends ConsumerWidget {
         for (final m in Modules.ofKind(ModuleKind.game).where((m) => m != Modules.sudoku && m != Modules.photoCheck && m != Modules.chess))
           LeaderRow(label: l.moduleName(m.id), dimmed: !m.isAvailable, value: m.isAvailable ? const SizedBox() : const ComingSoonTag()),
       ]),
-    );
-  }
-}
-
-class _Folio extends StatelessWidget {
-  const _Folio({required this.left, required this.right});
-  final String left;
-  final String right;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = ChroniclesTheme.of(context);
-    final style = TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47);
-    return Container(
-      height: 36,
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
-      child: Row(children: [Text(left.toUpperCase(), style: style), const Spacer(), Text(right, style: style)]),
     );
   }
 }
@@ -198,13 +189,14 @@ class _Choice extends StatelessWidget {
                 alignment: Alignment.center,
                 color: selected ? p.cobalt : null,
                 child: Text(label.toUpperCase(),
-                    textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: selected ? Colors.white : p.cobalt).copyWith(letterSpacing: 1.2)),
+                    textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: selected ? Colors.white : p.cobalt).copyWith(letterSpacing: 0.4), maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
               ),
             ),
           ),
         );
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: p.cobalt, width: 1.5)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: p.cobalt, width: 1.5)),
+      clipBehavior: Clip.antiAlias,
       child: Row(children: [half(left, leftSelected, true), half(right, !leftSelected, false)]),
     );
   }

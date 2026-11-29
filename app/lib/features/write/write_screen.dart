@@ -32,24 +32,14 @@ class WriteScreen extends ConsumerWidget {
     final sheet = light ? const Color(0xFFFBF9F4) : Color.lerp(p.paper, Colors.white, 0.06)!;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Container(
-          height: 36,
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
-          child: Row(children: [
-            Text(DateFormat('EEEE d MMMM', locale).format(now).toUpperCase(), style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47)),
-            const Spacer(),
-            Text('N. ${now.difference(DateTime(now.year)).inDays + 1}', style: TextStyles.kicker(p, size: 10.5).copyWith(letterSpacing: 1.47)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-        Text(l.write, style: TextStyles.headline(p, size: 40)),
+        PageHeader(title: l.write, overline: capitalised(DateFormat('EEEE d MMMM', locale).format(now))),
         const SizedBox(height: 10),
 
         // Type tabs: underlined in ink; modules still to come are greyed.
         Container(
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink))),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ruleSoft))),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
@@ -85,10 +75,11 @@ class WriteScreen extends ConsumerWidget {
 
         // The sheet.
         Container(
-          decoration: BoxDecoration(color: sheet, boxShadow: const [
+          decoration: BoxDecoration(color: sheet, borderRadius: BorderRadius.circular(16), boxShadow: const [
             BoxShadow(color: Color(0x1A141311), blurRadius: 2, offset: Offset(0, 1)),
             BoxShadow(color: Color(0x59141311), blurRadius: 24, spreadRadius: -14, offset: Offset(0, 10)),
           ]),
+          clipBehavior: Clip.antiAlias,
           child: switch (draft.kind) {
             DraftKind.note => const _NoteEditor(),
             DraftKind.list => const _ListEditor(),
@@ -97,7 +88,7 @@ class WriteScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 14),
         Container(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ink), bottom: BorderSide(color: p.ink))),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ruleSoft), bottom: BorderSide(color: p.ruleSoft))),
           child: Column(children: [
             LeaderRow(
               label: l.styleRow,
@@ -113,9 +104,9 @@ class WriteScreen extends ConsumerWidget {
               ? null
               : () {
                   FocusScope.of(context).unfocus();
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PrintScreen(source: renderedQuickPrintProvider)));
+                  showPrintSheet(context, renderedQuickPrintProvider);
                 },
-          child: Text(l.print.toUpperCase()),
+          child: Text(l.print),
         ),
       ]),
     );

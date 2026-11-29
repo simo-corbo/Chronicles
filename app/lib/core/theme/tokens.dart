@@ -66,4 +66,7 @@ abstract final class Fonts {
 
   /// Running text on the receipt: a sans holds up better than a serif at 1 bit.
   static const receipt = 'Inter';
+
+  /// Interface text: labels, buttons, captions.
+  static const ui = 'Inter';
 }

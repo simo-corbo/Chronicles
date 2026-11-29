@@ -847,6 +847,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Didascalia, facoltativa'**
   String get qrCaptionHint;
+
+  /// No description provided for @stop.
+  ///
+  /// In it, this message translates to:
+  /// **'Ferma'**
+  String get stop;
+
+  /// No description provided for @done.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get done;
+
+  /// No description provided for @printedHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampata · si può strappare la carta'**
+  String get printedHint;
+
+  /// No description provided for @morningEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Edizione del mattino'**
+  String get morningEdition;
+
+  /// No description provided for @chipEvents.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =0{Nessun impegno} =1{1 impegno} other{{n} impegni}}'**
+  String chipEvents(int n);
+
+  /// No description provided for @chipNews.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} notizie'**
+  String chipNews(int n);
+
+  /// No description provided for @chipReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} promemoria'**
+  String chipReminders(int n);
+
+  /// No description provided for @editEditionLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica edizione'**
+  String get editEditionLink;
+
+  /// No description provided for @printingProgress.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} di {total} mm'**
+  String printingProgress(int done, int total);
 }
 
 class _AppLocalizationsDelegate

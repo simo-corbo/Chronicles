@@ -432,4 +432,46 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get qrCaptionHint => 'Didascalia, facoltativa';
+
+  @override
+  String get stop => 'Ferma';
+
+  @override
+  String get done => 'Fatto';
+
+  @override
+  String get printedHint => 'Stampata · si può strappare la carta';
+
+  @override
+  String get morningEdition => 'Edizione del mattino';
+
+  @override
+  String chipEvents(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n impegni',
+      one: '1 impegno',
+      zero: 'Nessun impegno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chipNews(int n) {
+    return '$n notizie';
+  }
+
+  @override
+  String chipReminders(int n) {
+    return '$n promemoria';
+  }
+
+  @override
+  String get editEditionLink => 'Modifica edizione';
+
+  @override
+  String printingProgress(int done, int total) {
+    return '$done di $total mm';
+  }
 }

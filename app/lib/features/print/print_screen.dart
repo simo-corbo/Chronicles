@@ -1,46 +1,47 @@
+import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/stage/printer_stage.dart';
 import '../../core/theme/theme.dart';
+import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../receipt/edition_renderer.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
 
-/// Printing, as drawn on the "Stampa" board: the printer lit on a dark stage, then the
-/// state, a millimetre ruler filling in cobalt and a single command. Opening the
-/// screen starts the job: there is no intermediate preview step.
-class PrintScreen extends ConsumerStatefulWidget {
-  const PrintScreen({super.key, this.source});
+/// Opens printing as a sheet over the current page (from Scrivi, Giochi, Edizione):
+/// the page behind steps back, the printer prints [source].
+Future<void> showPrintSheet(BuildContext context, FutureProvider<RenderedEdition> source) =>
+    Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => PrintSheet(source: source)));
 
-  /// What to print; the morning edition by default.
-  final FutureProvider<RenderedEdition>? source;
-
-  @override
-  ConsumerState<PrintScreen> createState() => _PrintScreenState();
+/// Starts printing [source] on the selected printer.
+Future<void> startPrint(WidgetRef ref, FutureProvider<RenderedEdition> source) async {
+  final controller = ref.read(printControllerProvider.notifier)..reset();
+  try {
+    final edition = await ref.read(source.future);
+    await controller.print(edition.bitmap);
+  } on Object catch (e) {
+    controller.fail(e);
+  }
 }
 
-class _PrintScreenState extends ConsumerState<PrintScreen> {
+class PrintSheet extends ConsumerStatefulWidget {
+  const PrintSheet({super.key, required this.source});
+  final FutureProvider<RenderedEdition> source;
+
+  @override
+  ConsumerState<PrintSheet> createState() => _PrintSheetState();
+}
+
+class _PrintSheetState extends ConsumerState<PrintSheet> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    WidgetsBinding.instance.addPostFrameCallback((_) => startPrint(ref, widget.source));
   }
 
-  FutureProvider<RenderedEdition> get _source => widget.source ?? renderedEditionProvider;
-
-  Future<void> _start() async {
-    final controller = ref.read(printControllerProvider.notifier)..reset();
-    try {
-      final edition = await ref.read(_source.future);
-      if (mounted) await controller.print(edition.bitmap);
-    } on Object catch (e) {
-      controller.fail(e);
-    }
-  }
-
-  void _leave() {
+  void _close() {
     ref.read(printControllerProvider.notifier).stop();
     Navigator.of(context).maybePop();
   }
@@ -48,216 +49,144 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
-    final l = AppLocalizations.of(context);
     final status = ref.watch(printControllerProvider);
     final printer = ref.watch(printersProvider).current;
-    final totalMm = ref.watch(_source).whenOrNull(data: (e) => e.lengthMm.round());
-    final day = DateTime.now();
-    final number = day.difference(DateTime(day.year)).inDays + 1;
-
-    final sending = status is PrintSending;
-    final progress = switch (status) {
-      PrintSending(:final progress) => progress,
-      PrintDone() => 1.0,
-      _ => 0.0,
-    };
-    final (kicker, kickerColor, dot) = switch (status) {
-      PrintIdle() => (l.preparingKicker, p.inkSoft, false),
-      PrintSending() => (l.printingKicker, p.crimson, true),
-      PrintDone() => (l.doneKicker, p.ink, false),
-      PrintStopped() => (l.stoppedKicker, p.crimson, false),
-      PrintFailed() => (l.failedKicker, p.crimson, false),
-    };
-    final title = switch (status) {
-      PrintIdle() => l.preparingTitle,
-      PrintSending() => l.printing,
-      PrintDone() => l.printDone,
-      PrintStopped() => l.printStopped,
-      PrintFailed() => l.printFailed,
-    };
-    final remaining = status is PrintSending ? status.remaining : null;
-    final doneMm = ((totalMm ?? 0) * progress).round();
-    final note = switch (status) {
-      PrintFailed() => l.printerConnectionFailed,
-      PrintDone() => l.tearHint,
-      _ => l.keepOpen,
-    };
-    const onStage = Color(0xFFD9D2C4);
-
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: PopScope(
-        canPop: !sending,
-        child: Scaffold(
-          body: LayoutBuilder(builder: (context, box) {
-            final insets = MediaQuery.paddingOf(context);
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // The stage: the printer in full tone on dark, with the folio over it.
-              SizedBox(
-                height: (box.maxHeight * 0.6).clamp(0.0, box.maxHeight - 360),
-                child: Stack(fit: StackFit.expand, children: [
-                  const ColoredBox(color: Color(0xFF121110)),
-                  Image.asset('assets/images/printer_stage.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.4),
-                      semanticLabel: 'La stampante mentre lo scontrino esce'),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.45), colors: [Color(0xC0121110), Color(0x00121110)]),
-                    ),
-                  ),
-                  Positioned(
-                    left: 18,
-                    right: 18,
-                    top: insets.top + 10,
-                    child: Container(
-                      height: 30,
-                      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0x73D9D2C4)))),
-                      child: Row(children: [
-                        if (!sending)
-                          Semantics(
-                            button: true,
-                            label: l.backToToday,
-                            child: GestureDetector(
-                              onTap: _leave,
-                              behavior: HitTestBehavior.opaque,
-                              child: const SizedBox(width: 26, height: 30, child: Icon(Icons.chevron_left, size: 18, color: onStage)),
-                            ),
-                          ),
-                        Text('N. $number', style: TextStyles.kicker(p, size: 10.5, color: onStage)),
-                        const Spacer(),
-                        Text((printer?.name ?? l.noPrinter).toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: onStage)),
-                      ]),
-                    ),
-                  ),
-                ]),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(18, 18, 18, insets.bottom + 16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      if (dot) ...[
-                        _Pulse(color: kickerColor),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(kicker.toUpperCase(), style: TextStyles.kicker(p, color: kickerColor)),
-                    ]),
-                    const SizedBox(height: 4),
-                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                      Expanded(child: Text(title, style: TextStyles.headline(p, size: 38))),
-                      if (remaining != null) Text(l.aboutSeconds(remaining.inSeconds + 1), style: TextStyles.body(p, size: 13, color: p.inkSoft)),
-                    ]),
-                    const SizedBox(height: 18),
-                    _Ruler(progress: progress, totalMm: totalMm ?? 0),
-                    const SizedBox(height: 12),
-                    Text.rich(
-                      TextSpan(children: [
-                        if (totalMm != null && status is! PrintFailed) ...[
-                          TextSpan(text: '$doneMm', style: TextStyles.title(p, size: 26)),
-                          TextSpan(text: '  ${l.ofMm(totalMm)} · ', style: TextStyles.body(p, size: 14)),
-                        ],
-                        TextSpan(text: note, style: TextStyles.body(p, size: 14, color: status is PrintFailed ? p.crimson : p.ink)),
-                      ]),
-                    ),
-                    const Spacer(),
-                    switch (status) {
-                      PrintIdle() || PrintSending() => OutlinedButton(onPressed: _leave, child: Text(l.stopPrint.toUpperCase())),
-                      PrintStopped() || PrintFailed() => Row(children: [
-                          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18)), onPressed: _leave, child: Text(l.backToToday.toUpperCase())),
-                          const SizedBox(width: 10),
-                          Expanded(child: FilledButton(onPressed: _start, child: Text(l.retry.toUpperCase()))),
-                        ]),
-                      PrintDone() => FilledButton(onPressed: _leave, child: Text(l.backToToday.toUpperCase())),
-                    },
-                  ]),
-                ),
-              ),
-            ]);
-          }),
+    final l = AppLocalizations.of(context);
+    return Material(
+      color: p.paper,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            PageHeader(title: printTitle(l, status), overline: printer?.name ?? l.noPrinter, onClose: _close),
+            Expanded(child: PrinterStage(progress: printProgress(status), interactive: false)),
+            PrintPanel(source: widget.source, onDone: _close, onStart: () => startPrint(ref, widget.source)),
+          ]),
         ),
       ),
     );
   }
 }
 
-/// The "in stampa" dot, breathing slowly while the head is working.
-class _Pulse extends StatefulWidget {
-  const _Pulse({required this.color});
-  final Color color;
+/// Title for each print state.
+String printTitle(AppLocalizations l, PrintStatus s) => switch (s) {
+      PrintIdle() => l.printTitle,
+      PrintSending() => l.printing,
+      PrintDone() => l.printDone,
+      PrintStopped() => l.printStopped,
+      PrintFailed() => l.printFailed,
+    };
+
+/// Paper out for the stage: null when the printer is at rest.
+double? printProgress(PrintStatus s) => switch (s) {
+      PrintSending(:final progress) => progress,
+      PrintDone() => 1.0,
+      _ => null,
+    };
+
+/// The print command and its states: a button that becomes the progress bar while
+/// printing, then the outcome. Shared by the home scene and the print sheet.
+class PrintPanel extends ConsumerWidget {
+  const PrintPanel({super.key, required this.source, required this.onStart, this.onDone, this.idleLabel, this.idleNote});
+  final FutureProvider<RenderedEdition> source;
+  final VoidCallback onStart;
+
+  /// After a finished print; resets to idle when null.
+  final VoidCallback? onDone;
+  final String? idleLabel;
+  final String? idleNote;
 
   @override
-  State<_Pulse> createState() => _PulseState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final status = ref.watch(printControllerProvider);
+    final controller = ref.read(printControllerProvider.notifier);
+    final total = ref.watch(source).whenOrNull(data: (e) => e.lengthMm.round());
 
-class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+    final note = switch (status) {
+      PrintIdle() => idleNote ?? '',
+      PrintSending(:final remaining) => remaining == null ? l.keepOpen : '${l.aboutSeconds(remaining.inSeconds + 1)} · ${l.keepOpen}',
+      PrintDone() => l.printedHint,
+      PrintStopped() => '',
+      PrintFailed() => l.printerConnectionFailed,
+    };
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
+    final Widget main = switch (status) {
+      PrintSending(:final progress) => _ProgressBar(progress: progress, total: total ?? 0, onStop: controller.stop),
+      PrintDone() => FilledButton(onPressed: onDone ?? controller.reset, child: Text(l.done)),
+      PrintStopped() || PrintFailed() => FilledButton(onPressed: onStart, child: Text(l.retry)),
+      PrintIdle() => FilledButton(
+          onPressed: onStart,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.print_outlined, size: 19),
+            const SizedBox(width: 10),
+            Text(idleLabel ?? l.printTitle),
+          ]),
+        ),
+    };
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        transitionBuilder: (child, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(a), child: child)),
+        child: KeyedSubtree(key: ValueKey(status.runtimeType), child: main),
+      ),
+      SizedBox(
+        height: 36,
+        child: Center(
+          child: Text(note,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: TextStyles.body(p, size: 12.5, color: status is PrintFailed ? p.crimson : p.inkSoft)),
+        ),
+      ),
+    ]);
   }
-
-  @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: Tween(begin: 0.35, end: 1.0).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
-        child: Container(width: 7, height: 7, decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle)),
-      );
 }
 
-/// Paper printed so far, as a millimetre ruler: minor ticks every 10 mm, major every 50.
-class _Ruler extends StatelessWidget {
-  const _Ruler({required this.progress, required this.totalMm});
+/// The button turned into a bar: cobalt fills it as the paper comes out.
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar({required this.progress, required this.total, required this.onStop});
   final double progress;
-  final int totalMm;
+  final int total;
+  final VoidCallback onStop;
 
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final scaleMm = totalMm <= 0 ? 200 : ((totalMm + 49) ~/ 50) * 50;
     return Semantics(
-      label: l.ofMm(totalMm),
-      value: '${(progress * totalMm).round()} mm',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(
-          height: 22,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: totalMm <= 0 ? 0 : progress * totalMm / scaleMm),
-            duration: const Duration(milliseconds: 250),
-            builder: (_, fill, _) => CustomPaint(painter: _RulerPainter(fill, scaleMm, p.ink, p.cobalt), size: Size.infinite),
-          ),
+      label: l.printing,
+      value: '${(progress * 100).round()}%',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          height: 52,
+          child: Stack(fit: StackFit.expand, children: [
+            ColoredBox(color: p.tint),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: progress),
+              duration: const Duration(milliseconds: 220),
+              builder: (_, v, _) => FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: v, child: ColoredBox(color: p.cobalt)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 18, right: 6),
+              child: Row(children: [
+                Expanded(
+                  child: Text(l.printingProgress((progress * total).round(), total),
+                      style: TextStyles.body(p, size: 15, color: progress > 0.45 ? Colors.white : p.ink).copyWith(fontWeight: FontWeight.w600)),
+                ),
+                TextButton(
+                  onPressed: onStop,
+                  style: TextButton.styleFrom(foregroundColor: progress > 0.93 ? Colors.white : p.ink, minimumSize: const Size(64, 40)),
+                  child: Text(l.stop, style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ]),
+            ),
+          ]),
         ),
-        const SizedBox(height: 4),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          for (var mm = 0; mm <= scaleMm; mm += 50)
-            Text(mm == scaleMm ? '$mm mm' : '$mm', style: TextStyles.kicker(p, size: 9).copyWith(letterSpacing: 0.9)),
-        ]),
-      ]),
+      ),
     );
   }
-}
-
-class _RulerPainter extends CustomPainter {
-  _RulerPainter(this.fill, this.scaleMm, this.ink, this.cobalt);
-  final double fill;
-  final int scaleMm;
-  final Color ink;
-  final Color cobalt;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()..color = ink;
-    for (var mm = 0; mm <= scaleMm; mm += 10) {
-      final x = (size.width - 1.5) * mm / scaleMm;
-      final major = mm % 50 == 0;
-      canvas.drawRect(Rect.fromLTWH(x, size.height - (major ? 14 : 8), major ? 1.5 : 1, major ? 14 : 8), line);
-    }
-    canvas.drawRect(Rect.fromLTWH(0, size.height - 1.5, size.width, 1.5), line);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width * fill, size.height), Paint()
-      ..color = cobalt
-      ..blendMode = BlendMode.multiply);
-  }
-
-  @override
-  bool shouldRepaint(_RulerPainter old) => old.fill != fill || old.scaleMm != scaleMm || old.cobalt != cobalt;
 }

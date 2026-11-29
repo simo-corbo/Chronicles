@@ -1,6 +1,6 @@
 import 'package:chronicles/app.dart';
+import 'package:chronicles/core/stage/printer_stage.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
-import 'package:chronicles/features/print/print_screen.dart';
 import 'package:chronicles/state/edition_state.dart';
 import 'package:chronicles/state/sources_state.dart';
 import 'package:flutter/material.dart';
@@ -21,16 +21,17 @@ void phone(WidgetTester tester) {
 
 void main() {
   const it = Locale('it');
+  setUp(() => PrinterStage.tiltSource = () => const Stream.empty());
 
   testWidgets('shows the three sections and switches between them', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
-    expect(find.text('OGGI'), findsOneWidget);
-    expect(find.text('SCRIVI'), findsOneWidget);
-    expect(find.text('GIOCHI'), findsOneWidget);
+    expect(find.text('Oggi'), findsOneWidget);
+    expect(find.text('Scrivi'), findsWidgets);
+    expect(find.text('Giochi'), findsWidgets);
 
-    await tester.tap(find.text('GIOCHI'));
+    await tester.tap(find.text('Giochi').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Sudoku n.'), findsOneWidget);
     expect(find.text('IN ARRIVO'), findsWidgets, reason: 'other games are coming soon');
@@ -43,7 +44,7 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('MODIFICA →'));
+    await tester.tap(find.text('Modifica edizione →'));
     await tester.pumpAndSettle();
     expect(find.byType(EditionScreen), findsOneWidget);
 
@@ -54,29 +55,26 @@ void main() {
     expect(weatherOn(), isFalse);
   });
 
-  testWidgets('print starts the job and ends on the done state, no preview', (tester) async {
+  testWidgets('printing happens on the home scene: the button becomes progress, then done', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("STAMPA L'EDIZIONE"));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(PrintScreen), findsOneWidget);
+    await tester.tap(find.text("Stampa l'edizione"));
     // Rendering and the simulated transfer run on real time.
-    for (var i = 0; i < 100 && find.text('TORNA A OGGI').evaluate().isEmpty; i++) {
+    for (var i = 0; i < 100 && find.text('Fatto').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Stampata.'), findsOneWidget);
-    await tester.tap(find.text('TORNA A OGGI'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PrintScreen), findsNothing);
+    await tester.tap(find.text('Fatto'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text("Stampa l'edizione"), findsOneWidget);
   });
 
   testWidgets('works in English too', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline], child: const ChroniclesApp(locale: Locale('en'))));
     await tester.pumpAndSettle();
-    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
   });
 }
