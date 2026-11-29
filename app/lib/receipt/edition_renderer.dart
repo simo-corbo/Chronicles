@@ -8,8 +8,11 @@ import 'receipt_builder.dart';
 
 /// The edition as it will come out of the printer.
 class RenderedEdition {
-  const RenderedEdition({required this.bitmap, required this.reductions, required this.dotsPerMm, required this.fits});
+  const RenderedEdition({required this.bitmap, required this.reductions, required this.dotsPerMm, required this.fits, this.blocks = const []});
   final MonoBitmap bitmap;
+
+  /// Printed blocks in order, with their height in dots: what the edition screen draws.
+  final List<({String id, int height})> blocks;
 
   /// Blocks shortened or removed to respect the maximum length.
   final List<Reduction> reductions;
@@ -44,5 +47,11 @@ Future<RenderedEdition> renderEdition({
   final maxHeight = (layout.maxLengthMm * profile.dotsPerMm).round();
   final composition = compose<ReceiptPart>(blocks, maxHeight, (p) => p.height);
   final bitmap = await rasterize([for (final p in composition.parts) p.variant], width);
-  return RenderedEdition(bitmap: bitmap, reductions: composition.reductions, dotsPerMm: profile.dotsPerMm, fits: composition.fits(maxHeight));
+  return RenderedEdition(
+    bitmap: bitmap,
+    reductions: composition.reductions,
+    dotsPerMm: profile.dotsPerMm,
+    fits: composition.fits(maxHeight),
+    blocks: [for (final p in composition.parts) (id: p.id, height: p.variant.height)],
+  );
 }

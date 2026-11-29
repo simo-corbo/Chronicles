@@ -613,6 +613,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'aggiornata alle {time}'**
   String updatedAt(String time);
+
+  /// No description provided for @lengthNote.
+  ///
+  /// In it, this message translates to:
+  /// **'su {max} · oltre, si accorciano i blocchi meno importanti'**
+  String lengthNote(int max);
+
+  /// No description provided for @scale.
+  ///
+  /// In it, this message translates to:
+  /// **'Scala 1:{n}'**
+  String scale(String n);
+
+  /// No description provided for @detailMasthead.
+  ///
+  /// In it, this message translates to:
+  /// **'Fissa · edizione del mattino'**
+  String get detailMasthead;
+
+  /// No description provided for @detailFooter.
+  ///
+  /// In it, this message translates to:
+  /// **'Fisso · fonti e ora di stampa'**
+  String get detailFooter;
+
+  /// No description provided for @detailPlaces.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{1 luogo} other{{n} luoghi}}'**
+  String detailPlaces(int n);
+
+  /// No description provided for @detailAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario del telefono · max 8'**
+  String get detailAgenda;
+
+  /// No description provided for @detailReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista «{list}» · max 6'**
+  String detailReminders(String list);
+
+  /// No description provided for @detailOutlets.
+  ///
+  /// In it, this message translates to:
+  /// **'{n} testate'**
+  String detailOutlets(int n);
+
+  /// No description provided for @detailWikipedia.
+  ///
+  /// In it, this message translates to:
+  /// **'Voce del giorno, accadde oggi'**
+  String get detailWikipedia;
+
+  /// No description provided for @detailGame.
+  ///
+  /// In it, this message translates to:
+  /// **'Sudoku · medio'**
+  String get detailGame;
+
+  /// No description provided for @detailMail.
+  ///
+  /// In it, this message translates to:
+  /// **'Importanti e conteggio'**
+  String get detailMail;
+
+  /// No description provided for @detailTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'Impegni e previsioni'**
+  String get detailTomorrow;
+
+  /// No description provided for @detailBirthdays.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal calendario'**
+  String get detailBirthdays;
+
+  /// No description provided for @detailDiscord.
+  ///
+  /// In it, this message translates to:
+  /// **'Canali e menzioni'**
+  String get detailDiscord;
+
+  /// No description provided for @detailNotion.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagine scelte'**
+  String get detailNotion;
 }
 
 class _AppLocalizationsDelegate

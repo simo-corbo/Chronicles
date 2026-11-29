@@ -192,5 +192,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "lengthNote": "su {max} · oltre, si accorciano i blocchi meno importanti",
+  "@lengthNote": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "scale": "Scala 1:{n}",
+  "@scale": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "detailMasthead": "Fissa · edizione del mattino",
+  "detailFooter": "Fisso · fonti e ora di stampa",
+  "detailPlaces": "{n, plural, =1{1 luogo} other{{n} luoghi}}",
+  "@detailPlaces": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detailAgenda": "Calendario del telefono · max 8",
+  "detailReminders": "Lista «{list}» · max 6",
+  "@detailReminders": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOutlets": "{n} testate",
+  "@detailOutlets": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "detailWikipedia": "Voce del giorno, accadde oggi",
+  "detailGame": "Sudoku · medio",
+  "detailMail": "Importanti e conteggio",
+  "detailTomorrow": "Impegni e previsioni",
+  "detailBirthdays": "Dal calendario",
+  "detailDiscord": "Canali e menzioni",
+  "detailNotion": "Pagine scelte"
 }

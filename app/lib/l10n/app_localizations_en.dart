@@ -295,4 +295,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String updatedAt(String time) {
     return 'updated at $time';
   }
+
+  @override
+  String lengthNote(int max) {
+    return 'of $max · beyond that, the least important blocks are shortened';
+  }
+
+  @override
+  String scale(String n) {
+    return 'Scale 1:$n';
+  }
+
+  @override
+  String get detailMasthead => 'Fixed · morning edition';
+
+  @override
+  String get detailFooter => 'Fixed · sources and print time';
+
+  @override
+  String detailPlaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailAgenda => 'Phone calendar · max 8';
+
+  @override
+  String detailReminders(String list) {
+    return 'List “$list” · max 6';
+  }
+
+  @override
+  String detailOutlets(int n) {
+    return '$n outlets';
+  }
+
+  @override
+  String get detailWikipedia => 'Featured article, on this day';
+
+  @override
+  String get detailGame => 'Sudoku · medium';
+
+  @override
+  String get detailMail => 'Important and count';
+
+  @override
+  String get detailTomorrow => 'Events and forecast';
+
+  @override
+  String get detailBirthdays => 'From the calendar';
+
+  @override
+  String get detailDiscord => 'Channels and mentions';
+
+  @override
+  String get detailNotion => 'Chosen pages';
 }

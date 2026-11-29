@@ -156,7 +156,7 @@ class _PrintScreenState extends ConsumerState<PrintScreen> {
                     switch (status) {
                       PrintIdle() || PrintSending() => OutlinedButton(onPressed: _leave, child: Text(l.stopPrint.toUpperCase())),
                       PrintStopped() || PrintFailed() => Row(children: [
-                          OutlinedButton(onPressed: _leave, child: Text(l.backToToday.toUpperCase())),
+                          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18)), onPressed: _leave, child: Text(l.backToToday.toUpperCase())),
                           const SizedBox(width: 10),
                           Expanded(child: FilledButton(onPressed: _start, child: Text(l.retry.toUpperCase()))),
                         ]),

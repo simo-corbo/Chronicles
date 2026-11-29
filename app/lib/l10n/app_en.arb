@@ -85,5 +85,20 @@
   "backToToday": "Back to Today",
   "retry": "Retry",
   "printerConnectionFailed": "The printer is not responding. Check that it is on and nearby.",
-  "updatedAt": "updated at {time}"
+  "updatedAt": "updated at {time}",
+  "lengthNote": "of {max} · beyond that, the least important blocks are shortened",
+  "scale": "Scale 1:{n}",
+  "detailMasthead": "Fixed · morning edition",
+  "detailFooter": "Fixed · sources and print time",
+  "detailPlaces": "{n, plural, =1{1 place} other{{n} places}}",
+  "detailAgenda": "Phone calendar · max 8",
+  "detailReminders": "List “{list}” · max 6",
+  "detailOutlets": "{n} outlets",
+  "detailWikipedia": "Featured article, on this day",
+  "detailGame": "Sudoku · medium",
+  "detailMail": "Important and count",
+  "detailTomorrow": "Events and forecast",
+  "detailBirthdays": "From the calendar",
+  "detailDiscord": "Channels and mentions",
+  "detailNotion": "Chosen pages"
 }
