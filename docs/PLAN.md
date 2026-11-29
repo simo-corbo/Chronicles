@@ -18,15 +18,15 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 
 ## Next, in order
 
-1. **Accounts: configuration** — app side done (sign-in, calendar in the agenda, Posta block); needs the Google and Microsoft client ids (`docs/ACCOUNTS.md`), then a real sign-in test.
+1. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step).
+2. **Tomorrow and birthdays blocks.**
+3. **First real-printer test** (PM290C over Bluetooth).
 
-2. **Morning reminder** — opt-in local notification at a chosen time (last onboarding step, needs a notifications plugin).
-
-Later in the receipt: tomorrow and birthdays blocks.
+Background: Google/Microsoft configuration — app side done, needs the client ids (`docs/ACCOUNTS.md`); picked up later.
 
 Paused: Discord (sign-in, relay deploy, Discord block). Code stays in `relay/`; resumes if a server admin adds the bot.
 
-Low priority / coming soon: photos and stickers, other games, photo verification, Notion, Obsidian, mail.
+Low priority / coming soon: photos and stickers, other games, photo verification, Notion, Obsidian.
 
 ## Open points
 
