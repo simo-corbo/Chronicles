@@ -21,6 +21,7 @@ import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
 import 'account_sheet.dart';
 import 'extras_sheets.dart';
+import 'pickers.dart';
 import 'places_sheet.dart';
 import 'printers_sheet.dart';
 
@@ -239,22 +240,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsGroup(number: 6, title: l.settingsMore, children: [
                   SettingsRow(label: l.countdowns, value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}', onTap: () => showSheet<void>(context, const CountdownsSheet())),
                   SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
-                  SettingsRow(
-                    label: l.rates,
-                    value: '${extras.currencyBase} → ${extras.currencies.join(', ')}',
-                    onTap: () => editText(l.ratesSymbols, extras.currencies.join(', '),
-                        (v) => x.update((e) => e.copyWith(currencies: [for (final c in v.toUpperCase().split(RegExp(r'[,\s]+'))) if (c.length == 3) c])), hint: 'USD, GBP, CHF'),
-                  ),
-                  SettingsRow(
-                    label: l.strikeRegion,
-                    value: extras.strikeRegion.isEmpty ? l.strikeRegionNational : extras.strikeRegion,
-                    onTap: () => editText(l.strikeRegion, extras.strikeRegion, (v) => x.update((e) => e.copyWith(strikeRegion: v.trim())), hint: 'Lombardia', allowEmpty: true),
-                  ),
-                  SettingsRow(
-                    label: l.strikeProvince,
-                    value: extras.strikeProvince.isEmpty ? l.none : extras.strikeProvince,
-                    onTap: () => editText(l.strikeProvince, extras.strikeProvince, (v) => x.update((e) => e.copyWith(strikeProvince: v.trim())), hint: 'Milano', allowEmpty: true),
-                  ),
+                  SettingsRow(label: l.rates, value: '${extras.currencyBase} → ${extras.currencies.join(', ')}', onTap: () => showSheet<void>(context, const RatesSheet())),
+                  SettingsRow(label: l.strikes, value: strikeArea(l, extras), onTap: () => showSheet<void>(context, const StrikesSheet())),
                 ]),
               ),
               anchor(

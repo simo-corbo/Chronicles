@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
+import 'geocoding.dart';
 import 'http.dart';
 import 'weather.dart';
 
@@ -173,11 +174,49 @@ class MitStrikes {
     return parseStrikes(utf8.decode(res.bodyBytes, allowMalformed: true)).where((s) {
       final day = DateTime(s.start.year, s.start.month, s.start.day);
       final inRange = !day.isBefore(DateTime(from.year, from.month, from.day)) && !day.isAfter(DateTime(to.year, to.month, to.day));
-      bool has(String field, String wanted) => wanted.isNotEmpty && field.toLowerCase().contains(wanted.toLowerCase().trim());
+      bool has(String field, String wanted) => wanted.trim().isNotEmpty && placeKey(field).contains(placeKey(wanted));
       final where = s.national || has(s.region, region) || has(s.province, province);
       return inRange && where;
     }).toList();
   }
+}
+
+/// Letters only, lower case: "Emilia-Romagna" and "emilia romagna" compare equal.
+String placeKey(String name) => name.toLowerCase().replaceAll(RegExp(r'[^a-zà-ÿ]'), '');
+
+/// Italian regions and their provinces, as the strike calendar names them.
+const italianProvinces = <String, List<String>>{
+  'Abruzzo': ["L'Aquila", 'Chieti', 'Pescara', 'Teramo'],
+  'Basilicata': ['Matera', 'Potenza'],
+  'Calabria': ['Catanzaro', 'Cosenza', 'Crotone', 'Reggio Calabria', 'Vibo Valentia'],
+  'Campania': ['Avellino', 'Benevento', 'Caserta', 'Napoli', 'Salerno'],
+  'Emilia-Romagna': ['Bologna', 'Ferrara', 'Forlì-Cesena', 'Modena', 'Parma', 'Piacenza', 'Ravenna', 'Reggio Emilia', 'Rimini'],
+  'Friuli-Venezia Giulia': ['Gorizia', 'Pordenone', 'Trieste', 'Udine'],
+  'Lazio': ['Frosinone', 'Latina', 'Rieti', 'Roma', 'Viterbo'],
+  'Liguria': ['Genova', 'Imperia', 'La Spezia', 'Savona'],
+  'Lombardia': ['Bergamo', 'Brescia', 'Como', 'Cremona', 'Lecco', 'Lodi', 'Mantova', 'Milano', 'Monza e Brianza', 'Pavia', 'Sondrio', 'Varese'],
+  'Marche': ['Ancona', 'Ascoli Piceno', 'Fermo', 'Macerata', 'Pesaro e Urbino'],
+  'Molise': ['Campobasso', 'Isernia'],
+  'Piemonte': ['Alessandria', 'Asti', 'Biella', 'Cuneo', 'Novara', 'Torino', 'Verbano-Cusio-Ossola', 'Vercelli'],
+  'Puglia': ['Bari', 'Barletta-Andria-Trani', 'Brindisi', 'Foggia', 'Lecce', 'Taranto'],
+  'Sardegna': ['Cagliari', 'Nuoro', 'Oristano', 'Sassari', 'Sud Sardegna'],
+  'Sicilia': ['Agrigento', 'Caltanissetta', 'Catania', 'Enna', 'Messina', 'Palermo', 'Ragusa', 'Siracusa', 'Trapani'],
+  'Toscana': ['Arezzo', 'Firenze', 'Grosseto', 'Livorno', 'Lucca', 'Massa-Carrara', 'Pisa', 'Pistoia', 'Prato', 'Siena'],
+  'Trentino-Alto Adige': ['Bolzano', 'Trento'],
+  'Umbria': ['Perugia', 'Terni'],
+  "Valle d'Aosta": ['Aosta'],
+  'Veneto': ['Belluno', 'Padova', 'Rovigo', 'Treviso', 'Venezia', 'Verona', 'Vicenza'],
+};
+
+/// The region and province of [match] as written in [italianProvinces], when it is in Italy.
+(String, String)? italianArea(PlaceMatch match) {
+  if (match.countryCode != 'IT' || match.region == null) return null;
+  final region = italianProvinces.keys.where((r) => placeKey(r) == placeKey(match.region!)).firstOrNull;
+  if (region == null) return null;
+  final key = placeKey(match.province ?? '');
+  bool named(String p) => key.contains(placeKey(p)) || (p.split(' ').first.length >= 4 && key.contains(placeKey(p.split(' ').first)));
+  final province = key.isEmpty ? null : italianProvinces[region]!.where(named).firstOrNull;
+  return (region, province ?? '');
 }
 
 List<Strike> parseStrikes(String xml) {

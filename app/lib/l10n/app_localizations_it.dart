@@ -1154,4 +1154,55 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get riddleSourceQuiz => 'Quiz (inglese)';
+
+  @override
+  String get obKickerNews => 'Le notizie';
+
+  @override
+  String get obNewsTitle => 'Da quali giornali?';
+
+  @override
+  String get obNewsBody =>
+      'Titoli e prime righe dai feed pubblici delle testate, così come sono pubblicati. Altre fonti si aggiungono dalle impostazioni.';
+
+  @override
+  String get obKickerStrikes => 'Gli scioperi';
+
+  @override
+  String get obStrikesTitle => 'Scioperi in arrivo';
+
+  @override
+  String get obStrikesBody =>
+      'Dal calendario del Ministero dei Trasporti: quelli nazionali e quelli della zona scelta. La zona è proposta dalla città del meteo.';
+
+  @override
+  String get obKickerRates => 'I cambi';
+
+  @override
+  String get obRatesTitle => 'Il cambio del giorno';
+
+  @override
+  String get obRatesBody =>
+      'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.';
+
+  @override
+  String get strikesInEdition => 'Scioperi nell\'edizione';
+
+  @override
+  String get ratesInEdition => 'Cambi nell\'edizione';
+
+  @override
+  String get strikes => 'Scioperi';
+
+  @override
+  String get region => 'Regione';
+
+  @override
+  String get province => 'Provincia';
+
+  @override
+  String get wholeRegion => 'Tutta la regione';
+
+  @override
+  String get changeRegion => 'Cambia';
 }

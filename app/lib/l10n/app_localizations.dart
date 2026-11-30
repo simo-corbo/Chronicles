@@ -2173,6 +2173,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Quiz (inglese)'**
   String get riddleSourceQuiz;
+
+  /// No description provided for @obKickerNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Le notizie'**
+  String get obKickerNews;
+
+  /// No description provided for @obNewsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Da quali giornali?'**
+  String get obNewsTitle;
+
+  /// No description provided for @obNewsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Titoli e prime righe dai feed pubblici delle testate, così come sono pubblicati. Altre fonti si aggiungono dalle impostazioni.'**
+  String get obNewsBody;
+
+  /// No description provided for @obKickerStrikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli scioperi'**
+  String get obKickerStrikes;
+
+  /// No description provided for @obStrikesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi in arrivo'**
+  String get obStrikesTitle;
+
+  /// No description provided for @obStrikesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal calendario del Ministero dei Trasporti: quelli nazionali e quelli della zona scelta. La zona è proposta dalla città del meteo.'**
+  String get obStrikesBody;
+
+  /// No description provided for @obKickerRates.
+  ///
+  /// In it, this message translates to:
+  /// **'I cambi'**
+  String get obKickerRates;
+
+  /// No description provided for @obRatesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il cambio del giorno'**
+  String get obRatesTitle;
+
+  /// No description provided for @obRatesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.'**
+  String get obRatesBody;
+
+  /// No description provided for @strikesInEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi nell\'edizione'**
+  String get strikesInEdition;
+
+  /// No description provided for @ratesInEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambi nell\'edizione'**
+  String get ratesInEdition;
+
+  /// No description provided for @strikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi'**
+  String get strikes;
+
+  /// No description provided for @region.
+  ///
+  /// In it, this message translates to:
+  /// **'Regione'**
+  String get region;
+
+  /// No description provided for @province.
+  ///
+  /// In it, this message translates to:
+  /// **'Provincia'**
+  String get province;
+
+  /// No description provided for @wholeRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutta la regione'**
+  String get wholeRegion;
+
+  /// No description provided for @changeRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get changeRegion;
 }
 
 class _AppLocalizationsDelegate

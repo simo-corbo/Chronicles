@@ -21,6 +21,10 @@ class EditionLayoutNotifier extends Notifier<EditionLayout> {
 
   void toggle(String blockId) => state = state.update(blockId, (s) => s.copyWith(enabled: !s.enabled));
 
+  void setEnabled(String blockId, bool on) => state = state.update(blockId, (s) => s.copyWith(enabled: on));
+
+  bool isEnabled(String blockId) => state.slots.any((s) => s.blockId == blockId && s.enabled);
+
   void move(int from, int to) => state = state.move(from, to);
 
   /// Longest edition allowed, in millimetres of paper.

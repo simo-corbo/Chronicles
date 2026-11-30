@@ -1149,4 +1149,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get riddleSourceQuiz => 'Quiz';
+
+  @override
+  String get obKickerNews => 'The news';
+
+  @override
+  String get obNewsTitle => 'From which papers?';
+
+  @override
+  String get obNewsBody =>
+      'Headlines and first lines from the outlets\' public feeds, as published. More sources can be added in settings.';
+
+  @override
+  String get obKickerStrikes => 'Strikes';
+
+  @override
+  String get obStrikesTitle => 'Strikes ahead';
+
+  @override
+  String get obStrikesBody =>
+      'From the Italian Ministry of Transport calendar: national strikes and those in the chosen area. The area is suggested from the weather city.';
+
+  @override
+  String get obKickerRates => 'Exchange rates';
+
+  @override
+  String get obRatesTitle => 'Today\'s rates';
+
+  @override
+  String get obRatesBody =>
+      'European Central Bank reference rates, updated every working day.';
+
+  @override
+  String get strikesInEdition => 'Strikes in the edition';
+
+  @override
+  String get ratesInEdition => 'Rates in the edition';
+
+  @override
+  String get strikes => 'Strikes';
+
+  @override
+  String get region => 'Region';
+
+  @override
+  String get province => 'Province';
+
+  @override
+  String get wholeRegion => 'Whole region';
+
+  @override
+  String get changeRegion => 'Change';
 }

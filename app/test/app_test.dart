@@ -1,6 +1,8 @@
 import 'package:chronicles/app.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
 import 'package:chronicles/state/edition_state.dart';
+import 'package:chronicles/state/extras_state.dart';
+import 'package:chronicles/state/settings_state.dart';
 import 'package:chronicles/state/sources_state.dart';
 import 'package:chronicles/storage/local_store.dart';
 import 'package:flutter/material.dart';
@@ -115,6 +117,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
+    // News, strikes and rates.
+    Future<void> tapVisible(String text) async {
+      await tester.ensureVisible(find.text(text));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+    await tapVisible('Corriere della Sera');
+    await tapVisible('Avanti');
+    await tapVisible('Lombardia');
+    await tapVisible('Bergamo');
+    await tapVisible('Avanti');
+    await tapVisible('JPY');
+    final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    expect(container.read(extrasProvider).strikeProvince, 'Bergamo');
+    expect(container.read(extrasProvider).currencies, contains('JPY'));
+    expect(container.read(editionLayoutProvider.notifier).isEnabled('strikes'), isTrue);
+    expect(container.read(editionLayoutProvider.notifier).isEnabled('rates'), isTrue);
+    expect(container.read(editionSettingsProvider).newsSections.first.$2, contains('corriere'));
+    await tapVisible('Avanti');
     await tester.tap(find.text('Più tardi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vai al giornale'));

@@ -5,10 +5,14 @@ import 'weather.dart';
 
 /// A place found by name, with enough context to tell homonyms apart.
 class PlaceMatch {
-  const PlaceMatch(this.place, {this.region, this.country});
+  const PlaceMatch(this.place, {this.region, this.country, this.province, this.countryCode});
   final Place place;
   final String? region;
   final String? country;
+
+  /// Second-level area (in Italy: "Provincia di …", "Città Metropolitana di …").
+  final String? province;
+  final String? countryCode;
 
   String get description => [?region, ?country].join(', ');
 }
@@ -37,6 +41,8 @@ class OpenMeteoGeocoding implements GeocodingSource {
           Place(r['name']! as String, (r['latitude']! as num).toDouble(), (r['longitude']! as num).toDouble()),
           region: r['admin1'] as String?,
           country: r['country'] as String?,
+          province: r['admin2'] as String?,
+          countryCode: r['country_code'] as String?,
         ),
     ];
   }

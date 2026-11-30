@@ -607,5 +607,21 @@
   "riddleSourceLabel": "Enigmi",
   "riddleSourceMixed": "Misti",
   "riddleSourceRiddles": "Indovinelli",
-  "riddleSourceQuiz": "Quiz (inglese)"
+  "riddleSourceQuiz": "Quiz (inglese)",
+  "obKickerNews": "Le notizie",
+  "obNewsTitle": "Da quali giornali?",
+  "obNewsBody": "Titoli e prime righe dai feed pubblici delle testate, così come sono pubblicati. Altre fonti si aggiungono dalle impostazioni.",
+  "obKickerStrikes": "Gli scioperi",
+  "obStrikesTitle": "Scioperi in arrivo",
+  "obStrikesBody": "Dal calendario del Ministero dei Trasporti: quelli nazionali e quelli della zona scelta. La zona è proposta dalla città del meteo.",
+  "obKickerRates": "I cambi",
+  "obRatesTitle": "Il cambio del giorno",
+  "obRatesBody": "Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.",
+  "strikesInEdition": "Scioperi nell'edizione",
+  "ratesInEdition": "Cambi nell'edizione",
+  "strikes": "Scioperi",
+  "region": "Regione",
+  "province": "Provincia",
+  "wholeRegion": "Tutta la regione",
+  "changeRegion": "Cambia"
 }

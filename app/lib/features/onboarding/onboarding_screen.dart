@@ -14,15 +14,17 @@ import '../../dev/dev_start.dart' show devStart;
 import '../../l10n/app_localizations.dart';
 import '../../state/accounts_state.dart';
 import '../../state/edition_data_state.dart';
+import '../../state/extras_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/sources_state.dart';
 import '../settings/account_sheet.dart';
 import '../settings/extras_sheets.dart' show CoverPicker;
+import '../settings/pickers.dart';
 import '../settings/printers_sheet.dart';
 
-enum _Step { welcome, name, cover, agenda, accounts, weather, printer, ready }
+enum _Step { welcome, name, cover, agenda, accounts, weather, news, strikes, rates, printer, ready }
 
 /// First run, on the desk: each step brings the camera to its object (the paper for
 /// the name, the calendar, the window for the weather, the printer), the words and the
@@ -64,6 +66,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _Step.agenda => DeskItem.calendar,
         _Step.accounts => DeskItem.phone,
         _Step.weather => DeskItem.window,
+        _Step.news => DeskItem.paper,
+        _Step.strikes => DeskItem.calendar,
+        _Step.rates => DeskItem.notebook,
         _Step.printer => DeskItem.printer,
       };
 
@@ -217,6 +222,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _Step.agenda => _AgendaPanel(onNext: _next, onBack: _back),
         _Step.accounts => _AccountsPanel(onNext: _next, onBack: _back),
         _Step.weather => _WeatherPanel(onNext: _next, onBack: _back),
+        _Step.news => _Panel(kicker: l.obKickerNews, title: l.obNewsTitle, body: l.obNewsBody, primary: l.obNext, onPrimary: _next, child: const OutletPicker()),
+        _Step.strikes => _Panel(kicker: l.obKickerStrikes, title: l.obStrikesTitle, body: l.obStrikesBody, primary: l.obNext, onPrimary: _next, child: const StrikePicker()),
+        _Step.rates => _Panel(kicker: l.obKickerRates, title: l.obRatesTitle, body: l.obRatesBody, primary: l.obNext, onPrimary: _next, child: const RatesPicker()),
         _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
         _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
       };
@@ -405,6 +413,11 @@ class _WeatherPanelState extends ConsumerState<_WeatherPanel> {
             value: m.description,
             onTap: () {
               ref.read(editionSettingsProvider.notifier).update((s) => s.copyWith(places: [m.place]));
+              // The strikes step proposes the area of the city, unless one is already set.
+              final area = italianArea(m);
+              if (area != null && ref.read(extrasProvider).strikeRegion.isEmpty) {
+                ref.read(extrasProvider.notifier).update((e) => e.copyWith(strikeRegion: area.$1, strikeProvince: area.$2));
+              }
               _query.clear();
               FocusScope.of(context).unfocus();
               setState(() => _results = const []);

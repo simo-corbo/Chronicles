@@ -345,5 +345,21 @@
   "riddleSourceLabel": "Riddles",
   "riddleSourceMixed": "Mixed",
   "riddleSourceRiddles": "Riddles",
-  "riddleSourceQuiz": "Quiz"
+  "riddleSourceQuiz": "Quiz",
+  "obKickerNews": "The news",
+  "obNewsTitle": "From which papers?",
+  "obNewsBody": "Headlines and first lines from the outlets' public feeds, as published. More sources can be added in settings.",
+  "obKickerStrikes": "Strikes",
+  "obStrikesTitle": "Strikes ahead",
+  "obStrikesBody": "From the Italian Ministry of Transport calendar: national strikes and those in the chosen area. The area is suggested from the weather city.",
+  "obKickerRates": "Exchange rates",
+  "obRatesTitle": "Today's rates",
+  "obRatesBody": "European Central Bank reference rates, updated every working day.",
+  "strikesInEdition": "Strikes in the edition",
+  "ratesInEdition": "Rates in the edition",
+  "strikes": "Strikes",
+  "region": "Region",
+  "province": "Province",
+  "wholeRegion": "Whole region",
+  "changeRegion": "Change"
 }
