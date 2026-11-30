@@ -309,8 +309,10 @@
   "receiptStyle": "Receipt style",
   "styleNewspaper": "Newspaper",
   "styleScientific": "Scientific paper",
-  "styleMinimal": "Minimal",
+  "styleMinimal": "Basic",
   "strikeProvince": "Province for strikes",
   "madeWithLove": "Made with love by Simone Corbo",
-  "versionLabel": "version"
+  "versionLabel": "version",
+  "styleTabloid": "Tabloid",
+  "customTemplate": "Make your own template"
 }

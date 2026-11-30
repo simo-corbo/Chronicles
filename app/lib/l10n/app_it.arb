@@ -571,8 +571,10 @@
   "receiptStyle": "Stile dello scontrino",
   "styleNewspaper": "Quotidiano",
   "styleScientific": "Paper scientifico",
-  "styleMinimal": "Minimale",
+  "styleMinimal": "Base",
   "strikeProvince": "Provincia per gli scioperi",
   "madeWithLove": "Fatto con amore da Simone Corbo",
-  "versionLabel": "versione"
+  "versionLabel": "versione",
+  "styleTabloid": "Tabloid",
+  "customTemplate": "Crea il tuo template"
 }

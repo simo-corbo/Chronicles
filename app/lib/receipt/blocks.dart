@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import '../core/theme/tokens.dart';
 import '../core/ui/halftone.dart';
 import 'edition_data.dart';
+import 'template.dart';
 import 'headline.dart';
 import 'picture.dart';
 import 'receipt_builder.dart';
@@ -11,16 +12,16 @@ import 'weather_icons.dart';
 
 /// What every block renderer receives.
 class ReceiptContext {
-  const ReceiptContext({required this.width, required this.strings, required this.now, this.look = ReceiptStyle.newspaper, this.number});
+  const ReceiptContext({required this.width, required this.strings, required this.now, this.template = Templates.newspaper, this.number});
 
-  final ReceiptStyle look;
+  final ReceiptTemplate template;
 
   /// The block's position among the sections (scientific style numbering).
   final int? number;
 
-  ReceiptBuilder builder() => ReceiptBuilder(width, look: look, number: number);
+  ReceiptBuilder builder() => ReceiptBuilder(width, template: template, number: number);
 
-  ReceiptContext numbered(int n) => ReceiptContext(width: width, strings: strings, now: now, look: look, number: n);
+  ReceiptContext numbered(int n) => ReceiptContext(width: width, strings: strings, now: now, template: template, number: n);
   final int width;
   final ReceiptStrings strings;
 
@@ -71,11 +72,53 @@ String _roman(int n) {
 
 int _dayOfYear(DateTime d) => d.difference(DateTime(d.year)).inDays + 1;
 
-List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) => switch (ctx.look) {
-      ReceiptStyle.paper => _paperTitle(data, ctx),
-      ReceiptStyle.minimal => _minimalTitle(data, ctx),
-      ReceiptStyle.newspaper => _newspaperFront(data, ctx),
+List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) => switch (ctx.template.masthead) {
+      MastheadKind.journal => _paperTitle(data, ctx),
+      MastheadKind.plain => _minimalTitle(data, ctx),
+      MastheadKind.tabloid => _tabloidFront(data, ctx),
+      MastheadKind.gazette => _newspaperFront(data, ctx),
     };
+
+/// A tabloid: the title reversed out of a black band, an all-caps headline, a big sky.
+List<ReceiptPart> _tabloidFront(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  ReceiptPart variant({required bool cover}) {
+    final b = ctx.builder()..gap(4);
+    const white = Color(0xFFFFFFFF);
+    final title = b.measure(data.title.toUpperCase(), ReceiptBuilder.style(Fonts.label, b.type.big * 0.95, weight: 700, height: 1, tracking: 1).copyWith(color: white));
+    final scale = title.width > b.type.contentWidth ? b.type.contentWidth / title.width : 1.0;
+    final band = (title.height * scale + 18).roundToDouble();
+    b.canvas.drawRect(Rect.fromLTWH(0, b.y, b.width.toDouble(), band), Paint()..color = const Color(0xFF000000));
+    b.canvas
+      ..save()
+      ..translate((b.width - title.width * scale) / 2, b.y + 9)
+      ..scale(scale);
+    title.paint(b.canvas, Offset.zero);
+    b.canvas.restore();
+    b
+      ..y += band + 5
+      ..row(_dateLine(s, d).toUpperCase(), b.labelStyle(b.type.small, weight: 600), '${s['number']} ${_dayOfYear(d)}', b.labelStyle(b.type.small, weight: 600))
+      ..gap(4)
+      ..rule(3);
+    if (data.headline) {
+      final h = buildHeadline(data, s);
+      b
+        ..gap(8)
+        ..text(h.title.toUpperCase(), b.headlineStyle(b.type.big * 0.9), maxLines: 4)
+        ..gap(4);
+      if (h.dek.isNotEmpty) b.text(h.dek, b.bodyStyle(b.type.small + 2, 600), maxLines: 3);
+    }
+    if (cover && w != null) {
+      final top = b.y + 8, height = 120 * b.type.width / 384;
+      b
+        ..halftone(Rect.fromLTWH(0, top, b.width.toDouble(), height), Skies.forCode(w.code), pitch: 8)
+        ..y = top + height + 2;
+    }
+    return b.finish(bottomGap: 10);
+  }
+
+  return [variant(cover: true), variant(cover: false)];
+}
 
 String _dateLine(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}';
 
@@ -121,7 +164,7 @@ List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
           ..text(h.dek, b.bodyStyle(b.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
       }
     }
-    if (cover && w != null) {
+    if (cover && ctx.template.cover && w != null) {
       final top = b.y + 10, height = 96 * b.type.width / 384;
       b
         ..halftone(Rect.fromLTWH(m, top, b.type.contentWidth, height), Skies.forCode(w.code))
@@ -641,7 +684,7 @@ List<ReceiptPart> renderFooter(EditionData data, ReceiptContext ctx) {
   final b = ctx.builder()
     ..rule()
     ..gap(5);
-  if (ctx.look == ReceiptStyle.paper && data.sources.isNotEmpty) {
+  if (ctx.template.masthead == MastheadKind.journal && data.sources.isNotEmpty) {
     b
       ..text(s['references'], b.headlineStyle(b.type.body + 1))
       ..gap(3);

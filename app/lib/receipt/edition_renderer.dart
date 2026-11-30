@@ -5,6 +5,7 @@ import 'blocks.dart';
 import 'edition_data.dart';
 import 'raster.dart';
 import 'receipt_builder.dart';
+import 'template.dart';
 
 /// The edition as it will come out of the printer.
 class RenderedEdition {
@@ -33,11 +34,11 @@ Future<RenderedEdition> renderEdition({
   required PrinterProfile profile,
   required ReceiptStrings strings,
   required DateTime now,
-  ReceiptStyle look = ReceiptStyle.newspaper,
+  ReceiptTemplate template = Templates.newspaper,
   Map<String, BlockRenderer> renderers = blockRenderers,
 }) async {
   final width = profile.widthDots;
-  final ctx = ReceiptContext(width: width, strings: strings, now: now, look: look);
+  final ctx = ReceiptContext(width: width, strings: strings, now: now, template: template);
   var section = 0;
   final blocks = <BlockVariants<ReceiptPart>>[];
   for (final slot in layout.printable(catalogue)) {

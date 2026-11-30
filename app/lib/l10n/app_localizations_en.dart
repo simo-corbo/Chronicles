@@ -1034,7 +1034,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleScientific => 'Scientific paper';
 
   @override
-  String get styleMinimal => 'Minimal';
+  String get styleMinimal => 'Basic';
 
   @override
   String get strikeProvince => 'Province for strikes';
@@ -1044,4 +1044,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get versionLabel => 'version';
+
+  @override
+  String get styleTabloid => 'Tabloid';
+
+  @override
+  String get customTemplate => 'Make your own template';
 }

@@ -5,6 +5,7 @@ import 'package:flutter/painting.dart';
 import 'package:qr/qr.dart';
 
 import '../core/theme/tokens.dart';
+import 'template.dart';
 
 /// A rendered piece of receipt: a recorded drawing and its height in dots.
 class ReceiptPart {
@@ -34,17 +35,14 @@ const _ink = Color(0xFF000000);
 
 /// Draws one block top to bottom. Everything is black on white: the thermal head
 /// prints no greys, so the renderer never uses them for text.
-/// How the edition looks on paper: a daily newspaper, a scientific article, or plain.
-enum ReceiptStyle { newspaper, paper, minimal }
-
 class ReceiptBuilder {
-  ReceiptBuilder(this.width, {this.look = ReceiptStyle.newspaper, this.number}) : type = ReceiptType(width) {
+  ReceiptBuilder(this.width, {this.template = Templates.newspaper, this.number}) : type = ReceiptType(width) {
     _canvas = ui.Canvas(_recorder);
   }
 
   final int width;
   final ReceiptType type;
-  final ReceiptStyle look;
+  final ReceiptTemplate template;
 
   /// Section number in the scientific style ("2 Agenda").
   final int? number;
@@ -68,17 +66,17 @@ class ReceiptBuilder {
         fontVariations: [ui.FontVariation('wght', weight), if (opsz != null) ui.FontVariation('opsz', opsz)],
       );
 
-  TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14}) => switch (look) {
-        ReceiptStyle.newspaper => style(Fonts.label, size, weight: weight, tracking: size * tracking, height: 1.1),
-        ReceiptStyle.paper => style(Fonts.text, size + 1, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15, opsz: 8),
-        ReceiptStyle.minimal => style(Fonts.receipt, size, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15),
+  TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14}) => switch (template.labelFont) {
+        Fonts.text => style(Fonts.text, size + 1, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15, opsz: 8),
+        Fonts.receipt => style(Fonts.receipt, size, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15),
+        final family => style(family, size, weight: weight, tracking: size * tracking, height: 1.1),
       };
   /// Running text never goes below 14 dots: smaller, the dot of the i fuses with the stem.
   TextStyle bodyStyle([double? size, double weight = 450]) {
     final s = size ?? type.body, floor = 14 * type.width / 384;
     final size_ = s < floor ? floor : s;
     // The scientific style reads in a serif, like a journal; at small optical size it prints.
-    return look == ReceiptStyle.paper ? style(Fonts.text, size_ + 1, weight: weight + 50, height: 1.25, opsz: 8) : style(Fonts.receipt, size_, weight: weight, height: 1.25, opsz: 14);
+    return template.serifBody ? style(Fonts.text, size_ + 1, weight: weight + 50, height: 1.25, opsz: 8) : style(template.bodyFont, size_, weight: weight, height: 1.25, opsz: 14);
   }
 
   /// Headlines: Playfair only where it is large enough for its hairlines to print;
@@ -86,10 +84,11 @@ class ReceiptBuilder {
   /// voice with strokes the thermal head can render.
   TextStyle headlineStyle([double? size]) {
     final s = size ?? type.headline;
-    return switch (look) {
-      ReceiptStyle.minimal => style(Fonts.receipt, s, weight: 700, height: 1.15, tracking: -s * 0.01),
-      ReceiptStyle.paper => style(Fonts.text, s, weight: 700, height: 1.15, opsz: s.clamp(8, 30).toDouble()),
-      ReceiptStyle.newspaper => s >= 30 ? style(Fonts.display, s, weight: 800, height: 1.1) : style(Fonts.text, s, weight: 700, height: 1.15, opsz: 8),
+    return switch (template.headlineFont) {
+      Fonts.receipt => style(Fonts.receipt, s, weight: 700, height: 1.15, tracking: -s * 0.01),
+      Fonts.text => style(Fonts.text, s, weight: 700, height: 1.15, opsz: s.clamp(8, 30).toDouble()),
+      Fonts.label => style(Fonts.label, s * 1.08, weight: 700, height: 1.02),
+      _ => s >= 30 ? style(Fonts.display, s, weight: 800, height: 1.1) : style(Fonts.text, s, weight: 700, height: 1.15, opsz: 8),
     };
   }
 
@@ -164,19 +163,29 @@ class ReceiptBuilder {
 
   /// Section heading: rule, uppercase title, optional right-hand note.
   void section(String title, {String right = ''}) {
-    switch (look) {
-      case ReceiptStyle.newspaper:
+    switch (template.section) {
+      case SectionKind.ruledCaps:
         rule(2);
         gap(5);
         row(title.toUpperCase(), labelStyle(type.section, weight: 600, tracking: 0.18), right.toUpperCase(), labelStyle(type.small + 1, weight: 500, tracking: 0.08));
-      case ReceiptStyle.paper:
+      case SectionKind.numbered:
         // "2  Agenda", like a numbered section of an article.
         gap(8);
         row('${number == null ? '' : '$number  '}$title', headlineStyle(type.section + 2), right, bodyStyle(type.small).copyWith(fontStyle: FontStyle.italic));
-      case ReceiptStyle.minimal:
+      case SectionKind.reversed:
+        // White capitals on a black bar.
+        final t = measure(title.toUpperCase(), style(Fonts.label, type.section + 2, weight: 700, tracking: type.section * 0.12, height: 1).copyWith(color: const Color(0xFFFFFFFF)));
+        final r = measure(right.toUpperCase(), style(Fonts.label, type.small + 1, weight: 500, tracking: 1.2, height: 1).copyWith(color: const Color(0xFFFFFFFF)));
+        final h = (t.height + 10).roundToDouble();
+        y = y.roundToDouble();
+        _canvas.drawRect(Rect.fromLTWH(0, y, width.toDouble(), h), Paint()..color = _ink);
+        paintText(t, Offset(type.margin + 2, y + (h - t.height) / 2));
+        paintText(r, Offset(width - type.margin - r.width - 2, y + (h - r.height) / 2));
+        y += h + 2;
+      case SectionKind.plain:
         rule();
         gap(6);
-        row(title, style(Fonts.receipt, type.section - 1, weight: 700, height: 1.1), right, bodyStyle(type.small));
+        row(title, style(template.bodyFont, type.section - 1, weight: 700, height: 1.1), right, bodyStyle(type.small));
     }
     gap(5);
   }

@@ -1039,7 +1039,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get styleScientific => 'Paper scientifico';
 
   @override
-  String get styleMinimal => 'Minimale';
+  String get styleMinimal => 'Base';
 
   @override
   String get strikeProvince => 'Provincia per gli scioperi';
@@ -1049,4 +1049,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get versionLabel => 'versione';
+
+  @override
+  String get styleTabloid => 'Tabloid';
+
+  @override
+  String get customTemplate => 'Crea il tuo template';
 }

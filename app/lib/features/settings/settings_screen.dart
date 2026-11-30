@@ -7,6 +7,7 @@ import '../../core/ui/desk.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/device_agenda.dart';
+import '../../receipt/template.dart';
 import '../../state/accounts_state.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
@@ -70,6 +71,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     String styleName(String id) => switch (id) {
           'paper' => l.styleScientific,
           'minimal' => l.styleMinimal,
+          'tabloid' => l.styleTabloid,
           _ => l.styleNewspaper,
         };
 
@@ -141,13 +143,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         context,
                         ChoiceSheet(
                           title: l.receiptStyle,
-                          choices: [('newspaper', l.styleNewspaper), ('paper', l.styleScientific), ('minimal', l.styleMinimal)],
+                          choices: [for (final t in Templates.all) (t.id, styleName(t.id))],
                           selected: extras.receiptStyle,
                         ),
                       );
                       if (v != null) x.update((e) => e.copyWith(receiptStyle: v));
                     },
                   ),
+                  SettingsRow(label: l.customTemplate, comingSoon: true),
                   SettingsRow(label: l.blocks, value: l.blocksCount(layout.printable(ref.watch(catalogueProvider)).length), onTap: () => showSheet<void>(context, const EditionScreen())),
                   SwitchRow(label: l.dayHeadline, value: extras.headline, onChanged: (v) => x.update((e) => e.copyWith(headline: v))),
                   SettingsRow(

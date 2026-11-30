@@ -1955,7 +1955,7 @@ abstract class AppLocalizations {
   /// No description provided for @styleMinimal.
   ///
   /// In it, this message translates to:
-  /// **'Minimale'**
+  /// **'Base'**
   String get styleMinimal;
 
   /// No description provided for @strikeProvince.
@@ -1975,6 +1975,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'versione'**
   String get versionLabel;
+
+  /// No description provided for @styleTabloid.
+  ///
+  /// In it, this message translates to:
+  /// **'Tabloid'**
+  String get styleTabloid;
+
+  /// No description provided for @customTemplate.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea il tuo template'**
+  String get customTemplate;
 }
 
 class _AppLocalizationsDelegate
