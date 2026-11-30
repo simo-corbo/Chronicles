@@ -73,7 +73,7 @@ void main() {
         air: const AirQuality(europeanAqi: 32, pollen: {'grass': 60}),
         moon: true,
         mostRead: const ['Coppa Davis', 'Marc Márquez', 'Gianni De Gennaro'],
-        picture: await decodePicture((await rootBundle.load('assets/newspaper/turn_12.webp')).buffer.asUint8List(), caption: 'Pioppo nero al tramonto', credit: 'Jane Doe · CC BY-SA 4.0 · Wikimedia Commons'),
+        picture: Platform.environment['CHRONICLES_PREVIEW_PHOTO'] == null ? null : await decodePicture(File(Platform.environment['CHRONICLES_PREVIEW_PHOTO']!).readAsBytesSync(), caption: 'Foto del giorno', credit: 'Wikimedia Commons'),
         countdowns: const [('Vacanze di Natale', 20), ('Compleanno di Marta', 1)],
         headline: true,
         noteLines: 5,

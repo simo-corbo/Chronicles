@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/stage/printer_stage.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -59,7 +58,7 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             PageHeader(title: printTitle(l, status), overline: printer?.name ?? l.noPrinter, onClose: _close),
-            Expanded(child: PrinterStage(progress: printProgress(status), interactive: false)),
+            Expanded(child: _PaperFeed(progress: printProgress(status) ?? 0)),
             PrintPanel(source: widget.source, onDone: _close, onStart: () => startPrint(ref, widget.source)),
           ]),
         ),
@@ -191,4 +190,56 @@ class _ProgressBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A sheet of paper sliding into the slot as the receipt comes out of the printer.
+class _PaperFeed extends StatelessWidget {
+  const _PaperFeed({required this.progress});
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final w = (box.maxWidth * 0.5).clamp(120.0, 200.0), h = w * 1.3, slot = box.maxHeight * 0.78;
+        final top = slot - h - 10;
+        return Stack(children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: slot,
+            child: ClipRect(
+              child: Stack(children: [
+                Positioned(
+                  left: (box.maxWidth - w) / 2,
+                  top: top,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: progress),
+                    duration: const Duration(milliseconds: 700),
+                    builder: (_, v, child) => Transform.translate(offset: Offset(0, v * (h + 20)), child: child),
+                    child: Container(
+                      width: w,
+                      height: h,
+                      padding: const EdgeInsets.fromLTRB(14, 16, 14, 0),
+                      decoration: const BoxDecoration(color: Color(0xFFFBFAF6), boxShadow: [BoxShadow(color: Color(0x3317150F), blurRadius: 24, spreadRadius: -8, offset: Offset(0, 14))]),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        for (final f in const [0.7, 1.0, 0.9, 1.0, 0.6, 0.95, 0.8, 1.0, 0.5])
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 9),
+                            child: FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: f, child: Container(height: 4, color: const Color(0x8017150F))),
+                          ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          Positioned(
+            left: box.maxWidth * 0.12,
+            right: box.maxWidth * 0.12,
+            top: slot - 6,
+            child: Container(height: 12, decoration: BoxDecoration(color: const Color(0xFF0D0C09), borderRadius: BorderRadius.circular(6))),
+          ),
+        ]);
+      });
 }

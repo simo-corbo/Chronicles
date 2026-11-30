@@ -1,5 +1,4 @@
 import 'package:chronicles/app.dart';
-import 'package:chronicles/core/stage/printer_stage.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
 import 'package:chronicles/state/edition_state.dart';
 import 'package:chronicles/state/sources_state.dart';
@@ -25,7 +24,6 @@ void phone(WidgetTester tester) {
 
 void main() {
   const it = Locale('it');
-  setUp(() => PrinterStage.tiltSource = () => const Stream.empty());
 
   testWidgets('shows the three sections and switches between them', (tester) async {
     phone(tester);
