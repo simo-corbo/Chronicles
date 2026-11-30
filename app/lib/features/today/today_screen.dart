@@ -79,6 +79,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
     final totalCm = rendered == null ? null : rendered.lengthMm / 10;
 
     ref.listen(printControllerProvider, (_, next) {
+      // However printing started, the wrapper comes off first.
+      if (next is PrintSending && _unwrap.value == 0) _unwrap.forward();
       if (next is PrintSending && totalCm != null) {
         final cm = (next.progress * totalCm).floor();
         if (cm > _lastCm) {

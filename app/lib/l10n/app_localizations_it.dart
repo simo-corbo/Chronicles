@@ -1061,4 +1061,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gameRotate => 'A rotazione';
+
+  @override
+  String get blockRiddle => 'Enigma del giorno';
+
+  @override
+  String get detailRiddle => 'Uguale per tutti, risposta domani';
+
+  @override
+  String get sudokuDifficulty => 'Difficoltà del sudoku';
+
+  @override
+  String get levelEasy => 'Facile';
+
+  @override
+  String get levelMedium => 'Media';
+
+  @override
+  String get levelHard => 'Difficile';
 }

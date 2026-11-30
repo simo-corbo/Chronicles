@@ -12,6 +12,7 @@ import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
 import '../../state/print_state.dart';
 import '../print/print_screen.dart';
+import '../settings/extras_sheets.dart' show SwitchRow;
 import 'sudoku_grid.dart';
 
 /// Games, as drawn on the "Giochi" board: today's sudoku beside its controls, the
@@ -44,6 +45,27 @@ class GamesScreen extends ConsumerWidget {
               ChoiceSheet(title: l.gameInEdition, choices: [for (final g in const ['rotate', 'sudoku', 'wordsearch', 'maze']) (g, gameName(l, g))], selected: ref.read(extrasProvider).game),
             );
             if (v != null) ref.read(extrasProvider.notifier).update((e) => e.copyWith(game: v));
+          },
+        ),
+        if (ref.watch(extrasProvider).game == 'rotate')
+          for (final g in const ['sudoku', 'wordsearch', 'maze'])
+            SwitchRow(
+              label: gameName(l, g),
+              value: ref.watch(extrasProvider).rotation.contains(g),
+              onChanged: (on) => ref.read(extrasProvider.notifier).update((e) => e.copyWith(rotation: [
+                    for (final x in const ['sudoku', 'wordsearch', 'maze'])
+                      if (x == g ? on : e.rotation.contains(x)) x,
+                  ])),
+            ),
+        SettingsRow(
+          label: l.sudokuDifficulty,
+          value: levelName(l, ref.watch(extrasProvider).sudokuLevel),
+          onTap: () async {
+            final v = await showSheet<String>(
+              context,
+              ChoiceSheet(title: l.sudokuDifficulty, choices: [for (final x in const ['easy', 'medium', 'hard']) (x, levelName(l, x))], selected: ref.read(extrasProvider).sudokuLevel),
+            );
+            if (v != null) ref.read(extrasProvider.notifier).update((e) => e.copyWith(sudokuLevel: v));
           },
         ),
         const SizedBox(height: 14),
@@ -291,4 +313,10 @@ String gameName(AppLocalizations l, String id) => switch (id) {
       'wordsearch' => l.gameWordSearch,
       'maze' => l.gameMaze,
       _ => l.gameRotate,
+    };
+
+String levelName(AppLocalizations l, String id) => switch (id) {
+      'easy' => l.levelEasy,
+      'hard' => l.levelHard,
+      _ => l.levelMedium,
     };

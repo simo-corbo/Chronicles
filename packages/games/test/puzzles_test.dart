@@ -33,4 +33,10 @@ void main() {
     // A perfect maze has exactly cells - 1 passages.
     expect(m.right.where((x) => x).length + m.down.where((x) => x).length, m.width * m.height - 1);
   });
+
+  test('riddle of the day: the same for everybody, none repeats within a cycle', () {
+    expect(Riddles.forDay(day).question, Riddles.forDay(day).question);
+    final seen = {for (var i = 0; i < 17; i++) Riddles.forDay(DateTime(2026).add(Duration(days: i)), language: 'en').question};
+    expect(seen.length, 17);
+  });
 }

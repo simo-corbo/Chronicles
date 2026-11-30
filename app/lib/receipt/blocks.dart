@@ -44,6 +44,7 @@ const Map<String, BlockRenderer> blockRenderers = {
   'birthdays': renderBirthdays,
   'countdowns': renderCountdowns,
   'notes': renderNotes,
+  'riddle': renderRiddle,
   'bins': renderBins,
   'rates': renderRates,
   'strikes': renderStrikes,
@@ -409,6 +410,26 @@ List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
   }
 
   return [variant(4), if (events.length > 1) variant(1), if (w != null && events.isNotEmpty) variant(0)];
+}
+
+/// The riddle of the day, and yesterday's answer.
+List<ReceiptPart> renderRiddle(EditionData data, ReceiptContext ctx) {
+  final r = data.riddle;
+  if (r == null) return const [];
+  final s = ctx.strings;
+  ReceiptPart variant({required bool answer}) {
+    final b = ctx.builder()..section(s['riddle']);
+    b.text(r.question, b.headlineStyle(b.type.body + 2), maxLines: 5);
+    final y = data.previousRiddle;
+    if (answer && y != null) {
+      b
+        ..gap(8)
+        ..text('${s['yesterdayAnswer']}: ${y.answer}', b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), maxLines: 3);
+    }
+    return b.finish(bottomGap: 6);
+  }
+
+  return [variant(answer: true), variant(answer: false)];
 }
 
 /// Blank ruled lines for notes written with a pen on the paper.

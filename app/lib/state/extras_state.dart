@@ -51,6 +51,8 @@ class ExtrasSettings {
     this.strikeProvince = '',
     this.receiptStyle = 'newspaper',
     this.game = 'rotate',
+    this.sudokuLevel = 'medium',
+    this.rotation = const ['sudoku', 'wordsearch', 'maze'],
   });
 
   final List<CustomFeed> customFeeds;
@@ -82,6 +84,12 @@ class ExtrasSettings {
   /// Game of the edition: `sudoku`, `wordsearch`, `maze`, or `rotate` (one per day).
   final String game;
 
+  /// `easy`, `medium`, `hard`.
+  final String sudokuLevel;
+
+  /// Games that take turns when [game] is `rotate`.
+  final List<String> rotation;
+
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
@@ -99,6 +107,8 @@ class ExtrasSettings {
     String? strikeProvince,
     String? receiptStyle,
     String? game,
+    String? sudokuLevel,
+    List<String>? rotation,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -117,6 +127,8 @@ class ExtrasSettings {
         strikeProvince: strikeProvince ?? this.strikeProvince,
         receiptStyle: receiptStyle ?? this.receiptStyle,
         game: game ?? this.game,
+        sudokuLevel: sudokuLevel ?? this.sudokuLevel,
+        rotation: rotation ?? this.rotation,
       );
 
   Map<String, Object?> toJson() => {
@@ -136,6 +148,8 @@ class ExtrasSettings {
         'strikeProvince': strikeProvince,
         'receiptStyle': receiptStyle,
         'game': game,
+        'sudokuLevel': sudokuLevel,
+        'rotation': rotation,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -158,6 +172,8 @@ class ExtrasSettings {
       strikeProvince: j['strikeProvince'] as String? ?? d.strikeProvince,
       receiptStyle: j['receiptStyle'] as String? ?? d.receiptStyle,
       game: j['game'] as String? ?? d.game,
+      sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,
+      rotation: (j['rotation'] as List?)?.cast<String>() ?? d.rotation,
     );
   }
 }
@@ -191,4 +207,8 @@ List<String> binsTonight(List<BinRule> rules, DateTime today) {
 }
 
 /// The game printed on [day]: the chosen one, or one per day in turn.
-String gameFor(String choice, DateTime day) => choice != 'rotate' ? choice : const ['sudoku', 'wordsearch', 'maze'][day.difference(DateTime(2026)).inDays % 3];
+String gameFor(String choice, DateTime day, {List<String> rotation = const ['sudoku', 'wordsearch', 'maze']}) {
+  if (choice != 'rotate') return choice;
+  final games = rotation.isEmpty ? const ['sudoku'] : rotation;
+  return games[DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026)).inDays % games.length];
+}

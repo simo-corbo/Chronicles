@@ -578,5 +578,11 @@
   "styleTabloid": "Tabloid",
   "customTemplate": "Crea il tuo template",
   "gameInEdition": "Gioco nell'edizione",
-  "gameRotate": "A rotazione"
+  "gameRotate": "A rotazione",
+  "blockRiddle": "Enigma del giorno",
+  "detailRiddle": "Uguale per tutti, risposta domani",
+  "sudokuDifficulty": "Difficoltà del sudoku",
+  "levelEasy": "Facile",
+  "levelMedium": "Media",
+  "levelHard": "Difficile"
 }

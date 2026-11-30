@@ -20,6 +20,8 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 
 ## Next, in order
 
+See also [ROADMAP.md](ROADMAP.md).
+
 1. **First real-printer test** (PM290C over Bluetooth).
 
 Not needed for now: morning reminder.

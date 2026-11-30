@@ -1999,6 +1999,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'A rotazione'**
   String get gameRotate;
+
+  /// No description provided for @blockRiddle.
+  ///
+  /// In it, this message translates to:
+  /// **'Enigma del giorno'**
+  String get blockRiddle;
+
+  /// No description provided for @detailRiddle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uguale per tutti, risposta domani'**
+  String get detailRiddle;
+
+  /// No description provided for @sudokuDifficulty.
+  ///
+  /// In it, this message translates to:
+  /// **'Difficoltà del sudoku'**
+  String get sudokuDifficulty;
+
+  /// No description provided for @levelEasy.
+  ///
+  /// In it, this message translates to:
+  /// **'Facile'**
+  String get levelEasy;
+
+  /// No description provided for @levelMedium.
+  ///
+  /// In it, this message translates to:
+  /// **'Media'**
+  String get levelMedium;
+
+  /// No description provided for @levelHard.
+  ///
+  /// In it, this message translates to:
+  /// **'Difficile'**
+  String get levelHard;
 }
 
 class _AppLocalizationsDelegate

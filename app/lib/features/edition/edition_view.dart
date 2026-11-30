@@ -41,6 +41,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'wikipedia' => data.featured == null && data.onThisDay.isEmpty && data.mostRead.isEmpty && data.picture == null ? null : _wikipedia(data, s),
       'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s),
       'notes' => data.noteLines <= 0 ? null : _notes(data, s),
+      'riddle' => data.riddle == null ? null : _riddle(data, s),
       'bins' => data.bins.isEmpty ? null : _bins(data, s),
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s),
@@ -348,6 +349,16 @@ Widget _countdowns(EditionData data, ReceiptStrings s) => Column(crossAxisAlignm
             ),
             Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(13))),
           ]),
+        ),
+    ]);
+
+Widget _riddle(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['riddle']),
+      Text(data.riddle!.question, style: Paper.head(15.5)),
+      if (data.previousRiddle != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: Paper.body(12).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
         ),
     ]);
 

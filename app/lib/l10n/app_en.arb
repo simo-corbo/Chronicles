@@ -316,5 +316,11 @@
   "styleTabloid": "Tabloid",
   "customTemplate": "Make your own template",
   "gameInEdition": "Game in the edition",
-  "gameRotate": "In turn"
+  "gameRotate": "In turn",
+  "blockRiddle": "Riddle of the day",
+  "detailRiddle": "The same for everybody, answer tomorrow",
+  "sudokuDifficulty": "Sudoku difficulty",
+  "levelEasy": "Easy",
+  "levelMedium": "Medium",
+  "levelHard": "Hard"
 }

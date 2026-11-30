@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Redesign, "inchiostro termico": paper, ink and one vermilion; Source Serif titles; rules instead of tinted cards; halftone illustrations generated from the day's weather. The pre-rendered 3D (printer and newspaper frames) and the motion sensor are gone.
+- Home: today's paper in its plastic wrapper, one command. Printing tears the wrapper off, feeds the paper into a slot in sync with the real progress (a haptic tick per cm), dims the screen and ends on "Buona lettura". Reading on the phone is secondary (reader page).
+- Setup and settings share a drawn desk: the camera moves to the object of each setup step (paper, calendar, phone, window, printer); in settings each object leads to its section. Back navigation in the setup. Credits in settings.
+- Receipt templates as data (`ReceiptTemplate`): newspaper (ears, folio line, halftone cover), scientific paper (abstract, Figure 1, numbered sections, references), tabloid (reversed masthead, all-caps headline, black section bars), basic.
+- Games: word search (themes, including a lab one) and maze; game of the edition in turn or fixed, with the games in the rotation chosen; sudoku difficulty. Riddle of the day, the same for everybody, answered in the next edition.
+- Strikes: province filter.
+- Repository ready for GitHub: README with screenshots, roadmap, `tools/screenshots.sh`.
 - receipt: headline of the day under the masthead, written by fixed rules from the edition's data (countdown due, birthday, severe weather, national strike, agenda, weather), with a sub-line; no generated text. Note a mano block: blank ruled lines to write on with a pen (3–12 lines).
 - New, all without accounts or keys, fetched by the phone directly:
   - calendars by .ics link (Google "secret address", Outlook "publish", school/team calendars): recurring events, exceptions and moved occurrences; links kept in the Keychain;

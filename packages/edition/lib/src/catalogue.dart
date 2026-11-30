@@ -60,6 +60,9 @@ abstract final class Blocks {
 
   /// Blank ruled lines, to write on with a pen.
   static const notes = BlockDefinition(id: 'notes', priority: 6);
+
+  /// A question for everybody, answered in the next edition.
+  static const riddle = BlockDefinition(id: 'riddle', priority: 8);
   static const bins = BlockDefinition(id: 'bins', priority: 3);
   static const strikes = BlockDefinition(id: 'strikes', priority: 5, enabledByDefault: false);
   static const rates = BlockDefinition(id: 'rates', priority: 9, enabledByDefault: false);
@@ -67,6 +70,6 @@ abstract final class Blocks {
   static const footer = BlockDefinition(id: 'footer', priority: 0, droppable: false);
 
   static final catalogue = BlockCatalogue([
-    masthead, weather, agenda, reminders, bins, birthdays, countdowns, tomorrow, strikes, discord, news, rates, wikipedia, game, notes, mail, notion, footer,
+    masthead, weather, agenda, reminders, bins, birthdays, countdowns, tomorrow, strikes, discord, news, rates, wikipedia, game, riddle, notes, mail, notion, footer,
   ]);
 }
