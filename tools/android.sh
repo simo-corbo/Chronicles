@@ -22,7 +22,11 @@ for d in json.load(sys.stdin):
         print(d["id"]); break
 ')
 if [[ -n "$device" ]]; then
-  flutter install --release -d "$device"
+  # Installed over the existing app (-r), so its settings stay; flutter install would
+  # uninstall first.
+  adb=$(command -v adb || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb")
+  "$adb" -s "$device" install -r "$apk" >/dev/null
+  echo "Installed on $device."
 else
   echo "No Android device connected: share the APK, or connect one with USB debugging on."
 fi

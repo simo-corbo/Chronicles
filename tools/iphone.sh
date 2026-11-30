@@ -56,5 +56,6 @@ fi
 defines=()
 [[ -f accounts.json ]] && defines=(--dart-define-from-file=accounts.json)
 flutter build ios --release ${defines[@]+"${defines[@]}"}
-flutter install --release -d "$device"
-echo "Installed. First launch: Settings > General > VPN & Device Management > trust the developer."
+# Installed over the existing app, so its settings stay (flutter install would uninstall first).
+xcrun devicectl device install app --device "$device" build/ios/iphoneos/Runner.app >/dev/null
+echo "Installed. First time only: Settings > General > VPN & Device Management > trust the developer."
