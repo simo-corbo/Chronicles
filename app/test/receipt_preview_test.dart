@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:chronicles/receipt/edition_data.dart';
 import 'package:chronicles/receipt/edition_renderer.dart';
 import 'package:chronicles/receipt/picture.dart';
+import 'package:chronicles/receipt/receipt_builder.dart';
 import 'package:chronicles/receipt/raster.dart';
 import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:chronicles_games/chronicles_games.dart';
@@ -99,6 +100,7 @@ void main() {
       final edition = await renderEdition(
         data: data,
         layout: EditionLayout(slots: [for (final x in EditionLayout.defaults(Blocks.catalogue).slots) x.copyWith(enabled: true)], maxLengthMm: 2000),
+        look: ReceiptStyle.values.byName(Platform.environment['CHRONICLES_PREVIEW_STYLE'] ?? 'newspaper'),
         catalogue: Blocks.catalogue,
         profile: Profiles.generic58,
         strings: ReceiptStrings.it,

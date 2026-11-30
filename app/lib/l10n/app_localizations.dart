@@ -1289,13 +1289,13 @@ abstract class AppLocalizations {
   /// No description provided for @obWelcomeTitle.
   ///
   /// In it, this message translates to:
-  /// **'Il giornale del mattino, sulla tua scrivania.'**
+  /// **'Il giornale del mattino, solo per te.'**
   String get obWelcomeTitle;
 
   /// No description provided for @obWelcomeBody.
   ///
   /// In it, this message translates to:
-  /// **'Ogni mattina un\'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.'**
+  /// **'Ogni mattina un\'edizione su misura (meteo, agenda, notizie, un gioco) esce dalla stampante termica. Si legge sulla carta, il telefono resta in tasca.'**
   String get obWelcomeBody;
 
   /// No description provided for @obStart.
@@ -1367,7 +1367,7 @@ abstract class AppLocalizations {
   /// No description provided for @obWeatherTitle.
   ///
   /// In it, this message translates to:
-  /// **'Dove sei?'**
+  /// **'Il meteo di'**
   String get obWeatherTitle;
 
   /// No description provided for @obWeatherBody.
@@ -1397,19 +1397,19 @@ abstract class AppLocalizations {
   /// No description provided for @obReadyTitle.
   ///
   /// In it, this message translates to:
-  /// **'Tutto pronto.'**
+  /// **'La scrivania è pronta.'**
   String get obReadyTitle;
 
   /// No description provided for @obReadyBody.
   ///
   /// In it, this message translates to:
-  /// **'Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.'**
+  /// **'Il giornale di oggi è già impaginato. Un tocco, e arriva sulla carta.'**
   String get obReadyBody;
 
   /// No description provided for @obOpen.
   ///
   /// In it, this message translates to:
-  /// **'Apri il giornale'**
+  /// **'Vai al giornale'**
   String get obOpen;
 
   /// No description provided for @obStep.
@@ -1819,6 +1819,162 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Righe vuote da scrivere a penna'**
   String get detailNotes;
+
+  /// No description provided for @paperPreparing.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale si sta preparando…'**
+  String get paperPreparing;
+
+  /// No description provided for @paperArrived.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale di oggi è arrivato.'**
+  String get paperArrived;
+
+  /// No description provided for @printFailedShort.
+  ///
+  /// In it, this message translates to:
+  /// **'La stampa non è riuscita. Controlla la stampante.'**
+  String get printFailedShort;
+
+  /// No description provided for @printStoppedShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa interrotta.'**
+  String get printStoppedShort;
+
+  /// No description provided for @retryPrint.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprova'**
+  String get retryPrint;
+
+  /// No description provided for @printThePaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa il giornale'**
+  String get printThePaper;
+
+  /// No description provided for @browseFirst.
+  ///
+  /// In it, this message translates to:
+  /// **'sfoglia prima'**
+  String get browseFirst;
+
+  /// No description provided for @printedCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'stampati'**
+  String get printedCaption;
+
+  /// No description provided for @printingCaption.
+  ///
+  /// In it, this message translates to:
+  /// **'di {total} · la carta sta uscendo'**
+  String printingCaption(String total);
+
+  /// No description provided for @enjoyReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Buona lettura.'**
+  String get enjoyReading;
+
+  /// No description provided for @putThePhoneDown.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale è sulla carta.\nIl telefono può riposare.'**
+  String get putThePhoneDown;
+
+  /// No description provided for @obKickerWelcome.
+  ///
+  /// In it, this message translates to:
+  /// **'Benvenuto'**
+  String get obKickerWelcome;
+
+  /// No description provided for @obKickerMasthead.
+  ///
+  /// In it, this message translates to:
+  /// **'La testata'**
+  String get obKickerMasthead;
+
+  /// No description provided for @obKickerAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'agenda'**
+  String get obKickerAgenda;
+
+  /// No description provided for @obKickerAccounts.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli account'**
+  String get obKickerAccounts;
+
+  /// No description provided for @obKickerWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Il meteo'**
+  String get obKickerWeather;
+
+  /// No description provided for @obKickerPrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'La stampante'**
+  String get obKickerPrinter;
+
+  /// No description provided for @obKickerReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronti'**
+  String get obKickerReady;
+
+  /// No description provided for @settingsDeskHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un oggetto sulla scrivania.'**
+  String get settingsDeskHint;
+
+  /// No description provided for @receiptStyle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stile dello scontrino'**
+  String get receiptStyle;
+
+  /// No description provided for @styleNewspaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Quotidiano'**
+  String get styleNewspaper;
+
+  /// No description provided for @styleScientific.
+  ///
+  /// In it, this message translates to:
+  /// **'Paper scientifico'**
+  String get styleScientific;
+
+  /// No description provided for @styleMinimal.
+  ///
+  /// In it, this message translates to:
+  /// **'Minimale'**
+  String get styleMinimal;
+
+  /// No description provided for @strikeProvince.
+  ///
+  /// In it, this message translates to:
+  /// **'Provincia per gli scioperi'**
+  String get strikeProvince;
+
+  /// No description provided for @madeWithLove.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto con amore da Simone Corbo'**
+  String get madeWithLove;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'versione'**
+  String get versionLabel;
 }
 
 class _AppLocalizationsDelegate

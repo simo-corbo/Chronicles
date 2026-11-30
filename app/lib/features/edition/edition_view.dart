@@ -12,13 +12,14 @@ import '../games/sudoku_grid.dart';
 /// edit it. Each block of the layout is a section built from the real data, in the
 /// user's order. Always ink on paper, like the printout, also in the dark theme.
 abstract final class Paper {
-  static const ink = Color(0xFF141311);
-  static const soft = Color(0xFF5A554C);
-  static const rule = Color(0xFFC9C0AE);
-  static const sheet = Color(0xFFFBF9F4);
+  static const ink = Color(0xFF17150F);
+  static const soft = Color(0xFF5E5A51);
+  static const rule = Color(0xFFD8D3C7);
+  static const sheet = Color(0xFFFBFAF6);
 
-  static TextStyle label([Color c = ink]) => TextStyle(fontFamily: Fonts.label, fontSize: 10.5, letterSpacing: 1.6, fontWeight: FontWeight.w600, color: c);
-  static TextStyle head(double size) => TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w800, fontSize: size, height: 1.12, color: ink);
+  static TextStyle label([Color c = ink]) => TextStyle(fontFamily: Fonts.ui, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w700, color: c);
+  static TextStyle head(double size) => TextStyle(
+      fontFamily: Fonts.text, fontWeight: FontWeight.w700, fontSize: size, height: 1.1, letterSpacing: -size * 0.015, color: ink, fontVariations: [FontVariation('opsz', size.clamp(8, 60).toDouble())]);
   static TextStyle body([double size = 13]) => TextStyle(fontFamily: Fonts.text, fontSize: size, height: 1.4, color: ink);
 
   static BoxDecoration card = BoxDecoration(color: sheet, borderRadius: BorderRadius.circular(6), boxShadow: const [

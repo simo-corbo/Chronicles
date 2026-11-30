@@ -48,8 +48,9 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Blocchi'), 200);
     await tester.tap(find.text('Blocchi'));
     await tester.pumpAndSettle();
     expect(find.byType(EditionScreen), findsOneWidget);
@@ -65,16 +66,21 @@ void main() {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((w) => w is FilledButton).first);
-    // Rendering and the simulated transfer run on real time.
-    for (var i = 0; i < 100 && find.text('Fatto').evaluate().isEmpty; i++) {
+    // The command is enabled once the edition is rendered (real time).
+    for (var i = 0; i < 100 && find.textContaining(' cm ').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('Stampata.'), findsOneWidget);
+    await tester.tap(find.text('Stampa il giornale'));
+    // Rendering and the simulated transfer run on real time.
+    for (var i = 0; i < 300 && find.text('Buona lettura.').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Buona lettura.'), findsOneWidget);
     await tester.tap(find.text('Fatto'));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Leggi'), findsOneWidget, reason: 'back to the newspaper and its two commands');
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.text('Stampa il giornale'), findsOneWidget, reason: 'back to the wrapped paper and its one command');
   });
 
   testWidgets('first run walks through the setup and lands on the newspaper', (tester) async {
@@ -86,7 +92,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Marco');
     await tester.pump();
-    expect(find.text("Marco's Chronicles"), findsOneWidget, reason: 'the masthead follows the name');
+    expect(find.text("Marco's Chronicles"), findsOneWidget, reason: 'the masthead on the desk follows the name');
+    // Back and forward again.
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Inizia'), findsOneWidget);
+    await tester.tap(find.text('Inizia'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Non ora'));
@@ -95,9 +107,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Più tardi'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apri il giornale'));
+    await tester.tap(find.text('Vai al giornale'));
     await tester.pumpAndSettle();
-    expect(find.text('Leggi'), findsOneWidget);
+    expect(find.text('Stampa il giornale'), findsOneWidget);
   });
 
   testWidgets('works in English too', (tester) async {

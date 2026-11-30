@@ -422,8 +422,8 @@
   },
   "dekGame": "il sudoku",
   "dekLoading": "L'edizione di oggi si sta preparando…",
-  "obWelcomeTitle": "Il giornale del mattino, sulla tua scrivania.",
-  "obWelcomeBody": "Ogni mattina un'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.",
+  "obWelcomeTitle": "Il giornale del mattino, solo per te.",
+  "obWelcomeBody": "Ogni mattina un'edizione su misura (meteo, agenda, notizie, un gioco) esce dalla stampante termica. Si legge sulla carta, il telefono resta in tasca.",
   "obStart": "Inizia",
   "obNext": "Avanti",
   "obSkip": "Non ora",
@@ -435,14 +435,14 @@
   "obAgendaBody": "Gli impegni di oggi e una lista di promemoria vengono letti sul telefono e stampati nell'edizione. Non lasciano mai il telefono.",
   "obAllow": "Consenti",
   "obAllowed": "Accesso consentito",
-  "obWeatherTitle": "Dove sei?",
+  "obWeatherTitle": "Il meteo di",
   "obWeatherBody": "La città serve solo al meteo, arrotondata. Se ne possono aggiungere altre in seguito.",
   "obPrinterTitle": "La stampante",
   "obPrinterBody": "Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.",
   "obSearchPrinters": "Cerca stampanti",
-  "obReadyTitle": "Tutto pronto.",
-  "obReadyBody": "Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.",
-  "obOpen": "Apri il giornale",
+  "obReadyTitle": "La scrivania è pronta.",
+  "obReadyBody": "Il giornale di oggi è già impaginato. Un tocco, e arriva sulla carta.",
+  "obOpen": "Vai al giornale",
   "obStep": "{n} di {total}",
   "@obStep": {
     "placeholders": {
@@ -541,5 +541,38 @@
   "dayHeadline": "Titolo del giorno",
   "noteLines": "Righe per le note a mano",
   "blockNotes": "Note a mano",
-  "detailNotes": "Righe vuote da scrivere a penna"
+  "detailNotes": "Righe vuote da scrivere a penna",
+  "paperPreparing": "Il giornale si sta preparando…",
+  "paperArrived": "Il giornale di oggi è arrivato.",
+  "printFailedShort": "La stampa non è riuscita. Controlla la stampante.",
+  "printStoppedShort": "Stampa interrotta.",
+  "retryPrint": "Riprova",
+  "printThePaper": "Stampa il giornale",
+  "browseFirst": "sfoglia prima",
+  "printedCaption": "stampati",
+  "printingCaption": "di {total} · la carta sta uscendo",
+  "@printingCaption": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "enjoyReading": "Buona lettura.",
+  "putThePhoneDown": "Il giornale è sulla carta.\nIl telefono può riposare.",
+  "obKickerWelcome": "Benvenuto",
+  "obKickerMasthead": "La testata",
+  "obKickerAgenda": "L'agenda",
+  "obKickerAccounts": "Gli account",
+  "obKickerWeather": "Il meteo",
+  "obKickerPrinter": "La stampante",
+  "obKickerReady": "Pronti",
+  "settingsDeskHint": "Tocca un oggetto sulla scrivania.",
+  "receiptStyle": "Stile dello scontrino",
+  "styleNewspaper": "Quotidiano",
+  "styleScientific": "Paper scientifico",
+  "styleMinimal": "Minimale",
+  "strikeProvince": "Provincia per gli scioperi",
+  "madeWithLove": "Fatto con amore da Simone Corbo",
+  "versionLabel": "versione"
 }

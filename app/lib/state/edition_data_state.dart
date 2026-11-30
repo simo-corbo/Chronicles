@@ -106,7 +106,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   );
   final strikes = safe(
     enabled.contains(Blocks.strikes.id),
-    () => ref.read(strikesSourceProvider).between(start, start.add(const Duration(days: 2)), region: extras.strikeRegion),
+    () => ref.read(strikesSourceProvider).between(start, start.add(const Duration(days: 2)), region: extras.strikeRegion, province: extras.strikeProvince),
     <Strike>[],
   );
 

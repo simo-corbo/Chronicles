@@ -679,11 +679,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dekLoading => 'Today\'s edition is being prepared…';
 
   @override
-  String get obWelcomeTitle => 'The morning paper, on your desk.';
+  String get obWelcomeTitle => 'The morning paper, just for you.';
 
   @override
   String get obWelcomeBody =>
-      'Every morning an edition made for you: weather, agenda, news and a game, printed on a roll of thermal paper.';
+      'Every morning an edition made for you (weather, agenda, news, a game) comes out of the thermal printer. Read on paper, phone in the pocket.';
 
   @override
   String get obStart => 'Start';
@@ -720,7 +720,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obAllowed => 'Access allowed';
 
   @override
-  String get obWeatherTitle => 'Where are you?';
+  String get obWeatherTitle => 'Weather for';
 
   @override
   String get obWeatherBody =>
@@ -737,14 +737,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obSearchPrinters => 'Search printers';
 
   @override
-  String get obReadyTitle => 'All set.';
+  String get obReadyTitle => 'The desk is ready.';
 
   @override
   String get obReadyBody =>
-      'Today\'s paper is on the table. Swipe to open it, print it whenever you like.';
+      'Today\'s paper is already laid out. One tap and it\'s on paper.';
 
   @override
-  String get obOpen => 'Open the paper';
+  String get obOpen => 'Go to the paper';
 
   @override
   String obStep(int n, int total) {
@@ -964,4 +964,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailNotes => 'Blank lines to write on with a pen';
+
+  @override
+  String get paperPreparing => 'Today\'s paper is being prepared…';
+
+  @override
+  String get paperArrived => 'Today\'s paper has arrived.';
+
+  @override
+  String get printFailedShort => 'Printing failed. Check the printer.';
+
+  @override
+  String get printStoppedShort => 'Printing stopped.';
+
+  @override
+  String get retryPrint => 'Try again';
+
+  @override
+  String get printThePaper => 'Print the paper';
+
+  @override
+  String get browseFirst => 'browse first';
+
+  @override
+  String get printedCaption => 'printed';
+
+  @override
+  String printingCaption(String total) {
+    return 'of $total · the paper is coming out';
+  }
+
+  @override
+  String get enjoyReading => 'Enjoy reading.';
+
+  @override
+  String get putThePhoneDown => 'The paper is on paper.\nThe phone can rest.';
+
+  @override
+  String get obKickerWelcome => 'Welcome';
+
+  @override
+  String get obKickerMasthead => 'The masthead';
+
+  @override
+  String get obKickerAgenda => 'The agenda';
+
+  @override
+  String get obKickerAccounts => 'Accounts';
+
+  @override
+  String get obKickerWeather => 'The weather';
+
+  @override
+  String get obKickerPrinter => 'The printer';
+
+  @override
+  String get obKickerReady => 'Ready';
+
+  @override
+  String get settingsDeskHint => 'Tap an object on the desk.';
+
+  @override
+  String get receiptStyle => 'Receipt style';
+
+  @override
+  String get styleNewspaper => 'Newspaper';
+
+  @override
+  String get styleScientific => 'Scientific paper';
+
+  @override
+  String get styleMinimal => 'Minimal';
+
+  @override
+  String get strikeProvince => 'Province for strikes';
+
+  @override
+  String get madeWithLove => 'Made with love by Simone Corbo';
+
+  @override
+  String get versionLabel => 'version';
 }

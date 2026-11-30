@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/theme.dart';
 import '../l10n/app_localizations.dart';
 import '../state/navigation_state.dart';
+import '../state/print_state.dart';
 import 'games/games_screen.dart';
 import 'today/today_screen.dart';
 import 'write/write_screen.dart';
@@ -27,7 +28,9 @@ class _ShellState extends ConsumerState<Shell> {
     final index = ref.watch(tabProvider);
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final tabs = [(l.tabToday, Icons.wb_sunny_outlined, Icons.wb_sunny), (l.tabWrite, Icons.edit_outlined, Icons.edit), (l.tabGames, Icons.grid_view_outlined, Icons.grid_view_rounded)];
+    final tabs = [l.tabToday, l.tabWrite, l.tabGames];
+    final status = ref.watch(printControllerProvider);
+    final printing = index == 0 && (status is PrintSending || status is PrintDone);
     final direction = index >= _previous ? 1.0 : -1.0;
 
     return Scaffold(
@@ -39,47 +42,54 @@ class _ShellState extends ConsumerState<Shell> {
             _TabPage(key: ValueKey(i), active: i == index, direction: direction, child: _pages[i]),
         ]),
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(color: p.paper, border: Border(top: BorderSide(color: p.ruleSoft.withValues(alpha: 0.7)))),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 62,
-            child: Row(children: [
-              for (final (i, (label, icon, selectedIcon)) in tabs.indexed)
-                Expanded(
-                  child: Semantics(
-                    selected: i == index,
-                    button: true,
-                    label: label,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        setState(() => _previous = index);
-                        ref.read(tabProvider.notifier).select(i);
-                      },
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        AnimatedScale(
-                          scale: i == index ? 1.08 : 1,
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(i == index ? selectedIcon : icon, size: 22, color: i == index ? p.ink : p.inkSoft),
+      // Text tabs, newspaper-section style; hidden while the paper is printing.
+      bottomNavigationBar: AnimatedSize(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeInOutCubic,
+        child: printing
+            ? const SizedBox(width: double.infinity)
+            : DecoratedBox(
+                decoration: BoxDecoration(color: p.paper, border: Border(top: BorderSide(color: p.ink, width: 1))),
+                child: SafeArea(
+                  top: false,
+                  child: SizedBox(
+                    height: 56,
+                    child: Row(children: [
+                      for (final (i, label) in tabs.indexed)
+                        Expanded(
+                          child: Semantics(
+                            selected: i == index,
+                            button: true,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() => _previous = index);
+                                ref.read(tabProvider.notifier).select(i);
+                              },
+                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                Text(
+                                  label,
+                                  style: TextStyles.title(p, size: 17, color: i == index ? p.ink : p.inkSoft).copyWith(
+                                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w400,
+                                    fontStyle: i == index ? FontStyle.normal : FontStyle.italic,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeOutCubic,
+                                  width: i == index ? 22 : 0,
+                                  height: 2,
+                                  color: p.ink,
+                                ),
+                              ]),
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 3),
-                        Text(label, style: TextStyles.body(p, size: 11, color: i == index ? p.ink : p.inkSoft).copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 3),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: i == index ? 4 : 0,
-                          height: 4,
-                          decoration: BoxDecoration(color: p.crimson, shape: BoxShape.circle),
-                        ),
-                      ]),
-                    ),
+                    ]),
                   ),
                 ),
-            ]),
-          ),
-        ),
+              ),
       ),
     );
   }

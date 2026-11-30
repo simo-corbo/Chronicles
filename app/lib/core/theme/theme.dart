@@ -18,11 +18,28 @@ class ChroniclesTheme extends ThemeExtension<ChroniclesTheme> {
 
 /// Text styles shared by every screen.
 abstract final class TextStyles {
-  static TextStyle headline(Palette p, {double size = 40}) =>
-      TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w900, fontSize: size, height: 1.0, letterSpacing: -0.6, color: p.ink);
+  /// Display serif (Source Serif, bold, tight): titles of pages and of the day.
+  static TextStyle headline(Palette p, {double size = 40, Color? color}) => TextStyle(
+      fontFamily: Fonts.text,
+      fontWeight: FontWeight.w700,
+      fontSize: size,
+      height: 1.02,
+      letterSpacing: -size * 0.022,
+      color: color ?? p.ink,
+      fontVariations: [FontVariation('opsz', size.clamp(8, 60).toDouble()), const FontVariation('wght', 700)]);
 
-  static TextStyle title(Palette p, {double size = 22}) =>
-      TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w800, fontSize: size, height: 1.1, color: p.ink);
+  static TextStyle title(Palette p, {double size = 22, Color? color}) => TextStyle(
+      fontFamily: Fonts.text,
+      fontWeight: FontWeight.w600,
+      fontSize: size,
+      height: 1.15,
+      letterSpacing: -size * 0.01,
+      color: color ?? p.ink,
+      fontVariations: [FontVariation('opsz', size.clamp(8, 60).toDouble()), const FontVariation('wght', 600)]);
+
+  /// Italic serif for summaries and quiet notes.
+  static TextStyle italic(Palette p, {double size = 17, Color? color}) =>
+      TextStyle(fontFamily: Fonts.text, fontStyle: FontStyle.italic, fontSize: size, height: 1.35, color: color ?? p.ink);
 
   /// Interface text (Inter).
   static TextStyle body(Palette p, {double size = 15, Color? color}) =>
@@ -34,7 +51,7 @@ abstract final class TextStyles {
 
   /// Small uppercase labels.
   static TextStyle kicker(Palette p, {Color? color, double size = 11}) => TextStyle(
-      fontFamily: Fonts.ui, fontWeight: FontWeight.w600, fontSize: size, letterSpacing: size * 0.08, color: color ?? p.inkSoft);
+      fontFamily: Fonts.ui, fontWeight: FontWeight.w700, fontSize: size, letterSpacing: size * 0.16, color: color ?? p.ink);
 
   /// Condensed newspaper label (Oswald), kept for the masthead line and the receipt diagram.
   static TextStyle press(Palette p, {Color? color, double size = 11}) => TextStyle(
@@ -62,20 +79,29 @@ ThemeData buildTheme(Palette p, Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: p.ink,
         foregroundColor: p.paper,
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontFamily: Fonts.ui, fontSize: 16, letterSpacing: -0.1, fontWeight: FontWeight.w600),
+        minimumSize: const Size.fromHeight(54),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(fontFamily: Fonts.ui, fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: p.ink,
-        minimumSize: const Size.fromHeight(52),
-        side: BorderSide(color: p.ink.withValues(alpha: 0.25), width: 1),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        minimumSize: const Size.fromHeight(54),
+        side: BorderSide(color: p.ink, width: 1.5),
+        shape: const StadiumBorder(),
         textStyle: const TextStyle(fontFamily: Fonts.ui, fontSize: 16, letterSpacing: -0.1, fontWeight: FontWeight.w600),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: p.ink, textStyle: const TextStyle(fontFamily: Fonts.ui, fontSize: 15, fontWeight: FontWeight.w600)),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.paper : p.inkSoft),
+      trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.ink : p.paper),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? p.ink : p.inkSoft.withValues(alpha: 0.6)),
+    ),
+    snackBarTheme: SnackBarThemeData(backgroundColor: p.ink, contentTextStyle: TextStyle(fontFamily: Fonts.ui, color: p.paper), behavior: SnackBarBehavior.floating),
     extensions: [ChroniclesTheme(p)],
   );
 }

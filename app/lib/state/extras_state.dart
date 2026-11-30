@@ -48,6 +48,8 @@ class ExtrasSettings {
     this.currencyBase = 'EUR',
     this.currencies = const ['USD', 'GBP', 'CHF'],
     this.strikeRegion = '',
+    this.strikeProvince = '',
+    this.receiptStyle = 'newspaper',
   });
 
   final List<CustomFeed> customFeeds;
@@ -70,6 +72,12 @@ class ExtrasSettings {
   /// Strikes of this region are printed with the national ones; empty = national only.
   final String strikeRegion;
 
+  /// Strikes of this province ("Milano") are printed too.
+  final String strikeProvince;
+
+  /// `newspaper`, `paper` (scientific article), `minimal`.
+  final String receiptStyle;
+
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
@@ -84,6 +92,8 @@ class ExtrasSettings {
     String? currencyBase,
     List<String>? currencies,
     String? strikeRegion,
+    String? strikeProvince,
+    String? receiptStyle,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -99,6 +109,8 @@ class ExtrasSettings {
         currencyBase: currencyBase ?? this.currencyBase,
         currencies: currencies ?? this.currencies,
         strikeRegion: strikeRegion ?? this.strikeRegion,
+        strikeProvince: strikeProvince ?? this.strikeProvince,
+        receiptStyle: receiptStyle ?? this.receiptStyle,
       );
 
   Map<String, Object?> toJson() => {
@@ -115,6 +127,8 @@ class ExtrasSettings {
         'currencyBase': currencyBase,
         'currencies': currencies,
         'strikeRegion': strikeRegion,
+        'strikeProvince': strikeProvince,
+        'receiptStyle': receiptStyle,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -134,6 +148,8 @@ class ExtrasSettings {
       currencyBase: j['currencyBase'] as String? ?? d.currencyBase,
       currencies: (j['currencies'] as List?)?.cast<String>() ?? d.currencies,
       strikeRegion: j['strikeRegion'] as String? ?? d.strikeRegion,
+      strikeProvince: j['strikeProvince'] as String? ?? d.strikeProvince,
+      receiptStyle: j['receiptStyle'] as String? ?? d.receiptStyle,
     );
   }
 }

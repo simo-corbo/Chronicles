@@ -40,7 +40,7 @@ void main() {
       Strike(start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 1), sector: 'Generale', relevance: 'Nazionale', region: 'Italia', mode: '', category: ''),
     ]);
     expect(buildHeadline(strike, ReceiptStrings.it).title, 'Sciopero generale domani');
-    expect(buildHeadline(EditionData(date: day, title: 'T', weather: [weather(code: 0, max: 14)]), ReceiptStrings.it).title, 'Sole su Milano, 14 gradi');
+    expect(buildHeadline(EditionData(date: day, title: 'T', weather: [weather(code: 0, max: 14)]), ReceiptStrings.it).title, 'Sole su Milano, 14\u00A0gradi');
     expect(buildHeadline(EditionData(date: day, title: 'T'), ReceiptStrings.it).title, 'Buongiorno');
   });
 

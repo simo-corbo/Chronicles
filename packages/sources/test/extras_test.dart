@@ -117,12 +117,14 @@ void main() {
 
   test('strikes: national and the chosen region, in the date range', () async {
     String item(String start, String sector, String relevance, String region) => '''<item><title>Data inizio: $start - Settore: $sector</title>
-<description><![CDATA[modalità: INTERA GIORNATA<br/>Data fine: $start<br/>Settore: $sector<br/>Rilevanza: $relevance<br/>Regione:  $region<br/>Categoria interessata: PERSONALE]]></description></item>''';
+<description><![CDATA[modalità: INTERA GIORNATA<br/>Data fine: $start<br/>Settore: $sector<br/>Rilevanza: $relevance<br/>Regione:  $region<br/>Provincia: ${region == 'Lazio' ? 'Roma' : 'Tutte'}<br/>Categoria interessata: PERSONALE]]></description></item>''';
     final feed = '<rss><channel>${item('04/12/2026', 'Generale', 'Nazionale', 'Italia')}${item('03/12/2026', 'Trasporto pubblico locale', 'Regionale', 'Lombardia')}'
         '${item('03/12/2026', 'Ferroviario', 'Regionale', 'Lazio')}${item('20/12/2026', 'Aereo', 'Nazionale', 'Italia')}</channel></rss>';
     final s = await MitStrikes(MockClient((_) async => http.Response.bytes(utf8.encode(feed), 200))).between(DateTime(2026, 12, 2), DateTime(2026, 12, 5), region: 'Lombardia');
     expect(s.map((x) => (x.sector, x.region)), [('Trasporto pubblico locale', 'Lombardia'), ('Generale', 'Italia')]);
     expect(s.first.mode, 'INTERA GIORNATA');
+    final rome = await MitStrikes(MockClient((_) async => http.Response.bytes(utf8.encode(feed), 200))).between(DateTime(2026, 12, 2), DateTime(2026, 12, 5), province: 'Roma');
+    expect(rome.map((x) => x.sector), ['Ferroviario', 'Generale'], reason: 'national plus the chosen province');
   });
 
   test('wikipedia extras: most read, news without HTML, picture with credit', () async {

@@ -1,7 +1,8 @@
 import 'package:flutter/painting.dart';
 
 /// Design tokens: the only place where colours live. Ink and paper are the base;
-/// crimson (attention) and cobalt (interactive) are accents, never backgrounds.
+/// `crimson` is the vermilion of the print gesture (and errors); `cobalt` is kept as
+/// the interactive colour and is ink in this palette.
 class Palette {
   const Palette({
     required this.desk,
@@ -30,31 +31,35 @@ class Palette {
   final Color crimson;
   final Color cobalt;
 
+  /// "Inchiostro termico": paper and ink, one vermilion for the print gesture.
   static const light = Palette(
-    desk: Color(0xFFDCD5C7),
-    paper: Color(0xFFF1ECE1),
-    ink: Color(0xFF141311),
-    inkSoft: Color(0xFF5A554C),
-    rule: Color(0xFF141311),
-    ruleSoft: Color(0xFFC9C0AE),
-    tint: Color(0xFFE6DFD1),
-    thermal: Color(0xFFFFFFFF),
-    crimson: Color(0xFFB4123C),
-    cobalt: Color(0xFF0047AB),
+    desk: Color(0xFFE9E5DB),
+    paper: Color(0xFFF4F1EA),
+    ink: Color(0xFF17150F),
+    inkSoft: Color(0xFF5E5A51),
+    rule: Color(0xFF17150F),
+    ruleSoft: Color(0xFFD8D3C7),
+    tint: Color(0xFFEAE6DC),
+    thermal: Color(0xFFFBFAF6),
+    crimson: Color(0xFFC8321C),
+    cobalt: Color(0xFF17150F),
   );
 
   static const dark = Palette(
-    desk: Color(0xFF0A0908),
-    paper: Color(0xFF121110),
-    ink: Color(0xFFECE6DA),
-    inkSoft: Color(0xFFA39C8E),
-    rule: Color(0xFFECE6DA),
-    ruleSoft: Color(0xFF3A3631),
-    tint: Color(0xFF221F1C),
-    thermal: Color(0xFFFFFFFF),
-    crimson: Color(0xFFF0506E),
-    cobalt: Color(0xFF7EA6FF),
+    desk: Color(0xFF0B0A08),
+    paper: Color(0xFF12110E),
+    ink: Color(0xFFF1EDE4),
+    inkSoft: Color(0xFFA7A193),
+    rule: Color(0xFFF1EDE4),
+    ruleSoft: Color(0xFF34312B),
+    tint: Color(0xFF1E1C18),
+    thermal: Color(0xFFFBFAF6),
+    crimson: Color(0xFFE5543C),
+    cobalt: Color(0xFFF1EDE4),
   );
+
+  /// Printer ready / connected.
+  static const ok = Color(0xFF2F8F5B);
 }
 
 /// Font families declared in pubspec.yaml.

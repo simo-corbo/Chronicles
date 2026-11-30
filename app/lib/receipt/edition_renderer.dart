@@ -33,16 +33,19 @@ Future<RenderedEdition> renderEdition({
   required PrinterProfile profile,
   required ReceiptStrings strings,
   required DateTime now,
+  ReceiptStyle look = ReceiptStyle.newspaper,
   Map<String, BlockRenderer> renderers = blockRenderers,
 }) async {
   final width = profile.widthDots;
-  final ctx = ReceiptContext(width: width, strings: strings, now: now);
+  final ctx = ReceiptContext(width: width, strings: strings, now: now, look: look);
+  var section = 0;
   final blocks = <BlockVariants<ReceiptPart>>[];
   for (final slot in layout.printable(catalogue)) {
     final def = catalogue[slot.blockId]!;
     final render = renderers[slot.blockId];
     if (render == null) continue;
-    blocks.add(BlockVariants(id: def.id, priority: def.priority, droppable: def.droppable, variants: render(data, ctx)));
+    final numbered = def.id == 'masthead' || def.id == 'footer' ? ctx : ctx.numbered(++section);
+    blocks.add(BlockVariants(id: def.id, priority: def.priority, droppable: def.droppable, variants: render(data, numbered)));
   }
   final maxHeight = (layout.maxLengthMm * profile.dotsPerMm).round();
   final composition = compose<ReceiptPart>(blocks, maxHeight, (p) => p.height);

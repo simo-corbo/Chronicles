@@ -2,6 +2,7 @@ import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/painting.dart';
 
 import '../core/theme/tokens.dart';
+import '../core/ui/halftone.dart';
 import 'edition_data.dart';
 import 'headline.dart';
 import 'picture.dart';
@@ -10,7 +11,16 @@ import 'weather_icons.dart';
 
 /// What every block renderer receives.
 class ReceiptContext {
-  const ReceiptContext({required this.width, required this.strings, required this.now});
+  const ReceiptContext({required this.width, required this.strings, required this.now, this.look = ReceiptStyle.newspaper, this.number});
+
+  final ReceiptStyle look;
+
+  /// The block's position among the sections (scientific style numbering).
+  final int? number;
+
+  ReceiptBuilder builder() => ReceiptBuilder(width, look: look, number: number);
+
+  ReceiptContext numbered(int n) => ReceiptContext(width: width, strings: strings, now: now, look: look, number: n);
   final int width;
   final ReceiptStrings strings;
 
@@ -61,43 +71,124 @@ String _roman(int n) {
 
 int _dayOfYear(DateTime d) => d.difference(DateTime(d.year)).inDays + 1;
 
-List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) {
-  final s = ctx.strings, d = data.date;
-  final b = ReceiptBuilder(ctx.width)..gap(6);
-  b.row('${s['year']} ${_roman((d.year - 2025).clamp(1, 39))} · ${s['number']} ${_dayOfYear(d)}'.toUpperCase(), b.labelStyle(b.type.small),
-      s['morning'].toUpperCase(), b.labelStyle(b.type.small));
-  b
-    ..gap(2)
-    ..fitted(data.title, ReceiptBuilder.style(Fonts.masthead, b.type.big, height: 1.15))
-    ..gap(2)
-    ..rule(3)
-    ..gap(2)
-    ..rule()
-    ..gap(6)
-    ..text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), b.labelStyle(b.type.label, tracking: 0.22),
-        align: TextAlign.center);
-  if (!data.headline) return [b.finish(bottomGap: 8)];
-  // The day's headline: two sizes, the smaller one when space is short.
-  final h = buildHeadline(data, s);
-  final top = b.finish(bottomGap: 0);
-  ReceiptPart withHeadline(double size, {required bool dek}) {
-    final c = ReceiptBuilder(ctx.width);
-    c.canvas.drawPicture(top.picture);
-    c
-      ..y = top.height.toDouble()
-      ..gap(10)
-      ..rule()
-      ..gap(8)
-      ..text(h.title, c.headlineStyle(size), align: TextAlign.center, maxLines: 3);
-    if (dek && h.dek.isNotEmpty) {
-      c
-        ..gap(5)
-        ..text(h.dek, c.bodyStyle(c.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
+List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) => switch (ctx.look) {
+      ReceiptStyle.paper => _paperTitle(data, ctx),
+      ReceiptStyle.minimal => _minimalTitle(data, ctx),
+      ReceiptStyle.newspaper => _newspaperFront(data, ctx),
+    };
+
+String _dateLine(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}';
+
+/// A daily's front page: ears either side, the Fraktur masthead, folio line, the day's
+/// headline and sub-line, and the sky of the day as a halftone cover picture.
+List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  ReceiptPart variant({required bool headline, required bool cover}) {
+    final b = ctx.builder()..gap(6);
+    final m = b.type.margin, earW = 74 * b.type.width / 384;
+    // Ears: today's temperature on the left, the issue number on the right.
+    final ear = b.labelStyle(b.type.small, weight: 600, tracking: 0.08);
+    void box(double x, String top, String bottom) {
+      b.canvas.drawRect(Rect.fromLTWH(x, b.y, earW, 34), Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5);
+      final t = b.measure(top, ear), u = b.measure(bottom, b.headlineStyle(b.type.body));
+      b.paintText(t, Offset(x + (earW - t.width) / 2, b.y + 3));
+      b.paintText(u, Offset(x + (earW - u.width) / 2, b.y + 14));
     }
-    return c.finish(bottomGap: 10);
+
+    box(m, w == null ? s['morning'].split(' ').first.toUpperCase() : w.place.name.toUpperCase(), w == null ? '—' : '${w.maxTemperature}° / ${w.minTemperature}°');
+    box(b.width - m - earW, '${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}'.toUpperCase(), '${s['number']} ${_dayOfYear(d)}');
+    b
+      ..gap(40)
+      ..fitted(data.title, ReceiptBuilder.style(Fonts.masthead, b.type.big, height: 1.15))
+      ..gap(2)
+      ..rule(3)
+      ..gap(2)
+      ..rule()
+      ..gap(5)
+      ..row(_dateLine(s, d).toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16), s['morning'].toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16))
+      ..gap(4)
+      ..rule();
+    if (headline && data.headline) {
+      final h = buildHeadline(data, s);
+      b
+        ..gap(10)
+        ..text(h.title, b.headlineStyle(b.type.big * 0.78), align: TextAlign.center, maxLines: 3);
+      if (h.dek.isNotEmpty) {
+        b
+          ..gap(5)
+          ..text(h.dek, b.bodyStyle(b.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
+      }
+    }
+    if (cover && w != null) {
+      final top = b.y + 10, height = 96 * b.type.width / 384;
+      b
+        ..halftone(Rect.fromLTWH(m, top, b.type.contentWidth, height), Skies.forCode(w.code))
+        ..y = top + height + 3
+        ..text('${s.weatherName(w.code)} · ${w.place.name}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.right);
+    }
+    return b.finish(bottomGap: 10);
   }
 
-  return [withHeadline(b.type.big * 0.78, dek: true), withHeadline(b.type.headline * 1.25, dek: false)];
+  return [variant(headline: true, cover: true), variant(headline: true, cover: false), variant(headline: false, cover: false)];
+}
+
+/// A scientific article: journal line, the headline as the title, the reader as author,
+/// an abstract, the sky as Figure 1.
+List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  ReceiptPart variant({required bool figure}) {
+    final b = ctx.builder()..gap(6);
+    b
+      ..text('${data.title} · ${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}, ${s['number']} ${_dayOfYear(d)} · ${_dateLine(s, d)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center)
+      ..gap(4)
+      ..rule()
+      ..gap(14);
+    final h = buildHeadline(data, s);
+    b
+      ..text(data.headline ? h.title : data.title, b.headlineStyle(b.type.big * 0.62), align: TextAlign.center, maxLines: 3)
+      ..gap(8)
+      ..text(s['morning'], b.bodyStyle(b.type.small + 1), align: TextAlign.center)
+      ..gap(12);
+    if (data.headline && h.dek.isNotEmpty) {
+      b
+        ..text(s['abstract'], b.headlineStyle(b.type.body), align: TextAlign.center)
+        ..gap(4)
+        ..text(h.dek, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.justify, maxLines: 4);
+    }
+    if (figure && w != null) {
+      final top = b.y + 12, height = 80 * b.type.width / 384;
+      b
+        ..halftone(Rect.fromLTWH(b.type.margin + 20, top, b.type.contentWidth - 40, height), Skies.forCode(w.code), pitch: 5)
+        ..y = top + height + 4
+        ..text('${s['figure']} 1: ${s.weatherName(w.code)}, ${w.place.name}, ${w.maxTemperature}° / ${w.minTemperature}°.', b.bodyStyle(b.type.small), align: TextAlign.center);
+    }
+    return b.finish(bottomGap: 8);
+  }
+
+  return [variant(figure: true), variant(figure: false)];
+}
+
+/// Plain: the name, the date, the headline. No ornaments.
+List<ReceiptPart> _minimalTitle(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, d = data.date;
+  final b = ctx.builder()..gap(6);
+  b
+    ..text(data.title, ReceiptBuilder.style(Fonts.receipt, b.type.headline + 4, weight: 800, height: 1.1))
+    ..gap(2)
+    ..text(_dateLine(s, d), b.bodyStyle(b.type.small + 1))
+    ..gap(10);
+  if (data.headline) {
+    final h = buildHeadline(data, s);
+    b.text(h.title, b.headlineStyle(b.type.headline + 6), maxLines: 3);
+    if (h.dek.isNotEmpty) {
+      b
+        ..gap(4)
+        ..text(h.dek, b.bodyStyle(b.type.small + 1), maxLines: 3);
+    }
+  }
+  return [b.finish(bottomGap: 10)];
 }
 
 /// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
@@ -118,7 +209,7 @@ List<ReceiptPart> renderWeather(EditionData data, ReceiptContext ctx) {
   if (data.weather.isEmpty) return const [];
   ReceiptPart variant({required bool parts}) {
     final s = ctx.strings, first = data.weather.first;
-    final b = ReceiptBuilder(ctx.width)..section(s['weather'], right: '${s['sunrise']} ${first.sunrise} · ${s['sunset']} ${first.sunset}');
+    final b = ctx.builder()..section(s['weather'], right: '${s['sunrise']} ${first.sunrise} · ${s['sunset']} ${first.sunset}');
     final m = b.type.margin;
     for (final w in data.weather) {
       b
@@ -178,7 +269,7 @@ List<ReceiptPart> renderAgenda(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings;
   ReceiptPart variant(int max) {
     final events = data.events;
-    final b = ReceiptBuilder(ctx.width)..section(s['agenda'], right: events.isEmpty ? '' : '${events.length} ${events.length == 1 ? s['event'] : s['events']}');
+    final b = ctx.builder()..section(s['agenda'], right: events.isEmpty ? '' : '${events.length} ${events.length == 1 ? s['event'] : s['events']}');
     if (events.isEmpty) {
       b.text(s['noEvents'], b.bodyStyle());
     }
@@ -200,7 +291,7 @@ List<ReceiptPart> renderAgenda(EditionData data, ReceiptContext ctx) {
 List<ReceiptPart> renderReminders(EditionData data, ReceiptContext ctx) {
   if (data.reminders.isEmpty) return const [];
   ReceiptPart variant(int max) {
-    final b = ReceiptBuilder(ctx.width)..section(ctx.strings['reminders']);
+    final b = ctx.builder()..section(ctx.strings['reminders']);
     final box = b.type.body * 0.8;
     for (final r in data.reminders.take(max)) {
       b.checkbox(b.type.margin, b.y + 3, box);
@@ -219,7 +310,7 @@ List<ReceiptPart> renderBirthdays(EditionData data, ReceiptContext ctx) {
   if (data.birthdays.isEmpty) return const [];
   final s = ctx.strings;
   ReceiptPart variant({required bool list}) {
-    final b = ReceiptBuilder(ctx.width)..section(s['birthdays']);
+    final b = ctx.builder()..section(s['birthdays']);
     b
       ..text(s['birthdayToday'], b.bodyStyle(b.type.small + 1))
       ..gap(3);
@@ -245,7 +336,7 @@ List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings;
   final day = data.date.add(const Duration(days: 1));
   ReceiptPart variant(int max) {
-    final b = ReceiptBuilder(ctx.width)..section(s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}');
+    final b = ctx.builder()..section(s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}');
     final m = b.type.margin;
     if (w != null) {
       const icon = 26.0;
@@ -280,7 +371,7 @@ List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
 List<ReceiptPart> renderNotes(EditionData data, ReceiptContext ctx) {
   if (data.noteLines <= 0) return const [];
   ReceiptPart variant(int lines) {
-    final b = ReceiptBuilder(ctx.width)..section(ctx.strings['notes']);
+    final b = ctx.builder()..section(ctx.strings['notes']);
     for (var i = 0; i < lines; i++) {
       b
         ..gap(52) // about 6.5 mm between lines: room for handwriting
@@ -297,7 +388,7 @@ List<ReceiptPart> renderCountdowns(EditionData data, ReceiptContext ctx) {
   if (data.countdowns.isEmpty) return const [];
   final s = ctx.strings;
   ReceiptPart variant(int max) {
-    final b = ReceiptBuilder(ctx.width)..section(s['countdowns']);
+    final b = ctx.builder()..section(s['countdowns']);
     for (final (title, days) in data.countdowns.take(max)) {
       final left = days == 0 ? s['todayIsTheDay'].toUpperCase() : '$days ${days == 1 ? s['day1'] : s['days']}';
       b
@@ -314,7 +405,7 @@ List<ReceiptPart> renderCountdowns(EditionData data, ReceiptContext ctx) {
 List<ReceiptPart> renderBins(EditionData data, ReceiptContext ctx) {
   if (data.bins.isEmpty) return const [];
   final s = ctx.strings;
-  final b = ReceiptBuilder(ctx.width)..section(s['bins']);
+  final b = ctx.builder()..section(s['bins']);
   b
     ..text('${s['binsTonight']}: ${data.bins.join(', ')}', b.headlineStyle(b.type.body), maxLines: 2)
     ..gap(2);
@@ -326,7 +417,7 @@ List<ReceiptPart> renderRates(EditionData data, ReceiptContext ctx) {
   final r = data.rates;
   if (r == null || r.rates.isEmpty) return const [];
   final s = ctx.strings;
-  final b = ReceiptBuilder(ctx.width)..section(s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}');
+  final b = ctx.builder()..section(s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}');
   for (final x in r.rates) {
     final p = x.previous;
     final arrow = p == null || (x.value - p).abs() < 0.00005 ? '=' : (x.value > p ? '▲' : '▼');
@@ -342,7 +433,7 @@ List<ReceiptPart> renderStrikes(EditionData data, ReceiptContext ctx) {
   if (data.strikes.isEmpty) return const [];
   final s = ctx.strings;
   ReceiptPart variant(int max, {required bool detail}) {
-    final b = ReceiptBuilder(ctx.width)..section(s['strikes']);
+    final b = ctx.builder()..section(s['strikes']);
     for (final x in data.strikes.take(max)) {
       final day = '${s.days[x.start.weekday - 1].substring(0, 3)} ${x.start.day}';
       b.columns(day, b.bodyStyle(b.type.body, 700), 74, '${x.sector} · ${x.national ? x.relevance : x.region}', b.bodyStyle(b.type.body, 600), maxLines: 1,
@@ -360,7 +451,7 @@ List<ReceiptPart> renderNews(EditionData data, ReceiptContext ctx) {
   if (total == 0) return const [];
 
   ReceiptPart variant(List<NewsSection> sections) {
-    final b = ReceiptBuilder(ctx.width)..section(ctx.strings['news']);
+    final b = ctx.builder()..section(ctx.strings['news']);
     for (final section in sections) {
       b
         ..text(section.title.toUpperCase(), b.labelStyle(b.type.label, weight: 600))
@@ -395,7 +486,7 @@ List<ReceiptPart> renderWikipedia(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings;
 
   ReceiptPart variant({required int extractLines, required bool featured, bool picture = false, bool extras = true}) {
-    final b = ReceiptBuilder(ctx.width)..section(s['wikipedia']);
+    final b = ctx.builder()..section(s['wikipedia']);
     final pic = data.picture;
     if (picture && pic != null) {
       final w = b.type.contentWidth.round();
@@ -481,7 +572,7 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
   }
 
   ReceiptPart variant({required bool withSolution}) {
-    final b = ReceiptBuilder(ctx.width)..section(s['sudoku'], right: s['level.${sudoku.level.name}']);
+    final b = ctx.builder()..section(s['sudoku'], right: s['level.${sudoku.level.name}']);
     final m = b.type.margin, top = b.y + 2;
     final previous = withSolution ? data.previousSudoku : null;
     // Puzzle on the left; yesterday's solution and the QR in the right column.
@@ -520,7 +611,7 @@ List<ReceiptPart> renderMail(EditionData data, ReceiptContext ctx) {
   String count(int n) => '$n ${n == 1 ? s['unreadOne'] : s['unread']}';
   ReceiptPart variant(int max) {
     final total = data.mail.fold<int>(0, (n, m) => n + m.unread);
-    final b = ReceiptBuilder(ctx.width)..section(s['mail'], right: count(total));
+    final b = ctx.builder()..section(s['mail'], right: count(total));
     for (final box in data.mail) {
       if (data.mail.length > 1) {
         b
@@ -547,9 +638,21 @@ List<ReceiptPart> renderMail(EditionData data, ReceiptContext ctx) {
 
 List<ReceiptPart> renderFooter(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings, t = ctx.now;
-  final b = ReceiptBuilder(ctx.width)
+  final b = ctx.builder()
     ..rule()
     ..gap(5);
+  if (ctx.look == ReceiptStyle.paper && data.sources.isNotEmpty) {
+    b
+      ..text(s['references'], b.headlineStyle(b.type.body + 1))
+      ..gap(3);
+    for (final (i, src) in data.sources.indexed) {
+      b.columns('[${i + 1}]', b.bodyStyle(b.type.small), 34, src, b.bodyStyle(b.type.small));
+    }
+    b
+      ..gap(5)
+      ..text('${s['printed']} ${_two(t.day)}/${_two(t.month)}/${t.year} ${s['at']} ${_hm(t)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+    return [b.finish(bottomGap: 4)];
+  }
   final credits = data.sources.isEmpty ? '' : ' · ${s['sources']}: ${data.sources.join(', ')}';
   b.text('${s['printed']} ${_two(t.day)}/${_two(t.month)}/${t.year} ${s['at']} ${_hm(t)}$credits', b.bodyStyle(b.type.small), align: TextAlign.center);
   return [b.finish(bottomGap: 4)];

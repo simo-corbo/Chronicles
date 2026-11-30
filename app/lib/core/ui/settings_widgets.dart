@@ -21,38 +21,49 @@ class _SheetScaffold extends StatelessWidget {
       );
 }
 
-/// A titled group of rows on a rounded card.
+/// A section of settings, newspaper style: a thick rule, the section name in capitals,
+/// rows separated by hairlines, an optional italic footnote.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({super.key, required this.title, required this.children, this.footer});
+  const SettingsGroup({super.key, required this.title, required this.children, this.footer, this.number});
   final String title;
   final List<Widget> children;
   final String? footer;
+
+  /// A folio number shown before the title ("01").
+  final int? number;
 
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
+      padding: const EdgeInsets.only(bottom: 30),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: Kicker(title)),
-        Container(
-          decoration: BoxDecoration(color: p.tint.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(16)),
-          clipBehavior: Clip.antiAlias,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Padding(padding: const EdgeInsets.only(left: 16), child: Container(height: 1, color: p.ruleSoft.withValues(alpha: 0.6))),
-              children[i],
+        if (title.isNotEmpty) ...[
+          Container(height: 2, color: p.ink),
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            if (number != null) ...[
+              Text(number!.toString().padLeft(2, '0'), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+              const SizedBox(width: 10),
             ],
+            Expanded(child: Text(title.toUpperCase(), style: TextStyles.kicker(p, size: 11.5))),
           ]),
-        ),
+          const SizedBox(height: 4),
+        ] else
+          Container(height: 1, color: p.ruleSoft),
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) Container(height: 1, color: p.ruleSoft),
+          children[i],
+        ],
         if (footer != null)
-          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text(footer!, style: TextStyles.body(p, size: 12.5, color: p.inkSoft))),
+          Padding(padding: const EdgeInsets.only(top: 10), child: Text(footer!, style: TextStyles.italic(p, size: 13.5, color: p.inkSoft))),
       ]),
     );
   }
 }
 
-/// Label on the left, value on the right, chevron when it opens something.
+/// Label on the left, value on the right (serif italic), a small arrow when it opens
+/// something.
 class SettingsRow extends StatelessWidget {
   const SettingsRow({super.key, required this.label, this.value, this.trailing, this.onTap, this.comingSoon = false, this.destructive = false});
   final String label;
@@ -70,27 +81,27 @@ class SettingsRow extends StatelessWidget {
       button: enabled,
       child: InkWell(
         onTap: enabled ? onTap : null,
+        highlightColor: p.ink.withValues(alpha: 0.04),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 50),
+          constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(children: [
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 210),
+                constraints: const BoxConstraints(maxWidth: 220),
                 child: Text(label,
-                    style: TextStyles.body(p, size: 15.5, color: destructive ? p.crimson : (comingSoon ? p.inkSoft : p.ink)).copyWith(fontWeight: FontWeight.w500)),
+                    style: TextStyles.body(p, size: 16, color: destructive ? p.crimson : (comingSoon ? p.inkSoft : p.ink)).copyWith(fontWeight: FontWeight.w500)),
               ),
               const SizedBox(width: 12),
-              // Values sit flush right, before the chevron.
               Expanded(
                 child: comingSoon
                     ? const Align(alignment: Alignment.centerRight, child: ComingSoonTag())
-                    : Text(value ?? '', textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 15, color: p.inkSoft)),
+                    : Text(value ?? '', textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.italic(p, size: 15.5, color: p.inkSoft)),
               ),
               ?trailing,
               if (enabled && trailing == null && !destructive) ...[
-                const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 20, color: p.inkSoft.withValues(alpha: 0.7)),
+                const SizedBox(width: 8),
+                Icon(Icons.arrow_forward_rounded, size: 17, color: p.ink),
               ],
             ]),
           ),

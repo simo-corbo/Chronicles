@@ -140,7 +140,7 @@ class FrankfurterRates {
 // Strikes in Italy (Ministero delle Infrastrutture e dei Trasporti, public RSS).
 
 class Strike {
-  const Strike({required this.start, required this.end, required this.sector, required this.relevance, required this.region, required this.mode, required this.category});
+  const Strike({required this.start, required this.end, required this.sector, required this.relevance, required this.region, required this.mode, required this.category, this.province = ''});
   final DateTime start;
   final DateTime end;
 
@@ -150,6 +150,9 @@ class Strike {
   /// `Nazionale`, `Regionale`, `Provinciale`, `Locale`.
   final String relevance;
   final String region;
+
+  /// `Milano`, `Tutte`...
+  final String province;
 
   /// How long, as published: "INTERA GIORNATA", "DALLE 9.00 ALLE 17.00"...
   final String mode;
@@ -164,13 +167,14 @@ class MitStrikes {
   static final feed = Uri.parse('https://scioperi.mit.gov.it/mit2/public/scioperi/rss');
 
   /// Strikes starting from [from] to [to] (inclusive days): national ones, plus those
-  /// of [region] when given.
-  Future<List<Strike>> between(DateTime from, DateTime to, {String region = ''}) async {
+  /// of [region] and of [province] when given.
+  Future<List<Strike>> between(DateTime from, DateTime to, {String region = '', String province = ''}) async {
     final res = await fetch(client, feed, 'strikes');
     return parseStrikes(utf8.decode(res.bodyBytes, allowMalformed: true)).where((s) {
       final day = DateTime(s.start.year, s.start.month, s.start.day);
       final inRange = !day.isBefore(DateTime(from.year, from.month, from.day)) && !day.isAfter(DateTime(to.year, to.month, to.day));
-      final where = s.national || (region.isNotEmpty && s.region.toLowerCase().contains(region.toLowerCase()));
+      bool has(String field, String wanted) => wanted.isNotEmpty && field.toLowerCase().contains(wanted.toLowerCase().trim());
+      final where = s.national || has(s.region, region) || has(s.province, province);
       return inRange && where;
     }).toList();
   }
@@ -209,6 +213,7 @@ List<Strike> parseStrikes(String xml) {
       region: clean(fields['regione']),
       mode: clean(fields['modalità'] ?? fields['modalita']),
       category: clean(fields['categoria interessata']),
+      province: clean(fields['provincia']),
     ));
   }
   return out..sort((a, b) => a.start.compareTo(b.start));

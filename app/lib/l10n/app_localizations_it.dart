@@ -681,11 +681,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dekLoading => 'L\'edizione di oggi si sta preparando…';
 
   @override
-  String get obWelcomeTitle => 'Il giornale del mattino, sulla tua scrivania.';
+  String get obWelcomeTitle => 'Il giornale del mattino, solo per te.';
 
   @override
   String get obWelcomeBody =>
-      'Ogni mattina un\'edizione su misura: meteo, agenda, notizie e un gioco, stampata su un rotolo di carta termica.';
+      'Ogni mattina un\'edizione su misura (meteo, agenda, notizie, un gioco) esce dalla stampante termica. Si legge sulla carta, il telefono resta in tasca.';
 
   @override
   String get obStart => 'Inizia';
@@ -722,7 +722,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get obAllowed => 'Accesso consentito';
 
   @override
-  String get obWeatherTitle => 'Dove sei?';
+  String get obWeatherTitle => 'Il meteo di';
 
   @override
   String get obWeatherBody =>
@@ -739,14 +739,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get obSearchPrinters => 'Cerca stampanti';
 
   @override
-  String get obReadyTitle => 'Tutto pronto.';
+  String get obReadyTitle => 'La scrivania è pronta.';
 
   @override
   String get obReadyBody =>
-      'Il giornale di oggi è sul tavolo. Aprilo scorrendo, stampalo quando vuoi.';
+      'Il giornale di oggi è già impaginato. Un tocco, e arriva sulla carta.';
 
   @override
-  String get obOpen => 'Apri il giornale';
+  String get obOpen => 'Vai al giornale';
 
   @override
   String obStep(int n, int total) {
@@ -967,4 +967,86 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get detailNotes => 'Righe vuote da scrivere a penna';
+
+  @override
+  String get paperPreparing => 'Il giornale si sta preparando…';
+
+  @override
+  String get paperArrived => 'Il giornale di oggi è arrivato.';
+
+  @override
+  String get printFailedShort =>
+      'La stampa non è riuscita. Controlla la stampante.';
+
+  @override
+  String get printStoppedShort => 'Stampa interrotta.';
+
+  @override
+  String get retryPrint => 'Riprova';
+
+  @override
+  String get printThePaper => 'Stampa il giornale';
+
+  @override
+  String get browseFirst => 'sfoglia prima';
+
+  @override
+  String get printedCaption => 'stampati';
+
+  @override
+  String printingCaption(String total) {
+    return 'di $total · la carta sta uscendo';
+  }
+
+  @override
+  String get enjoyReading => 'Buona lettura.';
+
+  @override
+  String get putThePhoneDown =>
+      'Il giornale è sulla carta.\nIl telefono può riposare.';
+
+  @override
+  String get obKickerWelcome => 'Benvenuto';
+
+  @override
+  String get obKickerMasthead => 'La testata';
+
+  @override
+  String get obKickerAgenda => 'L\'agenda';
+
+  @override
+  String get obKickerAccounts => 'Gli account';
+
+  @override
+  String get obKickerWeather => 'Il meteo';
+
+  @override
+  String get obKickerPrinter => 'La stampante';
+
+  @override
+  String get obKickerReady => 'Pronti';
+
+  @override
+  String get settingsDeskHint => 'Tocca un oggetto sulla scrivania.';
+
+  @override
+  String get receiptStyle => 'Stile dello scontrino';
+
+  @override
+  String get styleNewspaper => 'Quotidiano';
+
+  @override
+  String get styleScientific => 'Paper scientifico';
+
+  @override
+  String get styleMinimal => 'Minimale';
+
+  @override
+  String get strikeProvince => 'Provincia per gli scioperi';
+
+  @override
+  String get madeWithLove => 'Fatto con amore da Simone Corbo';
+
+  @override
+  String get versionLabel => 'versione';
 }
