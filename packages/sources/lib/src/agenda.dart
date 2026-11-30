@@ -59,14 +59,42 @@ class MergedAgenda {
   MergedAgenda(this.sources);
   final List<AgendaSource> sources;
 
+  /// Events of every source, all-day first then by start. The same event reaching the
+  /// phone through more than one path (the phone's calendar synced with Google or
+  /// Outlook, the account itself, an .ics link) is printed once.
   Future<List<CalendarEvent>> events(DateTime from, DateTime to) async {
     final all = await Future.wait(sources.map((s) => s.events(from, to).catchError((Object _) => <CalendarEvent>[])));
-    final seen = <String>{};
-    return [
-      for (final e in all.expand((x) => x).toList()..sort(_byStart))
-        if (seen.add('${e.title.trim().toLowerCase()}|${e.start.toIso8601String()}')) e,
-    ];
+    final byKey = <String, CalendarEvent>{};
+    for (final e in all.expand((x) => x)) {
+      final k = eventKey(e);
+      final kept = byKey[k];
+      // Keep the first copy, filling in what it lacks from the others.
+      byKey[k] = kept == null ? e : _fill(kept, e);
+    }
+    // Ties keep the order the sources gave (List.sort is not stable).
+    final order = [for (final (i, e) in byKey.values.indexed) (i, e)]..sort((a, b) => _byStart(a.$2, b.$2) != 0 ? _byStart(a.$2, b.$2) : a.$1.compareTo(b.$1));
+    return [for (final (_, e) in order) e];
   }
+
+  /// Same title (ignoring case, spaces and punctuation) and same moment: the instant
+  /// to the minute for timed events (providers differ in time zone), the day for
+  /// all-day ones.
+  static String eventKey(CalendarEvent e) {
+    final title = e.title.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), '');
+    final when = e.allDay ? 'd${e.start.year}-${e.start.month}-${e.start.day}' : 't${e.start.toUtc().millisecondsSinceEpoch ~/ 60000}';
+    return '$title|$when';
+  }
+
+  static CalendarEvent _fill(CalendarEvent a, CalendarEvent b) => CalendarEvent(
+        title: a.title,
+        start: a.start,
+        end: a.end,
+        allDay: a.allDay,
+        location: (a.location ?? '').trim().isEmpty ? b.location : a.location,
+        calendar: a.calendar ?? b.calendar,
+        latitude: a.latitude ?? b.latitude,
+        longitude: a.longitude ?? b.longitude,
+      );
 
   static int _byStart(CalendarEvent a, CalendarEvent b) {
     if (a.allDay != b.allDay) return a.allDay ? -1 : 1; // all-day events first, as on the receipt

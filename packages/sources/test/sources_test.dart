@@ -163,6 +163,27 @@ void main() {
       final events = await merged.events(day, day.add(const Duration(days: 1)));
       expect(events.map((e) => e.title), ['Ferie', 'Dentista', 'Stand-up']);
     });
+
+    test('the same event through two paths is printed once, with the details of both', () async {
+      final day = DateTime(2026, 11, 29);
+      final local = day.add(const Duration(hours: 14, minutes: 30));
+      final merged = MergedAgenda([
+        _FakeAgenda('device', [
+          CalendarEvent(title: 'Riunione di gruppo', start: local, end: local.add(const Duration(hours: 1))),
+          CalendarEvent(title: 'Ferie', start: day, end: day.add(const Duration(days: 1)), allDay: true),
+        ]),
+        _FakeAgenda('outlook', [
+          // Same meeting in UTC, different spacing and punctuation, with the room.
+          CalendarEvent(title: 'Riunione  di gruppo.', start: local.toUtc(), end: local.add(const Duration(hours: 1)).toUtc(), location: 'Aula 2'),
+          CalendarEvent(title: 'ferie', start: DateTime(2026, 11, 29), end: DateTime(2026, 11, 30), allDay: true),
+          // A different meeting at the same time stays.
+          CalendarEvent(title: 'Call con il relatore', start: local.toUtc(), end: local.add(const Duration(hours: 1)).toUtc()),
+        ]),
+      ]);
+      final events = await merged.events(day, day.add(const Duration(days: 1)));
+      expect(events.map((e) => e.title), ['Ferie', 'Riunione di gruppo', 'Call con il relatore']);
+      expect(events[1].location, 'Aula 2');
+    });
   });
 
   group('discord relay', () {

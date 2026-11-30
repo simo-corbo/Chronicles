@@ -3,6 +3,7 @@ import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dev/sample_edition.dart';
 import '../receipt/edition_data.dart';
 import '../receipt/picture.dart';
 import 'accounts_state.dart';
@@ -29,7 +30,8 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final start = DateTime(day.year, day.month, day.day);
 
   Future<T> safe<T>(bool wanted, Future<T> Function() fetch, T empty) async {
-    if (!wanted) return empty;
+    // Sample mode (debug screenshots) fetches nothing: see withSample below.
+    if (!wanted || sampleMode) return empty;
     try {
       return await fetch();
     } on Object {
@@ -150,7 +152,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     _ => null,
   };
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
-  return EditionData(
+  final data = EditionData(
     date: day,
     updatedAt: DateTime.now(),
     title: settings.title,
@@ -197,4 +199,5 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
       if ((await strikes).isNotEmpty) 'MIT',
     ],
   );
+  return sampleMode ? withSample(data) : data;
 });

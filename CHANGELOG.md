@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- MIT licence. README screenshots from an invented sample edition (`CHRONICLES_SAMPLE`, debug only): no real news or people.
+- Agenda: the same event reaching the phone through more than one path (phone calendar synced with Google or Outlook, the account, an .ics link) is printed once: same title ignoring case and punctuation, same instant across time zones; the copies' details (room) are merged.
 - Settings are the desk: tapping an object brings the camera to it and opens only its section underneath (back returns to the desk); no more list repeating the desk. New objects: a radio (news), a train ticket (strikes), a note with a chart (rates and markets); the notebook keeps countdowns, bins and the handwritten-notes lines. Fix: taps on the desk only reached the objects in its top-left corner.
 - App icon (`tools/make_icon.py`). Installing on an iPhone with a free Apple ID: `tools/iphone.sh` and [docs/IPHONE.md](docs/IPHONE.md); bundle id and team live in an untracked xcconfig.
 - Markets block (Borsa): chosen securities and indices (one-tap indices and commodities, search by name), last close, change and the last month as a line. Data from Yahoo Finance's public chart endpoint, behind a replaceable source; only the symbol is sent.
