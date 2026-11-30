@@ -14,18 +14,7 @@ enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee
 /// chart. The camera can glide to one object ([focus]) and back to [overview].
 /// Shared by the setup and by the settings.
 class Desk extends StatelessWidget {
-  const Desk({
-    super.key,
-    this.focus,
-    this.onTap,
-    this.masthead = 'Chronicles',
-    this.day = 30,
-    this.weatherCode = 3,
-    this.done = const {},
-    this.labels = const {},
-    this.tilt = true,
-    this.overview,
-  });
+  const Desk({super.key, this.focus, this.onTap, this.masthead = 'Chronicles', this.day = 30, this.weatherCode = 3, this.done = const {}, this.labels = const {}, this.tilt = true, this.overview});
 
   /// What the camera frames when nothing is in focus; the whole desk by default.
   final Rect? overview;
@@ -65,39 +54,52 @@ class Desk extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final view = Size(box.maxWidth, box.maxHeight.isFinite ? box.maxHeight : box.maxWidth * scene.height / scene.width);
-        final target = focus == null ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
-        final scale = math.min(view.width / target.width, view.height / target.height).clamp(0.1, 3.2).toDouble();
-        final dx = view.width / 2 - target.center.dx * scale, dy = view.height / 2 - target.center.dy * scale;
-        // The scene keeps its own size inside a Stack, so taps reach every object: a
-        // scaled child larger than its box would only be hit inside the box.
-        return ClipRect(
-          child: SizedBox(
-            width: view.width,
-            height: view.height,
-            child: Transform(
-              transform: tilt ? (Matrix4.identity()..setEntry(3, 2, 0.0007)..rotateX(focus == null ? 0.12 : 0.04)) : Matrix4.identity(),
-              alignment: Alignment.center,
-              child: Stack(clipBehavior: Clip.none, children: [
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final view = Size(box.maxWidth, box.maxHeight.isFinite ? box.maxHeight : box.maxWidth * scene.height / scene.width);
+      final target = focus == null ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
+      final scale = math.min(view.width / target.width, view.height / target.height).clamp(0.1, 3.2).toDouble();
+      final dx = view.width / 2 - target.center.dx * scale, dy = view.height / 2 - target.center.dy * scale;
+      // The scene keeps its own size inside a Stack, so taps reach every object: a
+      // scaled child larger than its box would only be hit inside the box.
+      return ClipRect(
+        child: SizedBox(
+          width: view.width,
+          height: view.height,
+          child: Transform(
+            transform: tilt
+                ? (Matrix4.identity()
+                    ..setEntry(3, 2, 0.0007)
+                    ..rotateX(focus == null ? 0.12 : 0.04))
+                : Matrix4.identity(),
+            alignment: Alignment.center,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
                 Positioned(
                   left: 0,
                   top: 0,
                   width: scene.width,
                   height: scene.height,
                   child: TweenAnimationBuilder<Matrix4>(
-                    tween: Matrix4Tween(end: Matrix4.identity()..translateByDouble(dx, dy, 0, 1)..scaleByDouble(scale, scale, 1, 1)),
+                    tween: Matrix4Tween(
+                      end: Matrix4.identity()
+                        ..translateByDouble(dx, dy, 0, 1)
+                        ..scaleByDouble(scale, scale, 1, 1),
+                    ),
                     duration: const Duration(milliseconds: 900),
                     curve: Curves.easeInOutCubic,
                     builder: (context, m, child) => Transform(transform: m, child: child),
                     child: SizedBox.fromSize(size: scene, child: _scene(context)),
                   ),
                 ),
-              ]),
+              ],
             ),
           ),
-        );
-      });
+        ),
+      );
+    },
+  );
 
   Widget _scene(BuildContext context) {
     Widget place(DeskItem item, Widget child, {double angle = 0}) {
@@ -105,64 +107,85 @@ class Desk extends StatelessWidget {
       final dim = focus != null && focus != item;
       return Positioned.fromRect(
         rect: r,
-        child: GestureDetector(
-          key: ValueKey('desk-${item.name}'),
-          onTap: onTap == null ? null : () => onTap!(item),
-          behavior: HitTestBehavior.opaque,
-          child: AnimatedOpacity(
-            opacity: dim ? 0.35 : 1,
-            duration: const Duration(milliseconds: 500),
-            child: Stack(clipBehavior: Clip.none, children: [
-              Positioned.fill(child: Transform.rotate(angle: angle, child: child)),
-              if (done.contains(item))
-                Positioned(
-                  right: -6,
-                  top: -6,
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: const BoxDecoration(color: _red, shape: BoxShape.circle),
-                    child: const Icon(Icons.check_rounded, size: 17, color: Colors.white),
+        child: Semantics(
+          button: onTap != null && labels[item] != null,
+          label: labels[item],
+          excludeSemantics: true,
+          onTap: onTap == null || labels[item] == null ? null : () => onTap!(item),
+          child: GestureDetector(
+            key: ValueKey('desk-${item.name}'),
+            onTap: onTap == null ? null : () => onTap!(item),
+            behavior: HitTestBehavior.opaque,
+            child: AnimatedOpacity(
+              opacity: dim ? 0.35 : 1,
+              duration: const Duration(milliseconds: 500),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: Transform.rotate(angle: angle, child: child),
                   ),
-                ),
-              if (labels[item] != null)
-                Positioned(
-                  left: -40,
-                  right: -40,
-                  bottom: -40,
-                  child: Text(labels[item]!.toUpperCase(), textAlign: TextAlign.center, maxLines: 1, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: _ink)),
-                ),
-            ]),
+                  if (done.contains(item))
+                    Positioned(
+                      right: -6,
+                      top: -6,
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        decoration: const BoxDecoration(color: _red, shape: BoxShape.circle),
+                        child: const Icon(Icons.check_rounded, size: 17, color: Colors.white),
+                      ),
+                    ),
+                  if (labels[item] != null)
+                    Positioned(
+                      left: -40,
+                      right: -40,
+                      bottom: -40,
+                      child: Text(
+                        labels[item]!.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: const TextStyle(fontFamily: Fonts.ui, fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: _ink),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       );
     }
 
-    return Stack(clipBehavior: Clip.none, children: [
-      // The desk top: warm paper with a faint halftone grain.
-      Positioned.fill(
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: const Color(0xFFE6E0D3), borderRadius: BorderRadius.circular(28), boxShadow: const [
-            BoxShadow(color: Color(0x2617150F), blurRadius: 40, spreadRadius: -10, offset: Offset(0, 24)),
-          ]),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Opacity(opacity: 0.22, child: Halftone(pitch: 9, density: (x, y, a) => 0.08 + 0.1 * math.sin(y * 9 + math.sin(x * 2.3) * 1.4).abs())),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // The desk top: warm paper with a faint halftone grain.
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0xFFE6E0D3),
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [BoxShadow(color: Color(0x2617150F), blurRadius: 40, spreadRadius: -10, offset: Offset(0, 24))],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Opacity(opacity: 0.22, child: Halftone(pitch: 9, density: (x, y, a) => 0.08 + 0.1 * math.sin(y * 9 + math.sin(x * 2.3) * 1.4).abs())),
+            ),
           ),
         ),
-      ),
-      place(DeskItem.window, _Window(weatherCode: weatherCode)),
-      place(DeskItem.plant, const _Plant()),
-      place(DeskItem.calendar, _Calendar(day: day), angle: 0.04),
-      place(DeskItem.phone, const _Phone(), angle: -0.12),
-      place(DeskItem.printer, const _Printer()),
-      place(DeskItem.paper, _Paper(masthead: masthead, weatherCode: weatherCode), angle: -0.06),
-      place(DeskItem.notebook, const _Notebook(), angle: 0.07),
-      place(DeskItem.coffee, const _Coffee()),
-      place(DeskItem.radio, const _Radio(), angle: 0.03),
-      place(DeskItem.ticket, const _Ticket(), angle: -0.09),
-      place(DeskItem.chart, const _Chart(), angle: 0.06),
-    ]);
+        place(DeskItem.window, _Window(weatherCode: weatherCode)),
+        place(DeskItem.plant, const _Plant()),
+        place(DeskItem.calendar, _Calendar(day: day), angle: 0.04),
+        place(DeskItem.phone, const _Phone(), angle: -0.12),
+        place(DeskItem.printer, const _Printer()),
+        place(DeskItem.paper, _Paper(masthead: masthead, weatherCode: weatherCode), angle: -0.06),
+        place(DeskItem.notebook, const _Notebook(), angle: 0.07),
+        place(DeskItem.coffee, const _Coffee()),
+        place(DeskItem.radio, const _Radio(), angle: 0.03),
+        place(DeskItem.ticket, const _Ticket(), angle: -0.09),
+        place(DeskItem.chart, const _Chart(), angle: 0.06),
+      ],
+    );
   }
 }
 
@@ -171,14 +194,14 @@ const _sheet = Color(0xFFFBFAF6);
 const _red = Color(0xFFC8321C);
 
 BoxDecoration _object({Color color = _sheet, double radius = 6, double lift = 1}) => BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: _ink, width: 1.6),
-      boxShadow: [
-        BoxShadow(color: const Color(0x3317150F), blurRadius: 4 * lift, offset: Offset(0, 2 * lift)),
-        BoxShadow(color: const Color(0x2617150F), blurRadius: 26 * lift, spreadRadius: -8, offset: Offset(6 * lift, 18 * lift)),
-      ],
-    );
+  color: color,
+  borderRadius: BorderRadius.circular(radius),
+  border: Border.all(color: _ink, width: 1.6),
+  boxShadow: [
+    BoxShadow(color: const Color(0x3317150F), blurRadius: 4 * lift, offset: Offset(0, 2 * lift)),
+    BoxShadow(color: const Color(0x2617150F), blurRadius: 26 * lift, spreadRadius: -8, offset: Offset(6 * lift, 18 * lift)),
+  ],
+);
 
 class _Window extends StatelessWidget {
   const _Window({required this.weatherCode});
@@ -186,49 +209,64 @@ class _Window extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(color: _sheet, radius: 10),
-        padding: const EdgeInsets.all(8),
-        child: Container(
-          decoration: BoxDecoration(border: Border.all(color: _ink, width: 1.2), color: const Color(0xFFF7F4EC)),
-          child: Stack(children: [
-            Positioned.fill(child: Padding(padding: const EdgeInsets.all(6), child: Halftone(density: Skies.forCode(weatherCode), pitch: 6))),
-            const Align(alignment: Alignment.center, child: VerticalDivider(width: 2, thickness: 2, color: _ink)),
-          ]),
-        ),
-      );
+    decoration: _object(color: _sheet, radius: 10),
+    padding: const EdgeInsets.all(8),
+    child: Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: _ink, width: 1.2),
+        color: const Color(0xFFF7F4EC),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Halftone(density: Skies.forCode(weatherCode), pitch: 6),
+            ),
+          ),
+          const Align(
+            alignment: Alignment.center,
+            child: VerticalDivider(width: 2, thickness: 2, color: _ink),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Plant extends StatelessWidget {
   const _Plant();
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFFEFEBE2),
-              border: Border.all(color: _ink, width: 1.6),
-              boxShadow: const [BoxShadow(color: Color(0x2617150F), blurRadius: 24, spreadRadius: -6, offset: Offset(6, 16))],
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0xFFEFEBE2),
+            border: Border.all(color: _ink, width: 1.6),
+            boxShadow: const [BoxShadow(color: Color(0x2617150F), blurRadius: 24, spreadRadius: -6, offset: Offset(6, 16))],
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: ClipOval(
+            child: Halftone(
+              pitch: 5,
+              density: (x, y, a) {
+                final dx = x - 0.5, dy = y - 0.5, angle = math.atan2(dy, dx), r = math.sqrt(dx * dx + dy * dy);
+                final leaf = (math.cos(angle * 5) * 0.5 + 0.5) * 0.5;
+                return r < 0.08 ? 0.2 : (r < 0.2 + leaf * 0.6 ? 0.85 - r : 0);
+              },
             ),
           ),
         ),
-        Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: ClipOval(
-              child: Halftone(
-                pitch: 5,
-                density: (x, y, a) {
-                  final dx = x - 0.5, dy = y - 0.5, angle = math.atan2(dy, dx), r = math.sqrt(dx * dx + dy * dy);
-                  final leaf = (math.cos(angle * 5) * 0.5 + 0.5) * 0.5;
-                  return r < 0.08 ? 0.2 : (r < 0.2 + leaf * 0.6 ? 0.85 - r : 0);
-                },
-              ),
-            ),
-          ),
-        ),
-      ]);
+      ),
+    ],
+  );
 }
 
 class _Calendar extends StatelessWidget {
@@ -237,35 +275,44 @@ class _Calendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(),
-        clipBehavior: Clip.antiAlias,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(
-            height: 34,
-            color: _red,
-            alignment: Alignment.center,
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              _Ring(),
-              SizedBox(width: 30),
-              _Ring(),
-            ]),
-          ),
-          Expanded(
-            child: Center(
-              child: Text('$day', style: const TextStyle(fontFamily: Fonts.text, fontSize: 70, fontWeight: FontWeight.w700, height: 1, letterSpacing: -3, color: _ink, fontVariations: [FontVariation('opsz', 60)])),
+    decoration: _object(),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 34,
+          color: _red,
+          alignment: Alignment.center,
+          child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [_Ring(), SizedBox(width: 30), _Ring()]),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(
+              '$day',
+              style: const TextStyle(fontFamily: Fonts.text, fontSize: 70, fontWeight: FontWeight.w700, height: 1, letterSpacing: -3, color: _ink, fontVariations: [FontVariation('opsz', 60)]),
             ),
           ),
-          for (var i = 0; i < 3; i++) Container(height: 1, margin: const EdgeInsets.fromLTRB(14, 0, 14, 7), color: const Color(0x4017150F)),
-        ]),
-      );
+        ),
+        for (var i = 0; i < 3; i++) Container(height: 1, margin: const EdgeInsets.fromLTRB(14, 0, 14, 7), color: const Color(0x4017150F)),
+      ],
+    ),
+  );
 }
 
 class _Ring extends StatelessWidget {
   const _Ring();
 
   @override
-  Widget build(BuildContext context) =>
-      Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: _sheet, border: Border.all(color: _ink, width: 1.4)));
+  Widget build(BuildContext context) => Container(
+    width: 10,
+    height: 10,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _sheet,
+      border: Border.all(color: _ink, width: 1.4),
+    ),
+  );
 }
 
 class _Phone extends StatelessWidget {
@@ -273,56 +320,102 @@ class _Phone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(color: _ink, radius: 16, lift: 1.2),
-        padding: const EdgeInsets.all(6),
+    decoration: _object(color: _ink, radius: 16, lift: 1.2),
+    padding: const EdgeInsets.all(6),
+    child: Container(
+      decoration: BoxDecoration(color: const Color(0xFF26231C), borderRadius: BorderRadius.circular(11)),
+      child: Center(
         child: Container(
-          decoration: BoxDecoration(color: const Color(0xFF26231C), borderRadius: BorderRadius.circular(11)),
-          child: Center(child: Container(width: 22, height: 4, decoration: BoxDecoration(color: const Color(0xFF4A463D), borderRadius: BorderRadius.circular(2)))),
+          width: 22,
+          height: 4,
+          decoration: BoxDecoration(color: const Color(0xFF4A463D), borderRadius: BorderRadius.circular(2)),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _Printer extends StatelessWidget {
   const _Printer();
 
   @override
-  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
-        // The receipt hanging out towards the viewer.
-        Positioned(
-          left: 58,
-          right: 58,
-          top: 34,
-          height: 196,
-          child: Container(
-            decoration: BoxDecoration(color: _sheet, border: Border.all(color: _ink, width: 1.2), boxShadow: const [BoxShadow(color: Color(0x2217150F), blurRadius: 10, offset: Offset(3, 8))]),
-            padding: const EdgeInsets.fromLTRB(10, 120, 10, 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // The receipt hanging out towards the viewer.
+      Positioned(
+        left: 58,
+        right: 58,
+        top: 34,
+        height: 196,
+        child: Container(
+          decoration: BoxDecoration(
+            color: _sheet,
+            border: Border.all(color: _ink, width: 1.2),
+            boxShadow: const [BoxShadow(color: Color(0x2217150F), blurRadius: 10, offset: Offset(3, 8))],
+          ),
+          padding: const EdgeInsets.fromLTRB(10, 120, 10, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               for (final w in const [1.0, 0.8, 0.9, 0.55]) ...[
-                FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: w, child: Container(height: 3, color: const Color(0x9917150F))),
+                FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: w,
+                  child: Container(height: 3, color: const Color(0x9917150F)),
+                ),
                 const SizedBox(height: 6),
               ],
-            ]),
+            ],
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 130,
-          child: Container(
-            decoration: _object(color: const Color(0xFFF2EFE8), radius: 22, lift: 1.3),
-            child: Stack(children: [
-              Positioned(left: 40, right: 40, top: 30, child: Container(height: 8, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(4)))),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: 130,
+        child: Container(
+          decoration: _object(color: const Color(0xFFF2EFE8), radius: 22, lift: 1.3),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 40,
+                right: 40,
+                top: 30,
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(4)),
+                ),
+              ),
               Positioned(
                 right: 24,
                 bottom: 22,
-                child: Container(width: 30, height: 30, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _ink, width: 1.6), color: _sheet)),
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _ink, width: 1.6),
+                    color: _sheet,
+                  ),
+                ),
               ),
-              Positioned(left: 26, bottom: 32, child: Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2F8F5B)))),
-            ]),
+              Positioned(
+                left: 26,
+                bottom: 32,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2F8F5B)),
+                ),
+              ),
+            ],
           ),
         ),
-      ]);
+      ),
+    ],
+  );
 }
 
 class _Paper extends StatelessWidget {
@@ -332,85 +425,121 @@ class _Paper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(radius: 2, lift: 1.1),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-        clipBehavior: Clip.hardEdge,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(masthead, maxLines: 1, style: const TextStyle(fontFamily: Fonts.masthead, fontSize: 26, height: 1, color: _ink))),
-          const SizedBox(height: 5),
-          Container(height: 2, color: _ink),
-          const SizedBox(height: 2),
-          Container(height: 1, color: _ink),
-          const SizedBox(height: 10),
-          for (final w in const [0.9, 0.7]) ...[
-            FractionallySizedBox(alignment: Alignment.center, widthFactor: w, child: Container(height: 9, color: _ink)),
-            const SizedBox(height: 6),
-          ],
-          const SizedBox(height: 4),
-          SizedBox(height: 70, child: Halftone(density: Skies.forCode(weatherCode), pitch: 4.5)),
-          const SizedBox(height: 10),
-          for (var i = 0; i < 8; i++) ...[
-            FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: i % 3 == 2 ? 0.6 : 1, child: Container(height: 3, color: const Color(0x8017150F))),
-            const SizedBox(height: 6),
-          ],
-        ]),
-      );
+    decoration: _object(radius: 2, lift: 1.1),
+    padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+    clipBehavior: Clip.hardEdge,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            masthead,
+            maxLines: 1,
+            style: const TextStyle(fontFamily: Fonts.masthead, fontSize: 26, height: 1, color: _ink),
+          ),
+        ),
+        const SizedBox(height: 5),
+        Container(height: 2, color: _ink),
+        const SizedBox(height: 2),
+        Container(height: 1, color: _ink),
+        const SizedBox(height: 10),
+        for (final w in const [0.9, 0.7]) ...[
+          FractionallySizedBox(
+            alignment: Alignment.center,
+            widthFactor: w,
+            child: Container(height: 9, color: _ink),
+          ),
+          const SizedBox(height: 6),
+        ],
+        const SizedBox(height: 4),
+        SizedBox(height: 70, child: Halftone(density: Skies.forCode(weatherCode), pitch: 4.5)),
+        const SizedBox(height: 10),
+        for (var i = 0; i < 8; i++) ...[
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: i % 3 == 2 ? 0.6 : 1,
+            child: Container(height: 3, color: const Color(0x8017150F)),
+          ),
+          const SizedBox(height: 6),
+        ],
+      ],
+    ),
+  );
 }
 
 class _Notebook extends StatelessWidget {
   const _Notebook();
 
   @override
-  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
-        Positioned.fill(
-          child: Container(
-            decoration: _object(color: const Color(0xFFF6F2E8), radius: 6),
-            child: CustomPaint(painter: _Lines()),
-          ),
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned.fill(
+        child: Container(
+          decoration: _object(color: const Color(0xFFF6F2E8), radius: 6),
+          child: CustomPaint(painter: _Lines()),
         ),
-        Positioned(left: 12, top: 0, bottom: 0, child: Container(width: 1.5, color: const Color(0x99C8321C))),
-        // The pen.
-        Positioned(
-          right: -24,
-          top: 40,
-          child: Transform.rotate(
-            angle: 0.5,
-            child: Container(
-              width: 12,
-              height: 150,
-              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(6), boxShadow: const [BoxShadow(color: Color(0x3317150F), blurRadius: 10, offset: Offset(4, 10))]),
-              child: Align(alignment: Alignment.topCenter, child: Container(height: 26, decoration: BoxDecoration(color: _red, borderRadius: BorderRadius.circular(6)))),
+      ),
+      Positioned(left: 12, top: 0, bottom: 0, child: Container(width: 1.5, color: const Color(0x99C8321C))),
+      // The pen.
+      Positioned(
+        right: -24,
+        top: 40,
+        child: Transform.rotate(
+          angle: 0.5,
+          child: Container(
+            width: 12,
+            height: 150,
+            decoration: BoxDecoration(
+              color: _ink,
+              borderRadius: BorderRadius.circular(6),
+              boxShadow: const [BoxShadow(color: Color(0x3317150F), blurRadius: 10, offset: Offset(4, 10))],
+            ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Container(
+                height: 26,
+                decoration: BoxDecoration(color: _red, borderRadius: BorderRadius.circular(6)),
+              ),
             ),
           ),
         ),
-      ]);
+      ),
+    ],
+  );
 }
 
 class _Coffee extends StatelessWidget {
   const _Coffee();
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        Positioned.fill(
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: _sheet,
+            border: Border.all(color: _ink, width: 1.6),
+            boxShadow: const [BoxShadow(color: Color(0x2617150F), blurRadius: 20, spreadRadius: -4, offset: Offset(5, 12))],
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _sheet,
-              border: Border.all(color: _ink, width: 1.6),
-              boxShadow: const [BoxShadow(color: Color(0x2617150F), blurRadius: 20, spreadRadius: -4, offset: Offset(5, 12))],
+              border: Border.all(color: _ink, width: 1.2),
             ),
+            child: ClipOval(child: Halftone(pitch: 4, density: (x, y, a) => 0.75 - 0.4 * math.max(0, 1 - ((x - 0.35) * (x - 0.35) + (y - 0.35) * (y - 0.35)) * 12))),
           ),
         ),
-        Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Container(
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _ink, width: 1.2)),
-              child: ClipOval(child: Halftone(pitch: 4, density: (x, y, a) => 0.75 - 0.4 * math.max(0, 1 - ((x - 0.35) * (x - 0.35) + (y - 0.35) * (y - 0.35)) * 12))),
-            ),
-          ),
-        ),
-      ]);
+      ),
+    ],
+  );
 }
 
 /// A small radio for the news: speaker grille in dots, a tuning scale, two knobs.
@@ -418,41 +547,68 @@ class _Radio extends StatelessWidget {
   const _Radio();
 
   @override
-  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
-        // The antenna.
-        Positioned(right: 30, top: -46, child: Transform.rotate(angle: 0.5, child: Container(width: 4, height: 90, color: _ink))),
-        Positioned.fill(
-          child: Container(
-            decoration: _object(color: const Color(0xFFF2EFE8), radius: 18, lift: 1.2),
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // The antenna.
+      Positioned(
+        right: 30,
+        top: -46,
+        child: Transform.rotate(angle: 0.5, child: Container(width: 4, height: 90, color: _ink)),
+      ),
+      Positioned.fill(
+        child: Container(
+          decoration: _object(color: const Color(0xFFF2EFE8), radius: 18, lift: 1.2),
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
               AspectRatio(
                 aspectRatio: 1,
                 child: Container(
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _ink, width: 1.6), color: _sheet),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _ink, width: 1.6),
+                    color: _sheet,
+                  ),
                   padding: const EdgeInsets.all(6),
                   child: ClipOval(child: Halftone(pitch: 7, density: (x, y, a) => 0.55)),
                 ),
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Container(
-                    height: 44,
-                    decoration: BoxDecoration(color: _sheet, border: Border.all(color: _ink, width: 1.4), borderRadius: BorderRadius.circular(4)),
-                    child: Stack(children: [
-                      Positioned.fill(child: CustomPaint(painter: _Scale())),
-                      const Positioned(left: 38, top: 4, bottom: 4, child: SizedBox(width: 2.5, child: ColoredBox(color: _red))),
-                    ]),
-                  ),
-                  const Spacer(),
-                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_Knob(), _Knob()]),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: _sheet,
+                        border: Border.all(color: _ink, width: 1.4),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(child: CustomPaint(painter: _Scale())),
+                          const Positioned(
+                            left: 38,
+                            top: 4,
+                            bottom: 4,
+                            child: SizedBox(width: 2.5, child: ColoredBox(color: _red)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_Knob(), _Knob()]),
+                  ],
+                ),
               ),
-            ]),
+            ],
           ),
         ),
-      ]);
+      ),
+    ],
+  );
 }
 
 class _Knob extends StatelessWidget {
@@ -460,12 +616,16 @@ class _Knob extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: _ink, border: Border.all(color: _ink, width: 1.4)),
-        alignment: Alignment.topCenter,
-        child: Container(width: 3, height: 11, margin: const EdgeInsets.only(top: 3), color: _sheet),
-      );
+    width: 30,
+    height: 30,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _ink,
+      border: Border.all(color: _ink, width: 1.4),
+    ),
+    alignment: Alignment.topCenter,
+    child: Container(width: 3, height: 11, margin: const EdgeInsets.only(top: 3), color: _sheet),
+  );
 }
 
 class _Scale extends CustomPainter {
@@ -490,37 +650,63 @@ class _Ticket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(radius: 4),
-        clipBehavior: Clip.antiAlias,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(
-            width: 52,
-            color: _red,
-            alignment: Alignment.center,
-            child: Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFE6E0D3), border: Border.all(color: _ink, width: 1.2))),
+    decoration: _object(radius: 4),
+    clipBehavior: Clip.antiAlias,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          width: 52,
+          color: _red,
+          alignment: Alignment.center,
+          child: Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFFE6E0D3),
+              border: Border.all(color: _ink, width: 1.2),
+            ),
           ),
-          CustomPaint(size: const Size(2, double.infinity), painter: _Perforation()),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ),
+        CustomPaint(size: const Size(2, double.infinity), painter: _Perforation()),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Container(height: 9, color: _ink),
                 const SizedBox(height: 8),
                 for (final w in const [0.8, 0.55]) ...[
-                  FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: w, child: Container(height: 3, color: const Color(0x9917150F))),
+                  FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: w,
+                    child: Container(height: 3, color: const Color(0x9917150F)),
+                  ),
                   const SizedBox(height: 6),
                 ],
                 const Spacer(),
                 // A barcode.
                 SizedBox(
                   height: 18,
-                  child: Row(children: [for (var i = 0; i < 22; i++) Expanded(flex: 1 + (i * 7 % 3), child: Container(color: i.isEven ? _ink : null))]),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < 22; i++)
+                        Expanded(
+                          flex: 1 + (i * 7 % 3),
+                          child: Container(color: i.isEven ? _ink : null),
+                        ),
+                    ],
+                  ),
                 ),
-              ]),
+              ],
             ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 class _Perforation extends CustomPainter {
@@ -544,18 +730,23 @@ class _Chart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: _object(color: const Color(0xFFF6F2E8), radius: 3),
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
+    decoration: _object(color: const Color(0xFFF6F2E8), radius: 3),
+    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
             Expanded(child: Container(height: 7, color: _ink)),
             const SizedBox(width: 10),
             const Text('▲', style: TextStyle(fontSize: 16, height: 1, color: _red)),
-          ]),
-          const SizedBox(height: 10),
-          Expanded(child: CustomPaint(painter: _MarketLine())),
-        ]),
-      );
+          ],
+        ),
+        const SizedBox(height: 10),
+        Expanded(child: CustomPaint(painter: _MarketLine())),
+      ],
+    ),
+  );
 }
 
 class _MarketLine extends CustomPainter {
@@ -574,7 +765,14 @@ class _MarketLine extends CustomPainter {
     for (var i = 1; i < _points.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);
     }
-    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeJoin = StrokeJoin.round..color = _ink);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round
+        ..color = _ink,
+    );
     canvas.drawCircle(at(_points.length - 1), 5, Paint()..color = _red);
   }
 

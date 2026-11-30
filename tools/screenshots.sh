@@ -21,8 +21,9 @@ shot printed print 30
 shot reader reader
 shot onboarding-welcome ob0
 shot onboarding-name ob1
-shot onboarding-printer ob4
+shot onboarding-news ob5
 shot settings settings
+shot settings-markets settings-chart
 shot games games
 shot write write-sample
 pkill -f "flutter run -d $UDID" 2>/dev/null || true

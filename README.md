@@ -19,9 +19,9 @@ Built for a small office (and for anyone with a 58 or 80 mm thermal printer). Fl
 
 <p align="center">
   <img src="docs/screenshots/onboarding-welcome.png" width="200" alt="Setup: the desk">
-  <img src="docs/screenshots/onboarding-name.png" width="200" alt="Setup: the camera moves to the newspaper for the masthead">
-  <img src="docs/screenshots/settings.png" width="200" alt="Settings: tap an object on the desk">
-  <img src="docs/screenshots/games.png" width="200" alt="Games">
+  <img src="docs/screenshots/onboarding-news.png" width="200" alt="Setup: the camera moves to the radio to pick the news">
+  <img src="docs/screenshots/settings.png" width="200" alt="Settings: the desk, one object per section">
+  <img src="docs/screenshots/settings-markets.png" width="200" alt="Settings: the note with the chart opens rates and markets">
 </p>
 
 ## What goes in the edition
@@ -42,6 +42,10 @@ Built for a small office (and for anyone with a 58 or 80 mm thermal printer). Fl
 | Did you know… | Wikipedia main page (English) | |
 
 No accounts, keys or servers are needed for any of the above.
+
+<p align="center">
+  <img src="docs/screenshots/games.png" width="200" alt="Games: today's puzzles as cards">
+</p>
 
 ## Receipt templates
 
