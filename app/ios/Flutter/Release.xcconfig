@@ -1,1 +1,6 @@
 #include "Generated.xcconfig"
+
+// Bundle id and signing team for a real iPhone. tools/iphone.sh writes them to
+// Signing.xcconfig (not in git); without it the defaults below are used.
+CHRONICLES_BUNDLE_ID = it.chronicles.chronicles
+#include? "Signing.xcconfig"

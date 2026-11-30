@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- App icon (`tools/make_icon.py`). Installing on an iPhone with a free Apple ID: `tools/iphone.sh` and [docs/IPHONE.md](docs/IPHONE.md); bundle id and team live in an untracked xcconfig.
 - Markets block (Borsa): chosen securities and indices (one-tap indices and commodities, search by name), last close, change and the last month as a line. Data from Yahoo Finance's public chart endpoint, behind a replaceable source; only the symbol is sent.
 - Strikes: any number of regions and provinces, also of different regions; a region-wide strike reaches the chosen provinces of that region. Earlier settings are converted.
 - Setup: news outlets, strikes and exchange rates steps (tags, one tap each). Strikes area from the official list of regions and provinces, proposed from the weather city; choosing an area or a currency turns its block on. The same pickers in settings.
