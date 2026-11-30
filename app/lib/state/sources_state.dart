@@ -21,19 +21,38 @@ final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed
 final deviceAgendaProvider = Provider<DeviceAgenda>((_) => const DeviceAgenda());
 
 /// Calendar and reminders access on this phone. Only reads the current permission:
-/// the system prompt is shown by the onboarding step (or from settings), never on its own.
+/// the system prompt is shown by the setup step or from settings, never on its own.
 final deviceAccessProvider = FutureProvider<({bool calendar, bool reminders})>((ref) async {
+  final s = await ref.watch(deviceAccessStatusProvider.future);
+  return (calendar: s.calendar == DeviceAccess.granted, reminders: s.reminders == DeviceAccess.granted);
+});
+
+/// The same, with "not asked yet" and "refused" told apart (settings shows the right action).
+final deviceAccessStatusProvider = FutureProvider<({DeviceAccess calendar, DeviceAccess reminders})>((ref) async {
   final device = ref.watch(deviceAgendaProvider);
-  Future<bool> granted({required bool reminders}) async {
+  Future<DeviceAccess> status({required bool reminders}) async {
     try {
-      return await device.status(reminders: reminders) == DeviceAccess.granted;
+      return await device.status(reminders: reminders);
     } on Object {
-      return false; // no native side (tests) or platform error: the block stays empty
+      return DeviceAccess.unsupported; // no native side (tests) or platform error: the block stays empty
     }
   }
 
-  return (calendar: await granted(reminders: false), reminders: await granted(reminders: true));
+  return (calendar: await status(reminders: false), reminders: await status(reminders: true));
 });
+
+/// Re-reads the permission (e.g. back from the system settings); refreshes the agenda
+/// only when it changed.
+Future<void> recheckDeviceAccess(ProviderContainer container) async {
+  final before = container.read(deviceAccessStatusProvider).value;
+  final device = container.read(deviceAgendaProvider);
+  try {
+    final now = (calendar: await device.status(), reminders: await device.status(reminders: true));
+    if (before == null || now != before) container.invalidate(deviceAccessStatusProvider);
+  } on Object {
+    // no native side
+  }
+}
 
 /// Asks for calendar and reminders access (system prompts), then refreshes the agenda.
 Future<void> requestDeviceAccess(WidgetRef ref) async {
@@ -45,7 +64,7 @@ Future<void> requestDeviceAccess(WidgetRef ref) async {
       // denied or unavailable: the edition simply has no agenda
     }
   }
-  ref.invalidate(deviceAccessProvider);
+  ref.invalidate(deviceAccessStatusProvider);
 }
 
 /// Every calendar source, unfiltered: the phone plus the linked Google and Microsoft accounts.

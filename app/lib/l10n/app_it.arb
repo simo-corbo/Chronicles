@@ -492,5 +492,11 @@
       }
     }
   },
-  "birthdayCalendars": "Calendari dei compleanni"
+  "birthdayCalendars": "Calendari dei compleanni",
+  "accessCalendar": "Calendario del telefono",
+  "accessReminders": "Promemoria del telefono",
+  "accessGranted": "Consentito",
+  "accessAsk": "Consenti",
+  "accessDenied": "Apri Impostazioni",
+  "accessNote": "Impegni e promemoria vengono letti sul telefono solo per comporre l'edizione e non lo lasciano mai. Un accesso negato si cambia dalle Impostazioni di sistema."
 }

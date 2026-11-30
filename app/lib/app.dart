@@ -8,6 +8,7 @@ import 'core/theme/tokens.dart';
 import 'dev/dev_start.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'state/onboarding_state.dart';
+import 'state/sources_state.dart';
 import 'features/shell.dart';
 import 'l10n/app_localizations.dart';
 
@@ -40,12 +41,32 @@ class ChroniclesApp extends StatelessWidget {
       );
 }
 
-/// First run shows the setup; afterwards the app.
-class _Root extends ConsumerWidget {
+/// First run shows the setup; afterwards the app. Coming back to the app re-reads the
+/// calendar permission (it may have been changed in the system settings).
+class _Root extends ConsumerStatefulWidget {
   const _Root();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AnimatedSwitcher(
+  ConsumerState<_Root> createState() => _RootState();
+}
+
+class _RootState extends ConsumerState<_Root> {
+  late final _lifecycle = AppLifecycleListener(onResume: () => recheckDeviceAccess(ProviderScope.containerOf(context, listen: false)));
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
         child: !devStart.startsWith('ob') && (ref.watch(onboardingDoneProvider) || devStart.isNotEmpty) ? const DevStart(child: Shell()) : const OnboardingScreen(),
       );

@@ -237,5 +237,11 @@
   "obAccountsBody": "Optional: link an account to get its calendar and unread messages (sender and subject only) in the edition.",
   "obContinueWith": "Continue with {provider}",
   "obLinked": "Linked: {email}",
-  "birthdayCalendars": "Birthday calendars"
+  "birthdayCalendars": "Birthday calendars",
+  "accessCalendar": "Phone calendar",
+  "accessReminders": "Phone reminders",
+  "accessGranted": "Allowed",
+  "accessAsk": "Allow",
+  "accessDenied": "Open Settings",
+  "accessNote": "Events and reminders are read on the phone only to lay out the edition and never leave it. A refused access is changed in the system Settings."
 }

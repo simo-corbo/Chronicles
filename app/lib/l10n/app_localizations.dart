@@ -1525,6 +1525,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Calendari dei compleanni'**
   String get birthdayCalendars;
+
+  /// No description provided for @accessCalendar.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendario del telefono'**
+  String get accessCalendar;
+
+  /// No description provided for @accessReminders.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria del telefono'**
+  String get accessReminders;
+
+  /// No description provided for @accessGranted.
+  ///
+  /// In it, this message translates to:
+  /// **'Consentito'**
+  String get accessGranted;
+
+  /// No description provided for @accessAsk.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti'**
+  String get accessAsk;
+
+  /// No description provided for @accessDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Impostazioni'**
+  String get accessDenied;
+
+  /// No description provided for @accessNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Impegni e promemoria vengono letti sul telefono solo per comporre l\'edizione e non lo lasciano mai. Un accesso negato si cambia dalle Impostazioni di sistema.'**
+  String get accessNote;
 }
 
 class _AppLocalizationsDelegate

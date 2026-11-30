@@ -816,4 +816,23 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get birthdayCalendars => 'Calendari dei compleanni';
+
+  @override
+  String get accessCalendar => 'Calendario del telefono';
+
+  @override
+  String get accessReminders => 'Promemoria del telefono';
+
+  @override
+  String get accessGranted => 'Consentito';
+
+  @override
+  String get accessAsk => 'Consenti';
+
+  @override
+  String get accessDenied => 'Apri Impostazioni';
+
+  @override
+  String get accessNote =>
+      'Impegni e promemoria vengono letti sul telefono solo per comporre l\'edizione e non lo lasciano mai. Un accesso negato si cambia dalle Impostazioni di sistema.';
 }

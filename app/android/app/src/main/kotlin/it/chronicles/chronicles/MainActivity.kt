@@ -2,6 +2,9 @@ package it.chronicles.chronicles
 
 import android.Manifest
 import android.content.ContentUris
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import io.flutter.embedding.android.FlutterActivity
@@ -37,6 +40,10 @@ class MainActivity : FlutterActivity() {
                     else result.success(if (granted()) events(from, to, call.argument<List<String>>("calendarIds")) else emptyList<Map<String, Any?>>())
                 }
                 "reminders" -> result.success(emptyList<Map<String, Any?>>())
+                "openSettings" -> {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }

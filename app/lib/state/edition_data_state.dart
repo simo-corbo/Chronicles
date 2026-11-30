@@ -15,6 +15,10 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final settings = ref.watch(editionSettingsProvider);
   final enabled = {for (final s in ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider))) s.blockId};
   final day = ref.watch(todayProvider);
+  // Watched, not read: granting calendar access (or linking an account) reloads the edition.
+  final agendaSources = ref.watch(agendaSourcesProvider.future);
+  final reminderSources = ref.watch(reminderSourcesProvider.future);
+  final birthdaySources = ref.watch(birthdaySourcesProvider.future);
   final start = DateTime(day.year, day.month, day.day);
 
   Future<T> safe<T>(bool wanted, Future<T> Function() fetch, T empty) async {
@@ -45,12 +49,12 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final onThisDay = safe(wantWiki, () => wiki.onThisDay(settings.onThisDayLanguage, start), <HistoricalEvent>[]);
   final events = safe(
     enabled.contains(Blocks.agenda.id),
-    () async => MergedAgenda(await ref.read(agendaSourcesProvider.future)).events(start, start.add(const Duration(days: 1))),
+    () async => MergedAgenda(await agendaSources).events(start, start.add(const Duration(days: 1))),
     <CalendarEvent>[],
   );
   final reminders = safe(
     enabled.contains(Blocks.reminders.id),
-    () async => [for (final (source, list) in await ref.read(reminderSourcesProvider.future)) ...await source.open(list)],
+    () async => [for (final (source, list) in await reminderSources) ...await source.open(list)],
     <Reminder>[],
   );
 
@@ -58,7 +62,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final wantTomorrow = enabled.contains(Blocks.tomorrow.id);
   final tomorrowEvents = safe(
     wantTomorrow,
-    () async => MergedAgenda(await ref.read(agendaSourcesProvider.future)).events(next, next.add(const Duration(days: 1))),
+    () async => MergedAgenda(await agendaSources).events(next, next.add(const Duration(days: 1))),
     <CalendarEvent>[],
   );
   final tomorrowWeather = safe<DayWeather?>(
@@ -69,7 +73,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final birthdays = safe(
     enabled.contains(Blocks.birthdays.id),
     () async {
-      final events = await MergedAgenda(await ref.read(birthdaySourcesProvider.future)).events(start, next);
+      final events = await MergedAgenda(await birthdaySources).events(start, next);
       return [
         for (final name in {for (final e in events) birthdayName(e.title)})
           if (name.isNotEmpty) name,
@@ -81,7 +85,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final mail = safe(
     enabled.contains(Blocks.mail.id),
     () async => [
-      for (final source in ref.read(mailSourcesProvider))
+      for (final source in ref.watch(mailSourcesProvider))
         // One inbox failing (expired grant, offline) leaves the others.
         ?await source.unread().then<MailSummary?>((m) => m, onError: (Object _) => null),
     ],

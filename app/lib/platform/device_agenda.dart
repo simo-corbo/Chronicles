@@ -24,6 +24,9 @@ class DeviceAgenda implements AgendaSource, ReminderSource {
   Future<bool> requestAccess({bool reminders = false}) async =>
       await _channel.invokeMethod<bool>('requestAccess', {'kind': reminders ? 'reminders' : 'calendar'}) ?? false;
 
+  /// The app's page in the system settings, where a refused access can be changed.
+  Future<void> openSettings() => _channel.invokeMethod<void>('openSettings');
+
   @override
   Future<List<CalendarInfo>> calendars() async {
     final list = await _channel.invokeListMethod<Map<Object?, Object?>>('calendars', {'kind': 'calendar'}) ?? const [];

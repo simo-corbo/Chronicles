@@ -11,6 +11,8 @@ import '../../state/edition_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
+import '../../state/sources_state.dart';
+import '../../platform/device_agenda.dart';
 import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
 import 'account_sheet.dart';
@@ -31,6 +33,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(editionSettingsProvider);
     final layout = ref.watch(editionLayoutProvider);
     final printers = ref.watch(printersProvider);
+    final access = ref.watch(deviceAccessStatusProvider).value;
     final s = ref.read(editionSettingsProvider.notifier);
     String lang(String code) => code == 'en' ? l.english : l.italian;
 
@@ -85,7 +88,10 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => showSheet<void>(context, const NewsSheet()),
           ),
         ]),
-        SettingsGroup(title: l.settingsAgenda, children: [
+        SettingsGroup(title: l.settingsAgenda, footer: l.accessNote, children: [
+          for (final (reminders, label) in [(false, l.accessCalendar), (true, l.accessReminders)])
+            if (access != null && (reminders ? access.reminders : access.calendar) != DeviceAccess.unsupported)
+              _AccessRow(label: label, status: reminders ? access.reminders : access.calendar),
           SettingsRow(
             label: l.reminderList,
             value: settings.reminderList,
@@ -170,5 +176,23 @@ class SettingsScreen extends ConsumerWidget {
         ]),
       ],
     );
+  }
+}
+
+/// Phone calendar or reminders access: allow (system prompt), allowed, or refused (the
+/// system settings are the only place to change it).
+class _AccessRow extends ConsumerWidget {
+  const _AccessRow({required this.label, required this.status});
+  final String label;
+  final DeviceAccess status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return switch (status) {
+      DeviceAccess.granted => SettingsRow(label: label, value: l.accessGranted),
+      DeviceAccess.denied => SettingsRow(label: label, value: l.accessDenied, onTap: () => ref.read(deviceAgendaProvider).openSettings()),
+      _ => SettingsRow(label: label, value: l.accessAsk, onTap: () => requestDeviceAccess(ref)),
+    };
   }
 }

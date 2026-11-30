@@ -48,7 +48,13 @@ final class DeviceAgendaPlugin: NSObject, FlutterPlugin {
       }
 
     case "requestAccess":
-      let done: (Bool, Error?) -> Void = { granted, _ in DispatchQueue.main.async { result(granted) } }
+      // A store created before the grant can keep seeing no calendars: reset it.
+      let done: (Bool, Error?) -> Void = { granted, _ in
+        DispatchQueue.main.async {
+          if granted { self.store.reset() }
+          result(granted)
+        }
+      }
       if #available(iOS 17.0, *) {
         if entity(args) == .reminder { store.requestFullAccessToReminders(completion: done) } else { store.requestFullAccessToEvents(completion: done) }
       } else {
@@ -91,6 +97,10 @@ final class DeviceAgendaPlugin: NSObject, FlutterPlugin {
         }
         DispatchQueue.main.async { result(items) }
       }
+
+    case "openSettings":
+      if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+      result(nil)
 
     default:
       result(FlutterMethodNotImplemented)

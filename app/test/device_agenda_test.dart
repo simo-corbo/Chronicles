@@ -1,6 +1,13 @@
 import 'package:chronicles/platform/device_agenda.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
+import 'package:chronicles/state/edition_data_state.dart';
+import 'package:chronicles/state/games_state.dart';
+import 'package:chronicles/state/sources_state.dart';
+import 'package:chronicles/storage/local_store.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,12 +19,15 @@ void main() {
   final day = DateTime(2026, 11, 30);
   final nineAm = day.add(const Duration(hours: 9));
 
+  var calendarStatus = 'granted';
+
   setUp(() {
     calls.clear();
+    calendarStatus = 'granted';
     messenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       return switch (call.method) {
-        'status' => (call.arguments as Map)['kind'] == 'reminders' ? 'unknown' : 'granted',
+        'status' => (call.arguments as Map)['kind'] == 'reminders' ? 'unknown' : calendarStatus,
         'requestAccess' => true,
         'calendars' => [
             {'id': 'a', 'name': 'Lavoro'},
@@ -76,5 +86,23 @@ void main() {
   test('implements the shared interfaces', () {
     expect(const DeviceAgenda(), isA<AgendaSource>());
     expect(const DeviceAgenda(), isA<ReminderSource>());
+  });
+
+  test('the edition loads the phone calendar as soon as access is granted', () async {
+    calendarStatus = 'unknown';
+    final c = ProviderContainer(overrides: [
+      storeProvider.overrideWithValue(MemoryStore()),
+      todayProvider.overrideWithValue(day),
+      httpClientProvider.overrideWithValue(MockClient((_) async => http.Response('', 404))),
+    ]);
+    addTearDown(c.dispose);
+    final sub = c.listen(editionDataProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect((await c.read(editionDataProvider.future)).events, isEmpty, reason: 'not asked yet: nothing read');
+
+    calendarStatus = 'granted';
+    await recheckDeviceAccess(c);
+    final events = (await c.read(editionDataProvider.future)).events;
+    expect(events.map((e) => e.title), ['Ferie', 'Riunione'], reason: 'birthdays have their own block');
   });
 }

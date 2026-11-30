@@ -814,4 +814,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get birthdayCalendars => 'Birthday calendars';
+
+  @override
+  String get accessCalendar => 'Phone calendar';
+
+  @override
+  String get accessReminders => 'Phone reminders';
+
+  @override
+  String get accessGranted => 'Allowed';
+
+  @override
+  String get accessAsk => 'Allow';
+
+  @override
+  String get accessDenied => 'Open Settings';
+
+  @override
+  String get accessNote =>
+      'Events and reminders are read on the phone only to lay out the edition and never leave it. A refused access is changed in the system Settings.';
 }
