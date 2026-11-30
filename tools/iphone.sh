@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds Chronicles in release mode and installs it on the iPhone connected to this Mac.
 # First run: picks the signing team from Xcode (or asks) and a unique bundle id, and saves
-# them in app/ios/Flutter/Signing.xcconfig (not in git). See docs/IPHONE.md.
+# them in app/ios/Flutter/Signing.xcconfig (not in git). See README.md, "Install on an iPhone".
 #
 #   tools/iphone.sh            build and install
 #   tools/iphone.sh --reset    forget the saved team and bundle id
@@ -31,7 +31,7 @@ if [[ ! -f "$SIGNING" ]]; then
     team=$teams
     echo "Signing team: $team"
   else
-    [[ "$count" == "0" ]] && echo "No Apple Development certificate found. Sign in to Xcode first (docs/IPHONE.md, step 1)."
+    [[ "$count" == "0" ]] && echo "No Apple Development certificate found. Sign in to Xcode first (README.md, "Install on an iPhone", step 1)."
     [[ "$count" -gt 1 ]] && printf 'Teams found:\n%s\n' "$teams"
     read -rp "Team ID (10 characters, Xcode > Settings > Accounts): " team
   fi
@@ -48,11 +48,11 @@ for d in json.load(sys.stdin):
         print(d["id"]); break
 ')
 if [[ -z "$device" ]]; then
-  echo "No iPhone found. Connect it with a cable, unlock it and tap Trust (docs/IPHONE.md, step 2)."
+  echo "No iPhone found. Connect it with a cable, unlock it and tap Trust (README.md, "Install on an iPhone", step 2)."
   exit 1
 fi
 
-# Google and Microsoft client ids, when set up (docs/ACCOUNTS.md).
+# Google and Microsoft client ids, when set up (README.md, "Google and Microsoft accounts").
 defines=()
 [[ -f accounts.json ]] && defines=(--dart-define-from-file=accounts.json)
 flutter build ios --release ${defines[@]+"${defines[@]}"}

@@ -22,24 +22,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get comingSoon => 'In arrivo';
 
   @override
-  String get editionReady => 'L\'edizione del mattino è pronta per la stampa.';
-
-  @override
-  String get printEdition => 'Stampa l\'edizione';
-
-  @override
-  String get editEdition => 'Modifica';
-
-  @override
   String get edition => 'Edizione';
 
   @override
   String lengthLimit(int max) {
     return 'su $max mm';
   }
-
-  @override
-  String get addBlock => 'Aggiungi blocco';
 
   @override
   String get fixedBlock => 'Blocco fisso';
@@ -156,38 +144,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get printFailed => 'Stampa non riuscita';
 
   @override
-  String get stopPrint => 'Ferma la stampa';
-
-  @override
-  String get printAgain => 'Stampa di nuovo';
-
-  @override
   String get noPrinter => 'Nessuna stampante';
-
-  @override
-  String get addPrinter => 'Aggiungi stampante';
-
-  @override
-  String get preparing => 'Impaginazione in corso…';
 
   @override
   String mm(int mm) {
     return '$mm mm';
-  }
-
-  @override
-  String progressMm(int done, int total) {
-    return '$done di $total mm';
-  }
-
-  @override
-  String reducedTo(int max) {
-    return 'Ridotta per stare in $max mm';
-  }
-
-  @override
-  String tooLong(int max) {
-    return 'Anche la versione più corta supera $max mm';
   }
 
   @override
@@ -204,66 +165,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ready => 'Pronta';
 
   @override
-  String get quickPrint => 'Stampa al volo';
-
-  @override
-  String get render3d => 'Render 3D';
-
-  @override
-  String printerCaption(String name, int mm) {
-    return '$name: carta da $mm mm.';
-  }
-
-  @override
-  String datelineNumber(String year, int number) {
-    return 'Anno $year · N. $number';
-  }
-
-  @override
-  String get datelineEdition => 'Ed. del mattino';
-
-  @override
-  String datelinePaper(int cm) {
-    return '$cm cm di carta';
-  }
-
-  @override
   String blocksCount(int n) {
     return '$n blocchi';
   }
 
   @override
-  String get briefNote => 'Testo, liste, citazioni';
-
-  @override
-  String get briefPhoto => 'Retinata o adesivo';
-
-  @override
-  String get briefGame => 'Sudoku, scacchi e altri';
-
-  @override
-  String get briefQr => 'Wi-Fi, link, biglietti';
-
-  @override
   String get game => 'Gioco';
-
-  @override
-  String get printingKicker => 'In stampa';
-
-  @override
-  String get preparingKicker => 'Impaginazione';
-
-  @override
-  String get preparingTitle => 'Si prepara.';
-
-  @override
-  String get doneKicker => 'Stampata';
-
-  @override
-  String get stoppedKicker => 'Fermata';
-
-  @override
-  String get failedKicker => 'Non riuscita';
 
   @override
   String aboutSeconds(int s) {
@@ -271,18 +178,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String ofMm(int total) {
-    return 'di $total mm';
-  }
-
-  @override
   String get keepOpen => 'non chiudere l\'app finché la carta non si ferma';
-
-  @override
-  String get tearHint => 'Si può strappare la carta.';
-
-  @override
-  String get backToToday => 'Torna a Oggi';
 
   @override
   String get retry => 'Riprova';
@@ -387,9 +283,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onThisPhone => 'Solo su questo telefono';
 
   @override
-  String get gameWordSearchShort => 'Parole nascoste';
-
-  @override
   String get styleTitle => 'Titolo';
 
   @override
@@ -441,34 +334,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get printedHint => 'Si può strappare la carta.';
-
-  @override
-  String get morningEdition => 'Edizione del mattino';
-
-  @override
-  String chipEvents(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n impegni',
-      one: '1 impegno',
-      zero: 'Nessun impegno',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String chipNews(int n) {
-    return '$n notizie';
-  }
-
-  @override
-  String chipReminders(int n) {
-    return '$n promemoria';
-  }
-
-  @override
-  String get editEditionLink => 'Modifica edizione';
 
   @override
   String printingProgress(int done, int total) {
@@ -534,13 +399,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get tabSettings => 'Impostazioni';
-
-  @override
   String get settings => 'Impostazioni';
-
-  @override
-  String get settingsEdition => 'Edizione';
 
   @override
   String get masthead => 'Testata';
@@ -567,13 +426,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNews => 'Notizie';
 
   @override
-  String get outlets => 'Testate';
-
-  @override
   String get perSection => 'Notizie per sezione';
-
-  @override
-  String get settingsAgenda => 'Agenda e promemoria';
 
   @override
   String get reminderList => 'Lista dei promemoria';
@@ -582,19 +435,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get excludedCalendars => 'Calendari esclusi';
 
   @override
-  String get settingsWikipedia => 'Wikipedia';
-
-  @override
   String get featuredLanguage => 'Voce del giorno';
 
   @override
   String get onThisDayLanguage => 'Accadde oggi';
-
-  @override
-  String get settingsAccounts => 'Account';
-
-  @override
-  String get settingsPrivacy => 'Privacy';
 
   @override
   String get privacyNote =>
@@ -629,22 +473,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get english => 'Inglese';
 
   @override
-  String get version => 'Versione';
-
-  @override
   String get commaSeparated => 'Separati da virgola';
-
-  @override
-  String get sectionTitle => 'Sezione';
-
-  @override
-  String get swipeToOpen => 'Scorri per aprire il giornale';
-
-  @override
-  String get swipeToClose => 'Scorri per richiuderlo';
-
-  @override
-  String get printThisEdition => 'Stampa questa edizione';
 
   @override
   String get nothingToday => 'Niente da stampare oggi.';
@@ -654,31 +483,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get read => 'Leggi';
-
-  @override
-  String get foldBack => 'Richiudi';
-
-  @override
-  String printLength(String cm) {
-    return 'Stampa · $cm cm';
-  }
-
-  @override
-  String get dekToday => 'Oggi';
-
-  @override
-  String get dekAnd => 'e';
-
-  @override
-  String dekWeather(int t, String desc, String place) {
-    return '$t° e $desc a $place';
-  }
-
-  @override
-  String get dekGame => 'il sudoku';
-
-  @override
-  String get dekLoading => 'L\'edizione di oggi si sta preparando…';
 
   @override
   String get obWelcomeTitle => 'Il giornale del mattino, solo per te.';
@@ -749,15 +553,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get obOpen => 'Vai al giornale';
 
   @override
-  String obStep(int n, int total) {
-    return '$n di $total';
-  }
-
-  @override
   String get redoSetup => 'Rifai la configurazione iniziale';
-
-  @override
-  String get settingsApp => 'App';
 
   @override
   String get accountLink => 'Collega';
@@ -902,9 +698,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wikiPicture => 'Foto del giorno';
 
   @override
-  String get settingsMore => 'Altro';
-
-  @override
   String get countdowns => 'Conti alla rovescia';
 
   @override
@@ -936,16 +729,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ratesSymbols => 'Valute';
 
   @override
-  String get strikeRegion => 'Regione per gli scioperi';
-
-  @override
   String get strikeRegionNational => 'Solo nazionali';
 
   @override
   String get customFeeds => 'Feed personali';
-
-  @override
-  String get feedAdd => 'Aggiungi feed';
 
   @override
   String get feedLink => 'Indirizzo del feed RSS';
@@ -1040,9 +827,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get styleMinimal => 'Base';
-
-  @override
-  String get strikeProvince => 'Provincia per gli scioperi';
 
   @override
   String get madeWithLove => 'Fatto con amore da Simone Corbo';

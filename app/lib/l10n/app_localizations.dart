@@ -122,24 +122,6 @@ abstract class AppLocalizations {
   /// **'In arrivo'**
   String get comingSoon;
 
-  /// No description provided for @editionReady.
-  ///
-  /// In it, this message translates to:
-  /// **'L\'edizione del mattino è pronta per la stampa.'**
-  String get editionReady;
-
-  /// No description provided for @printEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampa l\'edizione'**
-  String get printEdition;
-
-  /// No description provided for @editEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Modifica'**
-  String get editEdition;
-
   /// No description provided for @edition.
   ///
   /// In it, this message translates to:
@@ -151,12 +133,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'su {max} mm'**
   String lengthLimit(int max);
-
-  /// No description provided for @addBlock.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi blocco'**
-  String get addBlock;
 
   /// No description provided for @fixedBlock.
   ///
@@ -386,59 +362,17 @@ abstract class AppLocalizations {
   /// **'Stampa non riuscita'**
   String get printFailed;
 
-  /// No description provided for @stopPrint.
-  ///
-  /// In it, this message translates to:
-  /// **'Ferma la stampa'**
-  String get stopPrint;
-
-  /// No description provided for @printAgain.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampa di nuovo'**
-  String get printAgain;
-
   /// No description provided for @noPrinter.
   ///
   /// In it, this message translates to:
   /// **'Nessuna stampante'**
   String get noPrinter;
 
-  /// No description provided for @addPrinter.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi stampante'**
-  String get addPrinter;
-
-  /// No description provided for @preparing.
-  ///
-  /// In it, this message translates to:
-  /// **'Impaginazione in corso…'**
-  String get preparing;
-
   /// No description provided for @mm.
   ///
   /// In it, this message translates to:
   /// **'{mm} mm'**
   String mm(int mm);
-
-  /// No description provided for @progressMm.
-  ///
-  /// In it, this message translates to:
-  /// **'{done} di {total} mm'**
-  String progressMm(int done, int total);
-
-  /// No description provided for @reducedTo.
-  ///
-  /// In it, this message translates to:
-  /// **'Ridotta per stare in {max} mm'**
-  String reducedTo(int max);
-
-  /// No description provided for @tooLong.
-  ///
-  /// In it, this message translates to:
-  /// **'Anche la versione più corta supera {max} mm'**
-  String tooLong(int max);
 
   /// No description provided for @blockRemoved.
   ///
@@ -458,71 +392,11 @@ abstract class AppLocalizations {
   /// **'Pronta'**
   String get ready;
 
-  /// No description provided for @quickPrint.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampa al volo'**
-  String get quickPrint;
-
-  /// No description provided for @render3d.
-  ///
-  /// In it, this message translates to:
-  /// **'Render 3D'**
-  String get render3d;
-
-  /// No description provided for @printerCaption.
-  ///
-  /// In it, this message translates to:
-  /// **'{name}: carta da {mm} mm.'**
-  String printerCaption(String name, int mm);
-
-  /// No description provided for @datelineNumber.
-  ///
-  /// In it, this message translates to:
-  /// **'Anno {year} · N. {number}'**
-  String datelineNumber(String year, int number);
-
-  /// No description provided for @datelineEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Ed. del mattino'**
-  String get datelineEdition;
-
-  /// No description provided for @datelinePaper.
-  ///
-  /// In it, this message translates to:
-  /// **'{cm} cm di carta'**
-  String datelinePaper(int cm);
-
   /// No description provided for @blocksCount.
   ///
   /// In it, this message translates to:
   /// **'{n} blocchi'**
   String blocksCount(int n);
-
-  /// No description provided for @briefNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Testo, liste, citazioni'**
-  String get briefNote;
-
-  /// No description provided for @briefPhoto.
-  ///
-  /// In it, this message translates to:
-  /// **'Retinata o adesivo'**
-  String get briefPhoto;
-
-  /// No description provided for @briefGame.
-  ///
-  /// In it, this message translates to:
-  /// **'Sudoku, scacchi e altri'**
-  String get briefGame;
-
-  /// No description provided for @briefQr.
-  ///
-  /// In it, this message translates to:
-  /// **'Wi-Fi, link, biglietti'**
-  String get briefQr;
 
   /// No description provided for @game.
   ///
@@ -530,71 +404,17 @@ abstract class AppLocalizations {
   /// **'Gioco'**
   String get game;
 
-  /// No description provided for @printingKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'In stampa'**
-  String get printingKicker;
-
-  /// No description provided for @preparingKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'Impaginazione'**
-  String get preparingKicker;
-
-  /// No description provided for @preparingTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Si prepara.'**
-  String get preparingTitle;
-
-  /// No description provided for @doneKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampata'**
-  String get doneKicker;
-
-  /// No description provided for @stoppedKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'Fermata'**
-  String get stoppedKicker;
-
-  /// No description provided for @failedKicker.
-  ///
-  /// In it, this message translates to:
-  /// **'Non riuscita'**
-  String get failedKicker;
-
   /// No description provided for @aboutSeconds.
   ///
   /// In it, this message translates to:
   /// **'circa {s} s'**
   String aboutSeconds(int s);
 
-  /// No description provided for @ofMm.
-  ///
-  /// In it, this message translates to:
-  /// **'di {total} mm'**
-  String ofMm(int total);
-
   /// No description provided for @keepOpen.
   ///
   /// In it, this message translates to:
   /// **'non chiudere l\'app finché la carta non si ferma'**
   String get keepOpen;
-
-  /// No description provided for @tearHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Si può strappare la carta.'**
-  String get tearHint;
-
-  /// No description provided for @backToToday.
-  ///
-  /// In it, this message translates to:
-  /// **'Torna a Oggi'**
-  String get backToToday;
 
   /// No description provided for @retry.
   ///
@@ -758,12 +578,6 @@ abstract class AppLocalizations {
   /// **'Solo su questo telefono'**
   String get onThisPhone;
 
-  /// No description provided for @gameWordSearchShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Parole nascoste'**
-  String get gameWordSearchShort;
-
   /// No description provided for @styleTitle.
   ///
   /// In it, this message translates to:
@@ -865,36 +679,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Si può strappare la carta.'**
   String get printedHint;
-
-  /// No description provided for @morningEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Edizione del mattino'**
-  String get morningEdition;
-
-  /// No description provided for @chipEvents.
-  ///
-  /// In it, this message translates to:
-  /// **'{n, plural, =0{Nessun impegno} =1{1 impegno} other{{n} impegni}}'**
-  String chipEvents(int n);
-
-  /// No description provided for @chipNews.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} notizie'**
-  String chipNews(int n);
-
-  /// No description provided for @chipReminders.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} promemoria'**
-  String chipReminders(int n);
-
-  /// No description provided for @editEditionLink.
-  ///
-  /// In it, this message translates to:
-  /// **'Modifica edizione'**
-  String get editEditionLink;
 
   /// No description provided for @printingProgress.
   ///
@@ -1004,23 +788,11 @@ abstract class AppLocalizations {
   /// **'Carta da {mm} mm · {via}'**
   String printerSubtitle(int mm, String via);
 
-  /// No description provided for @tabSettings.
-  ///
-  /// In it, this message translates to:
-  /// **'Impostazioni'**
-  String get tabSettings;
-
   /// No description provided for @settings.
   ///
   /// In it, this message translates to:
   /// **'Impostazioni'**
   String get settings;
-
-  /// No description provided for @settingsEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Edizione'**
-  String get settingsEdition;
 
   /// No description provided for @masthead.
   ///
@@ -1070,23 +842,11 @@ abstract class AppLocalizations {
   /// **'Notizie'**
   String get settingsNews;
 
-  /// No description provided for @outlets.
-  ///
-  /// In it, this message translates to:
-  /// **'Testate'**
-  String get outlets;
-
   /// No description provided for @perSection.
   ///
   /// In it, this message translates to:
   /// **'Notizie per sezione'**
   String get perSection;
-
-  /// No description provided for @settingsAgenda.
-  ///
-  /// In it, this message translates to:
-  /// **'Agenda e promemoria'**
-  String get settingsAgenda;
 
   /// No description provided for @reminderList.
   ///
@@ -1100,12 +860,6 @@ abstract class AppLocalizations {
   /// **'Calendari esclusi'**
   String get excludedCalendars;
 
-  /// No description provided for @settingsWikipedia.
-  ///
-  /// In it, this message translates to:
-  /// **'Wikipedia'**
-  String get settingsWikipedia;
-
   /// No description provided for @featuredLanguage.
   ///
   /// In it, this message translates to:
@@ -1117,18 +871,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Accadde oggi'**
   String get onThisDayLanguage;
-
-  /// No description provided for @settingsAccounts.
-  ///
-  /// In it, this message translates to:
-  /// **'Account'**
-  String get settingsAccounts;
-
-  /// No description provided for @settingsPrivacy.
-  ///
-  /// In it, this message translates to:
-  /// **'Privacy'**
-  String get settingsPrivacy;
 
   /// No description provided for @privacyNote.
   ///
@@ -1190,41 +932,11 @@ abstract class AppLocalizations {
   /// **'Inglese'**
   String get english;
 
-  /// No description provided for @version.
-  ///
-  /// In it, this message translates to:
-  /// **'Versione'**
-  String get version;
-
   /// No description provided for @commaSeparated.
   ///
   /// In it, this message translates to:
   /// **'Separati da virgola'**
   String get commaSeparated;
-
-  /// No description provided for @sectionTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Sezione'**
-  String get sectionTitle;
-
-  /// No description provided for @swipeToOpen.
-  ///
-  /// In it, this message translates to:
-  /// **'Scorri per aprire il giornale'**
-  String get swipeToOpen;
-
-  /// No description provided for @swipeToClose.
-  ///
-  /// In it, this message translates to:
-  /// **'Scorri per richiuderlo'**
-  String get swipeToClose;
-
-  /// No description provided for @printThisEdition.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampa questa edizione'**
-  String get printThisEdition;
 
   /// No description provided for @nothingToday.
   ///
@@ -1243,48 +955,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Leggi'**
   String get read;
-
-  /// No description provided for @foldBack.
-  ///
-  /// In it, this message translates to:
-  /// **'Richiudi'**
-  String get foldBack;
-
-  /// No description provided for @printLength.
-  ///
-  /// In it, this message translates to:
-  /// **'Stampa · {cm} cm'**
-  String printLength(String cm);
-
-  /// No description provided for @dekToday.
-  ///
-  /// In it, this message translates to:
-  /// **'Oggi'**
-  String get dekToday;
-
-  /// No description provided for @dekAnd.
-  ///
-  /// In it, this message translates to:
-  /// **'e'**
-  String get dekAnd;
-
-  /// No description provided for @dekWeather.
-  ///
-  /// In it, this message translates to:
-  /// **'{t}° e {desc} a {place}'**
-  String dekWeather(int t, String desc, String place);
-
-  /// No description provided for @dekGame.
-  ///
-  /// In it, this message translates to:
-  /// **'il sudoku'**
-  String get dekGame;
-
-  /// No description provided for @dekLoading.
-  ///
-  /// In it, this message translates to:
-  /// **'L\'edizione di oggi si sta preparando…'**
-  String get dekLoading;
 
   /// No description provided for @obWelcomeTitle.
   ///
@@ -1412,23 +1082,11 @@ abstract class AppLocalizations {
   /// **'Vai al giornale'**
   String get obOpen;
 
-  /// No description provided for @obStep.
-  ///
-  /// In it, this message translates to:
-  /// **'{n} di {total}'**
-  String obStep(int n, int total);
-
   /// No description provided for @redoSetup.
   ///
   /// In it, this message translates to:
   /// **'Rifai la configurazione iniziale'**
   String get redoSetup;
-
-  /// No description provided for @settingsApp.
-  ///
-  /// In it, this message translates to:
-  /// **'App'**
-  String get settingsApp;
 
   /// No description provided for @accountLink.
   ///
@@ -1688,12 +1346,6 @@ abstract class AppLocalizations {
   /// **'Foto del giorno'**
   String get wikiPicture;
 
-  /// No description provided for @settingsMore.
-  ///
-  /// In it, this message translates to:
-  /// **'Altro'**
-  String get settingsMore;
-
   /// No description provided for @countdowns.
   ///
   /// In it, this message translates to:
@@ -1754,12 +1406,6 @@ abstract class AppLocalizations {
   /// **'Valute'**
   String get ratesSymbols;
 
-  /// No description provided for @strikeRegion.
-  ///
-  /// In it, this message translates to:
-  /// **'Regione per gli scioperi'**
-  String get strikeRegion;
-
   /// No description provided for @strikeRegionNational.
   ///
   /// In it, this message translates to:
@@ -1771,12 +1417,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Feed personali'**
   String get customFeeds;
-
-  /// No description provided for @feedAdd.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi feed'**
-  String get feedAdd;
 
   /// No description provided for @feedLink.
   ///
@@ -1957,12 +1597,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Base'**
   String get styleMinimal;
-
-  /// No description provided for @strikeProvince.
-  ///
-  /// In it, this message translates to:
-  /// **'Provincia per gli scioperi'**
-  String get strikeProvince;
 
   /// No description provided for @madeWithLove.
   ///

@@ -2,16 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Bluetooth is used only to find and talk to the thermal printer. No data leaves the device.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
-	<key>NSRemindersUsageDescription</key>
-	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -36,6 +26,18 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Bluetooth is used only to find and talk to the thermal printer. No data leaves the device.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Today's events are read on the phone to print them in the edition. No data leaves the device.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The local network is used only to reach a network thermal printer at the address you enter. No data leaves the device.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>The chosen reminder list is read on the phone to print it in the edition. No data leaves the device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -119,7 +119,6 @@ def main():
         big.resize((IOS[name], IOS[name]), Image.LANCZOS).save(os.path.join(ios, name))
     for density, px in ANDROID.items():
         big.resize((px, px), Image.LANCZOS).save(os.path.join(ROOT, f'app/android/app/src/main/res/mipmap-{density}/ic_launcher.png'))
-    big.save(os.path.join(ROOT, 'docs/icon.png'))
 
 
 if __name__ == '__main__':

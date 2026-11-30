@@ -22,24 +22,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
-  String get editionReady => 'This morning\'s edition is ready to print.';
-
-  @override
-  String get printEdition => 'Print the edition';
-
-  @override
-  String get editEdition => 'Edit';
-
-  @override
   String get edition => 'Edition';
 
   @override
   String lengthLimit(int max) {
     return 'of $max mm';
   }
-
-  @override
-  String get addBlock => 'Add block';
 
   @override
   String get fixedBlock => 'Fixed block';
@@ -156,38 +144,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get printFailed => 'Print failed';
 
   @override
-  String get stopPrint => 'Stop printing';
-
-  @override
-  String get printAgain => 'Print again';
-
-  @override
   String get noPrinter => 'No printer';
-
-  @override
-  String get addPrinter => 'Add printer';
-
-  @override
-  String get preparing => 'Laying out the edition…';
 
   @override
   String mm(int mm) {
     return '$mm mm';
-  }
-
-  @override
-  String progressMm(int done, int total) {
-    return '$done of $total mm';
-  }
-
-  @override
-  String reducedTo(int max) {
-    return 'Shortened to fit $max mm';
-  }
-
-  @override
-  String tooLong(int max) {
-    return 'Even the shortest version exceeds $max mm';
   }
 
   @override
@@ -204,66 +165,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ready => 'Ready';
 
   @override
-  String get quickPrint => 'Quick print';
-
-  @override
-  String get render3d => '3D render';
-
-  @override
-  String printerCaption(String name, int mm) {
-    return '$name: $mm mm paper.';
-  }
-
-  @override
-  String datelineNumber(String year, int number) {
-    return 'Year $year · No. $number';
-  }
-
-  @override
-  String get datelineEdition => 'Morning ed.';
-
-  @override
-  String datelinePaper(int cm) {
-    return '$cm cm of paper';
-  }
-
-  @override
   String blocksCount(int n) {
     return '$n blocks';
   }
 
   @override
-  String get briefNote => 'Text, lists, quotes';
-
-  @override
-  String get briefPhoto => 'Halftone or sticker';
-
-  @override
-  String get briefGame => 'Sudoku, chess and more';
-
-  @override
-  String get briefQr => 'Wi-Fi, links, tickets';
-
-  @override
   String get game => 'Game';
-
-  @override
-  String get printingKicker => 'Printing';
-
-  @override
-  String get preparingKicker => 'Layout';
-
-  @override
-  String get preparingTitle => 'Getting ready.';
-
-  @override
-  String get doneKicker => 'Printed';
-
-  @override
-  String get stoppedKicker => 'Stopped';
-
-  @override
-  String get failedKicker => 'Failed';
 
   @override
   String aboutSeconds(int s) {
@@ -271,18 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ofMm(int total) {
-    return 'of $total mm';
-  }
-
-  @override
   String get keepOpen => 'keep the app open until the paper stops';
-
-  @override
-  String get tearHint => 'The paper can be torn off.';
-
-  @override
-  String get backToToday => 'Back to Today';
 
   @override
   String get retry => 'Retry';
@@ -387,9 +283,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisPhone => 'Only on this phone';
 
   @override
-  String get gameWordSearchShort => 'Word search';
-
-  @override
   String get styleTitle => 'Title';
 
   @override
@@ -441,34 +334,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get printedHint => 'The paper can be torn off.';
-
-  @override
-  String get morningEdition => 'Morning edition';
-
-  @override
-  String chipEvents(int n) {
-    String _temp0 = intl.Intl.pluralLogic(
-      n,
-      locale: localeName,
-      other: '$n events',
-      one: '1 event',
-      zero: 'No events',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String chipNews(int n) {
-    return '$n news';
-  }
-
-  @override
-  String chipReminders(int n) {
-    return '$n reminders';
-  }
-
-  @override
-  String get editEditionLink => 'Edit edition';
 
   @override
   String printingProgress(int done, int total) {
@@ -532,13 +397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tabSettings => 'Settings';
-
-  @override
   String get settings => 'Settings';
-
-  @override
-  String get settingsEdition => 'Edition';
 
   @override
   String get masthead => 'Masthead';
@@ -565,13 +424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNews => 'News';
 
   @override
-  String get outlets => 'Outlets';
-
-  @override
   String get perSection => 'Stories per section';
-
-  @override
-  String get settingsAgenda => 'Agenda and reminders';
 
   @override
   String get reminderList => 'Reminder list';
@@ -580,19 +433,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get excludedCalendars => 'Excluded calendars';
 
   @override
-  String get settingsWikipedia => 'Wikipedia';
-
-  @override
   String get featuredLanguage => 'Featured article';
 
   @override
   String get onThisDayLanguage => 'On this day';
-
-  @override
-  String get settingsAccounts => 'Accounts';
-
-  @override
-  String get settingsPrivacy => 'Privacy';
 
   @override
   String get privacyNote =>
@@ -627,22 +471,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get english => 'English';
 
   @override
-  String get version => 'Version';
-
-  @override
   String get commaSeparated => 'Comma separated';
-
-  @override
-  String get sectionTitle => 'Section';
-
-  @override
-  String get swipeToOpen => 'Swipe to open the paper';
-
-  @override
-  String get swipeToClose => 'Swipe to fold it';
-
-  @override
-  String get printThisEdition => 'Print this edition';
 
   @override
   String get nothingToday => 'Nothing to print today.';
@@ -652,31 +481,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get read => 'Read';
-
-  @override
-  String get foldBack => 'Fold';
-
-  @override
-  String printLength(String cm) {
-    return 'Print · $cm cm';
-  }
-
-  @override
-  String get dekToday => 'Today';
-
-  @override
-  String get dekAnd => 'and';
-
-  @override
-  String dekWeather(int t, String desc, String place) {
-    return '$t° and $desc in $place';
-  }
-
-  @override
-  String get dekGame => 'the sudoku';
-
-  @override
-  String get dekLoading => 'Today\'s edition is being prepared…';
 
   @override
   String get obWelcomeTitle => 'The morning paper, just for you.';
@@ -747,15 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obOpen => 'Go to the paper';
 
   @override
-  String obStep(int n, int total) {
-    return '$n of $total';
-  }
-
-  @override
   String get redoSetup => 'Run the setup again';
-
-  @override
-  String get settingsApp => 'App';
 
   @override
   String get accountLink => 'Link';
@@ -899,9 +695,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wikiPicture => 'Picture of the day';
 
   @override
-  String get settingsMore => 'More';
-
-  @override
   String get countdowns => 'Countdowns';
 
   @override
@@ -933,16 +726,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ratesSymbols => 'Currencies';
 
   @override
-  String get strikeRegion => 'Region for strikes';
-
-  @override
   String get strikeRegionNational => 'National only';
 
   @override
   String get customFeeds => 'Custom feeds';
-
-  @override
-  String get feedAdd => 'Add feed';
 
   @override
   String get feedLink => 'RSS feed address';
@@ -1035,9 +822,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get styleMinimal => 'Basic';
-
-  @override
-  String get strikeProvince => 'Province for strikes';
 
   @override
   String get madeWithLove => 'Made with love by Simone Corbo';

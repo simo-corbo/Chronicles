@@ -1,6 +1,6 @@
 /// OAuth client ids of the app's own Google and Microsoft registrations, given at build
 /// time from `app/accounts.json` (not in git; see accounts.example.json and
-/// docs/ACCOUNTS.md): `--dart-define-from-file=accounts.json`. Empty means the account
+/// README.md, "Google and Microsoft accounts"): `--dart-define-from-file=accounts.json`. Empty means the account
 /// is not set up and shows as "coming soon".
 abstract final class ClientIds {
   /// Google Cloud → Clients → OAuth client of type iOS.

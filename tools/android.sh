@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../app"
 
-# Google and Microsoft client ids, when set up (docs/ACCOUNTS.md).
+# Google and Microsoft client ids, when set up (README.md, "Google and Microsoft accounts").
 defines=()
 [[ -f accounts.json ]] && defines=(--dart-define-from-file=accounts.json)
 flutter build apk --release ${defines[@]+"${defines[@]}"}
