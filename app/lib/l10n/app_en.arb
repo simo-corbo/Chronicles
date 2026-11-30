@@ -314,5 +314,7 @@
   "madeWithLove": "Made with love by Simone Corbo",
   "versionLabel": "version",
   "styleTabloid": "Tabloid",
-  "customTemplate": "Make your own template"
+  "customTemplate": "Make your own template",
+  "gameInEdition": "Game in the edition",
+  "gameRotate": "In turn"
 }

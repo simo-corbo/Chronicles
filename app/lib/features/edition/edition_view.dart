@@ -1,4 +1,5 @@
 import 'package:chronicles_edition/chronicles_edition.dart';
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
@@ -43,7 +44,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'bins' => data.bins.isEmpty ? null : _bins(data, s),
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s),
-      'game' => data.sudoku == null ? null : _game(data, s),
+      'game' => data.wordSearch != null ? _wordSearch(data, s) : (data.maze != null ? _maze(data, s) : (data.sudoku == null ? null : _game(data, s))),
       'mail' => data.mail.isEmpty ? null : _mail(data, s),
       'footer' => data.sources.isEmpty ? null : _footer(data, s),
       _ => null,
@@ -395,6 +396,54 @@ Widget _strikes(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment
           ]),
         ),
     ]);
+
+Widget _wordSearch(EditionData data, ReceiptStrings s) {
+  final w = data.wordSearch!;
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(s['wordsearch'], right: '${s['theme']}: ${w.theme}'),
+    AspectRatio(
+      aspectRatio: 1,
+      child: GridView.count(
+        crossAxisCount: w.size,
+        physics: const NeverScrollableScrollPhysics(),
+        children: [for (final c in w.letters) Center(child: Text(c, style: Paper.body(13).copyWith(fontWeight: FontWeight.w700, fontFamily: Fonts.ui)))],
+      ),
+    ),
+    const SizedBox(height: 6),
+    Wrap(spacing: 12, runSpacing: 2, children: [for (final p in w.words) Text(p.word, style: Paper.body(11.5).copyWith(fontFamily: Fonts.ui, fontWeight: FontWeight.w600))]),
+  ]);
+}
+
+Widget _maze(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['maze']),
+      AspectRatio(aspectRatio: data.maze!.width / data.maze!.height, child: CustomPaint(painter: _MazePainter(data.maze!))),
+    ]);
+
+class _MazePainter extends CustomPainter {
+  _MazePainter(this.m);
+  final Maze m;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = size.width / m.width;
+    final p = Paint()
+      ..color = Paper.ink
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.square;
+    for (var r = 0; r < m.height; r++) {
+      for (var c = 0; c < m.width; c++) {
+        final i = r * m.width + c;
+        if (r == 0 && c != 0) canvas.drawLine(Offset(c * cell, 0), Offset((c + 1) * cell, 0), p);
+        if (c == 0) canvas.drawLine(Offset(0, r * cell), Offset(0, (r + 1) * cell), p);
+        if (!m.right[i] && !(r == m.height - 1 && c == m.width - 1)) canvas.drawLine(Offset((c + 1) * cell, r * cell), Offset((c + 1) * cell, (r + 1) * cell), p);
+        if (!m.down[i]) canvas.drawLine(Offset(c * cell, (r + 1) * cell), Offset((c + 1) * cell, (r + 1) * cell), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MazePainter old) => old.m != m;
+}
 
 Widget _game(EditionData data, ReceiptStrings s) {
   final sudoku = data.sudoku!;

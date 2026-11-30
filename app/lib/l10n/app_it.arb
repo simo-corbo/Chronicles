@@ -576,5 +576,7 @@
   "madeWithLove": "Fatto con amore da Simone Corbo",
   "versionLabel": "versione",
   "styleTabloid": "Tabloid",
-  "customTemplate": "Crea il tuo template"
+  "customTemplate": "Crea il tuo template",
+  "gameInEdition": "Gioco nell'edizione",
+  "gameRotate": "A rotazione"
 }

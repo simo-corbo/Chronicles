@@ -1,4 +1,5 @@
 import 'package:chronicles_edition/chronicles_edition.dart';
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -142,8 +143,10 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     onThisDay: o,
     events: await events,
     reminders: await reminders,
-    sudoku: enabled.contains(Blocks.game.id) ? ref.watch(dailySudokuProvider) : null,
-    previousSudoku: enabled.contains(Blocks.game.id) ? ref.watch(previousSudokuProvider) : null,
+    sudoku: enabled.contains(Blocks.game.id) && gameFor(extras.game, day) == 'sudoku' ? ref.watch(dailySudokuProvider) : null,
+    previousSudoku: enabled.contains(Blocks.game.id) && gameFor(extras.game, day) == 'sudoku' ? ref.watch(previousSudokuProvider) : null,
+    wordSearch: enabled.contains(Blocks.game.id) && gameFor(extras.game, day) == 'wordsearch' ? WordSearch.forDay(day, language: settings.receiptLanguage) : null,
+    maze: enabled.contains(Blocks.game.id) && gameFor(extras.game, day) == 'maze' ? Maze.forDay(day) : null,
     mail: await mail,
     tomorrowEvents: await tomorrowEvents,
     tomorrowWeather: tw,

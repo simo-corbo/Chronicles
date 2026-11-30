@@ -1,3 +1,4 @@
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/painting.dart';
 
@@ -590,7 +591,58 @@ List<ReceiptPart> renderWikipedia(EditionData data, ReceiptContext ctx) {
   ];
 }
 
+/// Letters in a square, the words to find in two columns underneath.
+List<ReceiptPart> _renderWordSearch(WordSearch w, ReceiptContext ctx) {
+  final s = ctx.strings;
+  final b = ctx.builder()..section(s['wordsearch'], right: '${s['theme']}: ${w.theme}');
+  final cell = (b.type.contentWidth / w.size).floorToDouble();
+  final left = ((ctx.width - cell * w.size) / 2).roundToDouble(), top = b.y + 4;
+  final letter = ReceiptBuilder.style(Fonts.receipt, cell * 0.62, weight: 700);
+  for (var i = 0; i < w.letters.length; i++) {
+    final tp = b.measure(w.letters[i], letter);
+    b.paintText(tp, Offset(left + (i % w.size) * cell + (cell - tp.width) / 2, top + (i ~/ w.size) * cell + (cell - tp.height) / 2));
+  }
+  b
+    ..y = top + cell * w.size + 10
+    ..rule()
+    ..gap(6);
+  final half = (w.words.length / 2).ceil();
+  for (var i = 0; i < half; i++) {
+    b
+      ..row('□ ${w.words[i].word}', b.bodyStyle(b.type.small + 1, 600), i + half < w.words.length ? '${w.words[i + half].word} □' : '', b.bodyStyle(b.type.small + 1, 600))
+      ..gap(2);
+  }
+  return [b.finish(bottomGap: 6)];
+}
+
+/// The maze drawn with thick walls on whole dots, entrance and exit open.
+List<ReceiptPart> _renderMaze(Maze mz, ReceiptContext ctx) {
+  final s = ctx.strings;
+  final b = ctx.builder()..section(s['maze']);
+  final cell = (b.type.contentWidth / mz.width).floorToDouble();
+  final left = ((ctx.width - cell * mz.width) / 2).roundToDouble(), top = (b.y + 4).roundToDouble();
+  final wall = Paint()..color = const Color(0xFF000000);
+  const t = 3.0;
+  void h(int r, int c) => b.canvas.drawRect(Rect.fromLTWH(left + c * cell, top + r * cell, cell + t, t), wall);
+  void v(int r, int c) => b.canvas.drawRect(Rect.fromLTWH(left + c * cell, top + r * cell, t, cell + t), wall);
+  for (var r = 0; r < mz.height; r++) {
+    for (var c = 0; c < mz.width; c++) {
+      final i = r * mz.width + c;
+      if (r == 0 && c != 0) h(0, c);
+      if (c == 0) v(r, 0);
+      if (!mz.right[i] && !(r == mz.height - 1 && c == mz.width - 1)) v(r, c + 1);
+      if (!mz.down[i]) h(r + 1, c);
+    }
+  }
+  b
+    ..y = top + cell * mz.height + 8
+    ..text(s['mazeHint'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+  return [b.finish(bottomGap: 6)];
+}
+
 List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
+  if (data.wordSearch != null) return _renderWordSearch(data.wordSearch!, ctx);
+  if (data.maze != null) return _renderMaze(data.maze!, ctx);
   final sudoku = data.sudoku;
   if (sudoku == null) return const [];
   final s = ctx.strings;

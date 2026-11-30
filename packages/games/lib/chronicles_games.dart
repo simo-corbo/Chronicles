@@ -2,5 +2,7 @@
 /// optional salt), so everybody can get the same puzzle without any server.
 library;
 
+export 'src/maze.dart';
 export 'src/seeded_random.dart';
 export 'src/sudoku.dart';
+export 'src/word_search.dart';

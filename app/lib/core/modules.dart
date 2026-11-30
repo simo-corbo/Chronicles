@@ -33,8 +33,8 @@ abstract final class Modules {
   // Games (low priority: only sudoku in the first build)
   static const sudoku = AppModule('sudoku', ModuleKind.game);
   static const crossword = AppModule('crossword', ModuleKind.game, availability: Availability.comingSoon);
-  static const wordSearch = AppModule('word-search', ModuleKind.game, availability: Availability.comingSoon);
-  static const maze = AppModule('maze', ModuleKind.game, availability: Availability.comingSoon);
+  static const wordSearch = AppModule('word-search', ModuleKind.game);
+  static const maze = AppModule('maze', ModuleKind.game);
   static const nonogram = AppModule('nonogram', ModuleKind.game, availability: Availability.comingSoon);
   static const kakuro = AppModule('kakuro', ModuleKind.game, availability: Availability.comingSoon);
   static const chess = AppModule('chess', ModuleKind.game, availability: Availability.comingSoon);

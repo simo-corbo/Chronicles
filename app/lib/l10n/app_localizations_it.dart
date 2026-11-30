@@ -1055,4 +1055,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get customTemplate => 'Crea il tuo template';
+
+  @override
+  String get gameInEdition => 'Gioco nell\'edizione';
+
+  @override
+  String get gameRotate => 'A rotazione';
 }

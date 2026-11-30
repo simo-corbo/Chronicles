@@ -1987,6 +1987,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Crea il tuo template'**
   String get customTemplate;
+
+  /// No description provided for @gameInEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Gioco nell\'edizione'**
+  String get gameInEdition;
+
+  /// No description provided for @gameRotate.
+  ///
+  /// In it, this message translates to:
+  /// **'A rotazione'**
+  String get gameRotate;
 }
 
 class _AppLocalizationsDelegate

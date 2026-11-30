@@ -50,6 +50,7 @@ class ExtrasSettings {
     this.strikeRegion = '',
     this.strikeProvince = '',
     this.receiptStyle = 'newspaper',
+    this.game = 'rotate',
   });
 
   final List<CustomFeed> customFeeds;
@@ -78,6 +79,9 @@ class ExtrasSettings {
   /// `newspaper`, `paper` (scientific article), `minimal`.
   final String receiptStyle;
 
+  /// Game of the edition: `sudoku`, `wordsearch`, `maze`, or `rotate` (one per day).
+  final String game;
+
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
@@ -94,6 +98,7 @@ class ExtrasSettings {
     String? strikeRegion,
     String? strikeProvince,
     String? receiptStyle,
+    String? game,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -111,6 +116,7 @@ class ExtrasSettings {
         strikeRegion: strikeRegion ?? this.strikeRegion,
         strikeProvince: strikeProvince ?? this.strikeProvince,
         receiptStyle: receiptStyle ?? this.receiptStyle,
+        game: game ?? this.game,
       );
 
   Map<String, Object?> toJson() => {
@@ -129,6 +135,7 @@ class ExtrasSettings {
         'strikeRegion': strikeRegion,
         'strikeProvince': strikeProvince,
         'receiptStyle': receiptStyle,
+        'game': game,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -150,6 +157,7 @@ class ExtrasSettings {
       strikeRegion: j['strikeRegion'] as String? ?? d.strikeRegion,
       strikeProvince: j['strikeProvince'] as String? ?? d.strikeProvince,
       receiptStyle: j['receiptStyle'] as String? ?? d.receiptStyle,
+      game: j['game'] as String? ?? d.game,
     );
   }
 }
@@ -181,3 +189,6 @@ List<String> binsTonight(List<BinRule> rules, DateTime today) {
   final tomorrow = today.add(const Duration(days: 1)).weekday;
   return [for (final r in rules) if (r.weekday == tomorrow) r.label];
 }
+
+/// The game printed on [day]: the chosen one, or one per day in turn.
+String gameFor(String choice, DateTime day) => choice != 'rotate' ? choice : const ['sudoku', 'wordsearch', 'maze'][day.difference(DateTime(2026)).inDays % 3];

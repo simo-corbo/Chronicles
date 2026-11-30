@@ -5,8 +5,10 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../core/modules.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/names.dart';
+import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
 import '../../state/print_state.dart';
 import '../print/print_screen.dart';
@@ -32,6 +34,18 @@ class GamesScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         PageHeader(title: l.games, overline: capitalised(date)),
+        const SizedBox(height: 14),
+        SettingsRow(
+          label: l.gameInEdition,
+          value: gameName(l, ref.watch(extrasProvider).game),
+          onTap: () async {
+            final v = await showSheet<String>(
+              context,
+              ChoiceSheet(title: l.gameInEdition, choices: [for (final g in const ['rotate', 'sudoku', 'wordsearch', 'maze']) (g, gameName(l, g))], selected: ref.read(extrasProvider).game),
+            );
+            if (v != null) ref.read(extrasProvider.notifier).update((e) => e.copyWith(game: v));
+          },
+        ),
         const SizedBox(height: 14),
 
         // Game of the day.
@@ -270,3 +284,11 @@ class _ScanGlyph extends CustomPainter {
   @override
   bool shouldRepaint(_ScanGlyph old) => old.color != color;
 }
+
+/// Name of a game choice.
+String gameName(AppLocalizations l, String id) => switch (id) {
+      'sudoku' => 'Sudoku',
+      'wordsearch' => l.gameWordSearch,
+      'maze' => l.gameMaze,
+      _ => l.gameRotate,
+    };

@@ -33,6 +33,8 @@ class EditionData {
     this.strikes = const [],
     this.headline = false,
     this.noteLines = 0,
+    this.wordSearch,
+    this.maze,
     this.sources = const [],
   });
 
@@ -87,6 +89,10 @@ class EditionData {
   /// Ruled lines for handwritten notes; 0 = no notes block.
   final int noteLines;
 
+  /// The day's other games (only one of sudoku, word search and maze is set).
+  final WordSearch? wordSearch;
+  final Maze? maze;
+
   /// Credits printed in the footer.
   final List<String> sources;
 }
@@ -125,6 +131,7 @@ class ReceiptStrings {
       'moon.full': 'Luna piena', 'moon.waningGibbous': 'Luna calante', 'moon.lastQuarter': 'Ultimo quarto', 'moon.waningCrescent': 'Luna calante',
       'mostRead': 'Le più lette ieri', 'inTheNews': 'Nelle notizie', 'picture': 'Foto del giorno', 'countdowns': 'Mancano', 'day1': 'giorno', 'days': 'giorni',
       'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'strikes': 'Scioperi',
+      'wordsearch': 'Crucipuzzle', 'maze': 'Labirinto', 'theme': 'Tema', 'mazeHint': 'Dall\'ingresso in alto a sinistra all\'uscita in basso a destra.',
       'notes': 'Note', 'abstract': 'Sommario', 'figure': 'Figura', 'references': 'Riferimenti',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
       'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
@@ -153,6 +160,7 @@ class ReceiptStrings {
       'moon.full': 'Full moon', 'moon.waningGibbous': 'Waning gibbous', 'moon.lastQuarter': 'Last quarter', 'moon.waningCrescent': 'Waning crescent',
       'mostRead': 'Most read yesterday', 'inTheNews': 'In the news', 'picture': 'Picture of the day', 'countdowns': 'Countdown', 'day1': 'day', 'days': 'days',
       'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'strikes': 'Strikes',
+      'wordsearch': 'Word search', 'maze': 'Maze', 'theme': 'Theme', 'mazeHint': 'From the entrance top left to the exit bottom right.',
       'notes': 'Notes', 'abstract': 'Abstract', 'figure': 'Figure', 'references': 'References',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
       'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
