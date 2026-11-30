@@ -109,7 +109,7 @@ Ready-made builds for every platform come from the [automatic builds](#automatic
 
 - **macOS:** unzip `chronicles-macos.zip` and move *Chronicles* to Applications.
   - The app is not notarized (that needs a paid Apple account). The first time, open it, then go to System Settings → Privacy & Security → *Open Anyway*.
-  - To build it yourself: `cd app && flutter build macos --release --dart-define-from-file=accounts.json`.
+  - To build it yourself and install it in Applications: `tools/mac.sh` (`--build` only builds it). Updates keep the settings.
 - **Windows:** unzip `chronicles-windows.zip` anywhere and run `chronicles.exe`. SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
 - **Linux:** extract `chronicles-linux-x64.tar.gz` and run `bundle/chronicles`. It needs GTK 3, libsecret and WebKitGTK 4.1. On Debian or Ubuntu:
   ```sh
