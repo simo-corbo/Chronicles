@@ -322,5 +322,13 @@
   "sudokuDifficulty": "Sudoku difficulty",
   "levelEasy": "Easy",
   "levelMedium": "Medium",
-  "levelHard": "Hard"
+  "levelHard": "Hard",
+  "coverLabel": "Cover",
+  "coverSky": "Weather in dots",
+  "coverCommons": "Picture of the day",
+  "coverPainting": "A painting",
+  "coverNone": "None",
+  "coverNote": "Under the day's headline. The photo comes from Wikimedia Commons, paintings from the Art Institute of Chicago (public domain).",
+  "obCoverTitle": "What goes on the cover?",
+  "obCoverBody": "Under the day's headline: the weather drawn in dots, the picture of the day or a painting. Change it whenever you like."
 }

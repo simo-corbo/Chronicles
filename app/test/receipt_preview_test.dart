@@ -78,6 +78,7 @@ void main() {
         picture: Platform.environment['CHRONICLES_PREVIEW_PHOTO'] == null ? null : await decodePicture(File(Platform.environment['CHRONICLES_PREVIEW_PHOTO']!).readAsBytesSync(), caption: 'Foto del giorno', credit: 'Wikimedia Commons'),
         countdowns: const [('Vacanze di Natale', 20), ('Compleanno di Marta', 1)],
         headline: true,
+        skyPicture: true,
         noteLines: 5,
         bins: const ['plastica', 'carta'],
         rates: Rates(base: 'EUR', date: DateTime(2026, 11, 27), rates: const [Rate('USD', 1.0957, 1.0931), Rate('GBP', 0.83504, 0.8361), Rate('CHF', 0.9157, 0.9157)]),

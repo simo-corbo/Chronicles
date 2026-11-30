@@ -146,6 +146,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                 news: [for (final s in data?.news ?? const <NewsSection>[]) for (final i in s.items) i.title].take(2).toList(),
                 agendaLabel: strings['agenda'].toUpperCase(),
                 newsLabel: strings['news'].toUpperCase(),
+                photo: data?.coverPicture?.bytes,
+                showSky: data == null || data.skyPicture,
               );
               return Stack(clipBehavior: Clip.none, children: [
                 // Everything above the slot: the paper slides into it.

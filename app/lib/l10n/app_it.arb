@@ -584,5 +584,13 @@
   "sudokuDifficulty": "Difficoltà del sudoku",
   "levelEasy": "Facile",
   "levelMedium": "Media",
-  "levelHard": "Difficile"
+  "levelHard": "Difficile",
+  "coverLabel": "Copertina",
+  "coverSky": "Meteo a puntini",
+  "coverCommons": "Foto del giorno",
+  "coverPainting": "Un quadro",
+  "coverNone": "Nessuna",
+  "coverNote": "Sotto il titolo del giorno. La foto viene da Wikimedia Commons, i quadri dall'Art Institute of Chicago (pubblico dominio).",
+  "obCoverTitle": "Che cosa in copertina?",
+  "obCoverBody": "Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi."
 }

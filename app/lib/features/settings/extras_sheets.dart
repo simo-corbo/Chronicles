@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/theme/theme.dart';
+import '../../core/ui/halftone.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
@@ -292,6 +293,110 @@ class _BinsSheetState extends ConsumerState<BinsSheet> {
             ]),
           ),
         ]),
+      ],
+    );
+  }
+}
+
+String coverName(AppLocalizations l, String id) => switch (id) {
+      'commons' => l.coverCommons,
+      'painting' => l.coverPainting,
+      'none' => l.coverNone,
+      _ => l.coverSky,
+    };
+
+/// The four covers as drawn tiles: the sky as dots, a photo, a framed painting, none.
+class CoverPicker extends ConsumerWidget {
+  const CoverPicker({super.key, this.compact = false});
+
+  /// Shorter tiles (setup, under the desk).
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final current = ref.watch(extrasProvider).cover;
+    Widget art(String id) => switch (id) {
+          'sky' => Halftone(density: Skies.forCode(61), pitch: 5),
+          'commons' => Container(
+              decoration: BoxDecoration(border: Border.all(color: p.ink, width: 1.2)),
+              child: Halftone(density: (x, y, a) => y > 0.62 ? 0.75 : Skies.dawn(x, y, a) * 0.9, pitch: 4.5),
+            ),
+          'painting' => Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(border: Border.all(color: p.ink, width: 3)),
+              child: Container(
+                decoration: BoxDecoration(border: Border.all(color: p.ink, width: 1)),
+                child: Halftone(
+                  density: (x, y, a) {
+                    final dx = x - a / 2, dy = y - 0.42;
+                    final head = (dx * dx + dy * dy) < 0.045 ? 0.85 : 0.0;
+                    final body = y > 0.62 && (x - a / 2).abs() < 0.32 + (y - 0.62) ? 0.8 : 0.0;
+                    return [head, body, 0.18 + 0.1 * y].reduce((u, v) => u > v ? u : v);
+                  },
+                  pitch: 4,
+                ),
+              ),
+            ),
+          _ => Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (var i = 0; i < 4; i++) Container(height: 2, margin: const EdgeInsets.symmetric(vertical: 5, horizontal: 6), color: p.ruleSoft),
+            ]),
+        };
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: compact ? 1.4 : 1.05,
+      children: [
+        for (final id in const ['sky', 'commons', 'painting', 'none'])
+          Semantics(
+            button: true,
+            selected: current == id,
+            child: GestureDetector(
+              onTap: () => ref.read(extrasProvider.notifier).update((e) => e.copyWith(cover: id)),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFBFAF6),
+                  border: Border.all(color: current == id ? p.ink : p.ruleSoft, width: current == id ? 2.5 : 1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(child: art(id)),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: Text(coverName(l, id), style: TextStyles.body(p, size: 13.5).copyWith(fontWeight: FontWeight.w600))),
+                    if (current == id) Icon(Icons.check_circle_rounded, size: 18, color: p.crimson),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class CoverSheet extends StatelessWidget {
+  const CoverSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    return ListView(
+      controller: PrimaryScrollController.of(context),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: [
+        PageHeader(title: l.coverLabel, onClose: () => Navigator.of(context).pop()),
+        const SizedBox(height: 6),
+        Text(l.coverNote, style: TextStyles.italic(p, size: 15, color: p.inkSoft)),
+        const SizedBox(height: 16),
+        const CoverPicker(),
       ],
     );
   }

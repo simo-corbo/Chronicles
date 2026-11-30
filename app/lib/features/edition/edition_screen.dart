@@ -8,6 +8,8 @@ import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../receipt/blocks.dart';
 import '../../receipt/edition_data.dart';
+import '../../receipt/template.dart';
+import '../../state/extras_state.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/print_state.dart';
@@ -100,7 +102,7 @@ class EditionScreen extends ConsumerWidget {
                 final fixed = _fixed.contains(id);
                 final available = printable(id);
                 final on = available && slot.enabled;
-                final content = on && data != null ? blockSection(id, data, strings) : null;
+                final content = on && data != null ? blockSection(id, data, strings, PaperStyle(Templates.byId(ref.watch(extrasProvider).receiptStyle), number: i)) : null;
                 return Padding(
                   key: ValueKey(id),
                   padding: const EdgeInsets.only(bottom: 10),

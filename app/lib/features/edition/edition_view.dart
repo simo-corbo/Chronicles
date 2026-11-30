@@ -3,9 +3,11 @@ import 'package:chronicles_games/chronicles_games.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/ui/halftone.dart';
 import '../../receipt/blocks.dart' show airAndMoonLines;
 import '../../receipt/edition_data.dart';
 import '../../receipt/headline.dart';
+import '../../receipt/template.dart';
 import '../../receipt/weather_icons.dart';
 import '../games/sudoku_grid.dart';
 
@@ -29,31 +31,68 @@ abstract final class Paper {
   ]);
 }
 
+/// The page's typography for a receipt template: the same choices the printout makes
+/// (masthead, headline and body fonts, how sections open), drawn as vectors.
+class PaperStyle {
+  const PaperStyle(this.template, {this.number});
+  final ReceiptTemplate template;
+
+  /// Section number (numbered templates).
+  final int? number;
+
+  static const newspaper = PaperStyle(Templates.newspaper);
+
+  PaperStyle numbered(int n) => PaperStyle(template, number: n);
+
+  TextStyle label([Color c = Paper.ink]) => switch (template.labelFont) {
+        Fonts.text => TextStyle(fontFamily: Fonts.text, fontSize: 11, fontWeight: FontWeight.w600, color: c),
+        Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.3, color: c),
+        _ => TextStyle(fontFamily: Fonts.ui, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w700, color: c),
+      };
+
+  TextStyle head(double size) => switch (template.headlineFont) {
+        Fonts.label => TextStyle(fontFamily: Fonts.label, fontWeight: FontWeight.w700, fontSize: size * 1.08, height: 1.02, color: Paper.ink),
+        Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontWeight: FontWeight.w700, fontSize: size * 0.95, height: 1.15, letterSpacing: -size * 0.01, color: Paper.ink),
+        _ => Paper.head(size),
+      };
+
+  TextStyle body([double size = 13]) =>
+      template.serifBody || template.bodyFont == Fonts.receipt && template.masthead == MastheadKind.gazette
+          ? Paper.body(size)
+          : (template.bodyFont == Fonts.receipt ? TextStyle(fontFamily: Fonts.ui, fontSize: size * 0.95, height: 1.4, color: Paper.ink) : Paper.body(size));
+}
+
 /// Section content for one block, or null when there is nothing to print today.
-Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (id) {
-      'masthead' => _masthead(data, s),
-      'weather' => data.weather.isEmpty ? null : _weather(data, s),
-      'agenda' => _agenda(data, s),
-      'reminders' => data.reminders.isEmpty ? null : _reminders(data, s),
-      'birthdays' => data.birthdays.isEmpty ? null : _birthdays(data, s),
-      'tomorrow' => data.tomorrowWeather == null && data.tomorrowEvents.isEmpty ? null : _tomorrow(data, s),
-      'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s),
-      'wikipedia' => data.featured == null && data.onThisDay.isEmpty && data.mostRead.isEmpty && data.picture == null ? null : _wikipedia(data, s),
-      'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s),
-      'notes' => data.noteLines <= 0 ? null : _notes(data, s),
-      'riddle' => data.riddle == null ? null : _riddle(data, s),
-      'bins' => data.bins.isEmpty ? null : _bins(data, s),
-      'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s),
-      'strikes' => data.strikes.isEmpty ? null : _strikes(data, s),
-      'game' => data.wordSearch != null ? _wordSearch(data, s) : (data.maze != null ? _maze(data, s) : (data.sudoku == null ? null : _game(data, s))),
-      'mail' => data.mail.isEmpty ? null : _mail(data, s),
-      'footer' => data.sources.isEmpty ? null : _footer(data, s),
+Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle st = PaperStyle.newspaper]) => switch (id) {
+      'masthead' => _masthead(data, s, st),
+      'weather' => data.weather.isEmpty ? null : _weather(data, s, st),
+      'agenda' => _agenda(data, s, st),
+      'reminders' => data.reminders.isEmpty ? null : _reminders(data, s, st),
+      'birthdays' => data.birthdays.isEmpty ? null : _birthdays(data, s, st),
+      'tomorrow' => data.tomorrowWeather == null && data.tomorrowEvents.isEmpty ? null : _tomorrow(data, s, st),
+      'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s, st),
+      'wikipedia' => data.featured == null && data.onThisDay.isEmpty && data.mostRead.isEmpty && data.picture == null ? null : _wikipedia(data, s, st),
+      'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s, st),
+      'notes' => data.noteLines <= 0 ? null : _notes(data, s, st),
+      'riddle' => data.riddle == null ? null : _riddle(data, s, st),
+      'bins' => data.bins.isEmpty ? null : _bins(data, s, st),
+      'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s, st),
+      'strikes' => data.strikes.isEmpty ? null : _strikes(data, s, st),
+      'game' => data.wordSearch != null ? _wordSearch(data, s, st) : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
+      'mail' => data.mail.isEmpty ? null : _mail(data, s, st),
+      'footer' => data.sources.isEmpty ? null : _footer(data, s, st),
       _ => null,
     };
 
 /// The page for reading: every enabled block that has something to print, in order.
 class EditionPage extends StatelessWidget {
-  const EditionPage({super.key, required this.data, required this.strings, required this.blocks, this.controller, this.bottomPadding = 22});
+  const EditionPage({super.key, required this.data, required this.strings, required this.blocks, this.controller, this.bottomPadding = 22, this.template = Templates.newspaper, this.preview = false});
+
+  /// A thumbnail: no scrolling, no shadow (the caller frames and clips it).
+  final bool preview;
+
+  /// The receipt template the page follows.
+  final ReceiptTemplate template;
   final EditionData data;
   final ReceiptStrings strings;
 
@@ -65,80 +104,216 @@ class EditionPage extends StatelessWidget {
   final double bottomPadding;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        decoration: Paper.card,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SingleChildScrollView(
-            controller: controller,
-            padding: EdgeInsets.fromLTRB(18, 16, 18, bottomPadding),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              for (final id in blocks) ?blockSection(id, data, strings),
-            ]),
-          ),
+  Widget build(BuildContext context) {
+    final page = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      for (final (i, id) in blocks.indexed) ?blockSection(id, data, strings, PaperStyle(template, number: i)),
+    ]);
+    if (preview) {
+      return ColoredBox(
+        color: Paper.sheet,
+        child: OverflowBox(
+          alignment: Alignment.topCenter,
+          maxHeight: double.infinity,
+          child: Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 0), child: page),
         ),
       );
+    }
+    return DecoratedBox(
+      decoration: Paper.card,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: SingleChildScrollView(controller: controller, padding: EdgeInsets.fromLTRB(18, 16, 18, bottomPadding), child: page),
+      ),
+    );
+  }
 }
 
-Widget _section(String title, {String? right}) => Padding(
+Widget _section(PaperStyle st, String title, {String? right}) => Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Container(height: 2, color: Paper.ink),
-        const SizedBox(height: 5),
-        Row(children: [
-          Text(title.toUpperCase(), style: Paper.label()),
-          const Spacer(),
-          if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: Paper.body(11).copyWith(color: Paper.soft))),
-        ]),
-      ]),
+      child: switch (st.template.section) {
+        SectionKind.reversed => Container(
+            color: Paper.ink,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(children: [
+              Text(title.toUpperCase(), style: const TextStyle(fontFamily: Fonts.label, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: Paper.sheet)),
+              const Spacer(),
+              if (right != null) Flexible(child: Text(right.toUpperCase(), textAlign: TextAlign.right, style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1, color: Paper.sheet))),
+            ]),
+          ),
+        SectionKind.numbered => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Text('${st.number == null ? '' : '${st.number}  '}$title', style: Paper.head(17)),
+            const Spacer(),
+            if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft))),
+          ]),
+        SectionKind.plain => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(height: 1, color: Paper.ink),
+            const SizedBox(height: 6),
+            Row(children: [
+              Text(title, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 15, fontWeight: FontWeight.w700, color: Paper.ink)),
+              const Spacer(),
+              if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 11, color: Paper.soft))),
+            ]),
+          ]),
+        SectionKind.ruledCaps => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(height: 2, color: Paper.ink),
+            const SizedBox(height: 5),
+            Row(children: [
+              Text(title.toUpperCase(), style: st.label()),
+              const Spacer(),
+              if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: st.body(11).copyWith(color: Paper.soft))),
+            ]),
+          ]),
+      },
     );
 
 String _hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-Widget _masthead(EditionData data, ReceiptStrings s) {
+/// The cover under the headline: the photo or painting of the day in grey, or the sky
+/// as dots, like on the printout.
+Widget _sky(EditionData data, ReceiptStrings s, {double height = 92, String? caption}) {
+  final w = data.weather.firstOrNull, pic = data.coverPicture;
+  if (pic != null) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ColorFiltered(
+          colorFilter: const ColorFilter.matrix([0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0, 0, 0, 1, 0]),
+          child: Image.memory(pic.bytes, fit: BoxFit.fitWidth, gaplessPlayback: true),
+        ),
+        const SizedBox(height: 4),
+        Text(pic.caption, maxLines: 2, overflow: TextOverflow.ellipsis, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic)),
+        Text(pic.credit, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(10).copyWith(color: Paper.soft)),
+      ]),
+    );
+  }
+  if (!data.skyPicture || w == null) return const SizedBox.shrink();
+  return Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(height: height, child: Halftone(density: Skies.forCode(w.code), pitch: 5, color: Paper.ink)),
+      const SizedBox(height: 4),
+      Text(caption ?? '${s.weatherName(w.code)} · ${w.place.name}', textAlign: TextAlign.right, style: Paper.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    ]),
+  );
+}
+
+Widget _masthead(EditionData data, ReceiptStrings s, PaperStyle st) => switch (st.template.masthead) {
+      MastheadKind.journal => _journal(data, s, st),
+      MastheadKind.tabloid => _tabloid(data, s, st),
+      MastheadKind.plain => _plainTitle(data, s, st),
+      MastheadKind.gazette => _gazette(data, s, st),
+    };
+
+String _dateText(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}';
+
+Widget _journal(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final d = data.date, h = buildHeadline(data, s);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text('${data.title} · ${s['number']} ${d.difference(DateTime(d.year)).inDays + 1} · ${_dateText(s, d)}',
+        textAlign: TextAlign.center, style: Paper.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    const SizedBox(height: 4),
+    Container(height: 1, color: Paper.ink),
+    const SizedBox(height: 14),
+    Text(data.headline ? h.title : data.title, textAlign: TextAlign.center, style: Paper.head(24)),
+    const SizedBox(height: 6),
+    Text(s['morning'], textAlign: TextAlign.center, style: Paper.body(12)),
+    if (data.headline && h.dek.isNotEmpty) ...[
+      const SizedBox(height: 12),
+      Text(s['abstract'], textAlign: TextAlign.center, style: Paper.head(13)),
+      const SizedBox(height: 3),
+      Text(h.dek, textAlign: TextAlign.justify, style: Paper.body(12).copyWith(fontStyle: FontStyle.italic)),
+    ],
+    if (data.weather.isNotEmpty || data.coverPicture != null)
+      _sky(data, s, height: 80, caption: data.weather.isEmpty ? null : '${s['figure']} 1: ${s.weatherName(data.weather.first.code)}, ${data.weather.first.place.name}, ${data.weather.first.maxTemperature}° / ${data.weather.first.minTemperature}°.'),
+  ]);
+}
+
+Widget _tabloid(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final d = data.date, h = buildHeadline(data, s);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Container(
+      color: Paper.ink,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(data.title.toUpperCase(), style: const TextStyle(fontFamily: Fonts.label, fontWeight: FontWeight.w700, fontSize: 38, height: 1, letterSpacing: 1, color: Paper.sheet)),
+      ),
+    ),
+    const SizedBox(height: 5),
+    Row(children: [
+      Text(_dateText(s, d).toUpperCase(), style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1.2, color: Paper.ink)),
+      const Spacer(),
+      Text('${s['number']} ${d.difference(DateTime(d.year)).inDays + 1}', style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1.2, color: Paper.ink)),
+    ]),
+    const SizedBox(height: 4),
+    Container(height: 3, color: Paper.ink),
+    if (data.headline) ...[
+      const SizedBox(height: 8),
+      Text(h.title.toUpperCase(), style: const TextStyle(fontFamily: Fonts.label, fontWeight: FontWeight.w700, fontSize: 34, height: 1.0, color: Paper.ink)),
+      if (h.dek.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(h.dek, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 12.5, fontWeight: FontWeight.w600, color: Paper.ink))),
+    ],
+    _sky(data, s, height: 120),
+  ]);
+}
+
+Widget _plainTitle(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final h = buildHeadline(data, s);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Text(data.title, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 22, fontWeight: FontWeight.w800, color: Paper.ink)),
+    Text(_dateText(s, data.date), style: const TextStyle(fontFamily: Fonts.ui, fontSize: 12, color: Paper.soft)),
+    if (data.headline) ...[
+      const SizedBox(height: 10),
+      Text(h.title, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 20, fontWeight: FontWeight.w700, height: 1.15, color: Paper.ink)),
+      if (h.dek.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(h.dek, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 12.5, color: Paper.ink))),
+    ],
+  ]);
+}
+
+Widget _gazette(EditionData data, ReceiptStrings s, PaperStyle st) {
   final d = data.date;
   final number = d.difference(DateTime(d.year)).inDays + 1;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Row(children: [
-      Text('${s['year']} I · ${s['number']} $number'.toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+      Text('${s['year']} I · ${s['number']} $number'.toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
       const Spacer(),
-      Text(s['morning'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+      Text(s['morning'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
     ]),
     FittedBox(fit: BoxFit.scaleDown, child: Text(data.title, style: const TextStyle(fontFamily: Fonts.masthead, fontSize: 40, height: 1.15, color: Paper.ink))),
     Container(height: 3, color: Paper.ink),
     const SizedBox(height: 2),
     Container(height: 1, color: Paper.ink),
     const SizedBox(height: 5),
-    Text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), textAlign: TextAlign.center, style: Paper.label().copyWith(fontSize: 9.5)),
+    Text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), textAlign: TextAlign.center, style: st.label().copyWith(fontSize: 9.5)),
     if (data.headline) ...[
       const SizedBox(height: 10),
       Container(height: 1, color: Paper.ink),
       const SizedBox(height: 8),
-      Text(buildHeadline(data, s).title, textAlign: TextAlign.center, style: Paper.head(26).copyWith(height: 1.05)),
+      Text(buildHeadline(data, s).title, textAlign: TextAlign.center, style: st.head(26).copyWith(height: 1.05)),
       if (buildHeadline(data, s).dek.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 5),
-          child: Text(buildHeadline(data, s).dek, textAlign: TextAlign.center, style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+          child: Text(buildHeadline(data, s).dek, textAlign: TextAlign.center, style: st.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
         ),
     ],
+    _sky(data, s),
   ]);
 }
 
-Widget _weather(EditionData data, ReceiptStrings s) {
+Widget _weather(EditionData data, ReceiptStrings s, PaperStyle st) {
   final first = data.weather.first;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['weather'], right: '${s['sunrise']} ${first.sunrise} · ${s['sunset']} ${first.sunset}'),
+    _section(st, s['weather'], right: '${s['sunrise']} ${first.sunrise} · ${s['sunset']} ${first.sunset}'),
     for (final w in data.weather) ...[
       Row(children: [
         SizedBox(width: 44, height: 40, child: CustomPaint(painter: _Icon(w.code, 40))),
         const SizedBox(width: 10),
-        Text('${w.maxTemperature}°', style: Paper.head(34)),
+        Text('${w.maxTemperature}°', style: st.head(34)),
         const SizedBox(width: 6),
-        Text('/ ${w.minTemperature}°', style: Paper.body(15).copyWith(color: Paper.soft)),
+        Text('/ ${w.minTemperature}°', style: st.body(15).copyWith(color: Paper.soft)),
         const Spacer(),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(w.place.name.toUpperCase(), style: Paper.label()),
-          Text(s.weatherName(w.code), style: Paper.body(12).copyWith(color: Paper.soft)),
+          Text(w.place.name.toUpperCase(), style: st.label()),
+          Text(s.weatherName(w.code), style: st.body(12).copyWith(color: Paper.soft)),
         ]),
       ]),
       const SizedBox(height: 8),
@@ -149,11 +324,11 @@ Widget _weather(EditionData data, ReceiptStrings s) {
               padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: const BoxDecoration(border: Border(top: BorderSide(color: Paper.rule))),
               child: Row(children: [
-                Text(part.part.short, style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+                Text(part.part.short, style: st.label(Paper.soft).copyWith(fontSize: 9)),
                 const SizedBox(width: 4),
                 SizedBox(width: 16, height: 16, child: CustomPaint(painter: _Icon(part.code, 16, isDay: part.isDay))),
                 const SizedBox(width: 4),
-                Text('${part.temperature}°', style: Paper.body(13).copyWith(fontWeight: FontWeight.w700)),
+                Text('${part.temperature}°', style: st.body(13).copyWith(fontWeight: FontWeight.w700)),
               ]),
             ),
           ),
@@ -163,124 +338,124 @@ Widget _weather(EditionData data, ReceiptStrings s) {
       const SizedBox(height: 8),
       Container(height: 1, color: Paper.rule),
       const SizedBox(height: 5),
-      for (final line in airAndMoonLines(data, s)) Text(line, style: Paper.body(11.5).copyWith(color: Paper.soft)),
+      for (final line in airAndMoonLines(data, s)) Text(line, style: st.body(11.5).copyWith(color: Paper.soft)),
     ],
   ]);
 }
 
-Widget _agenda(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['agenda'], right: data.events.isEmpty ? null : '${data.events.length} ${data.events.length == 1 ? s['event'] : s['events']}'),
-      if (data.events.isEmpty) Text(s['noEvents'], style: Paper.body(13).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+Widget _agenda(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['agenda'], right: data.events.isEmpty ? null : '${data.events.length} ${data.events.length == 1 ? s['event'] : s['events']}'),
+      if (data.events.isEmpty) Text(s['noEvents'], style: st.body(13).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
       for (final e in data.events.take(8))
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w700))),
+            SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: st.body(12.5).copyWith(fontWeight: FontWeight.w700))),
             Expanded(
               child: Text.rich(TextSpan(children: [
-                TextSpan(text: e.title, style: Paper.body(13).copyWith(fontWeight: FontWeight.w600)),
-                if (e.location != null) TextSpan(text: '  ${e.location}', style: Paper.body(11.5).copyWith(color: Paper.soft)),
+                TextSpan(text: e.title, style: st.body(13).copyWith(fontWeight: FontWeight.w600)),
+                if (e.location != null) TextSpan(text: '  ${e.location}', style: st.body(11.5).copyWith(color: Paper.soft)),
               ])),
             ),
           ]),
         ),
     ]);
 
-Widget _birthdays(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['birthdays']),
-      Text(s['birthdayToday'], style: Paper.body(11.5).copyWith(color: Paper.soft)),
+Widget _birthdays(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['birthdays']),
+      Text(s['birthdayToday'], style: st.body(11.5).copyWith(color: Paper.soft)),
       const SizedBox(height: 4),
-      for (final name in data.birthdays.take(6)) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(name, style: Paper.head(15.5))),
+      for (final name in data.birthdays.take(6)) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(name, style: st.head(15.5))),
     ]);
 
-Widget _tomorrow(EditionData data, ReceiptStrings s) {
+Widget _tomorrow(EditionData data, ReceiptStrings s, PaperStyle st) {
   final day = data.date.add(const Duration(days: 1));
   final w = data.tomorrowWeather;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}'),
+    _section(st, s['tomorrow'], right: '${s.days[day.weekday - 1]} ${day.day}'),
     if (w != null)
       Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
           CustomPaint(size: const Size(24, 24), painter: _Icon(w.code, 24)),
           const SizedBox(width: 8),
-          Text('${w.maxTemperature}° / ${w.minTemperature}°', style: Paper.body(14).copyWith(fontWeight: FontWeight.w700)),
+          Text('${w.maxTemperature}° / ${w.minTemperature}°', style: st.body(14).copyWith(fontWeight: FontWeight.w700)),
           const Spacer(),
           Flexible(
             child: Text(
               '${s.weatherName(w.code)}${w.rainProbability >= 30 ? ' · ${s['rain']} ${w.rainProbability}%' : ''}',
               textAlign: TextAlign.right,
-              style: Paper.body(11.5).copyWith(color: Paper.soft),
+              style: st.body(11.5).copyWith(color: Paper.soft),
             ),
           ),
         ]),
       ),
-    if (data.tomorrowEvents.isEmpty) Text(s['freeDay'], style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    if (data.tomorrowEvents.isEmpty) Text(s['freeDay'], style: st.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
     for (final e in data.tomorrowEvents.take(4))
       Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: Paper.body(12).copyWith(fontWeight: FontWeight.w700))),
-          Expanded(child: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(12.5))),
+          SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: st.body(12).copyWith(fontWeight: FontWeight.w700))),
+          Expanded(child: Text(e.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.body(12.5))),
         ]),
       ),
   ]);
 }
 
-Widget _reminders(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['reminders']),
+Widget _reminders(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['reminders']),
       for (final r in data.reminders.take(6))
         Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(width: 10, height: 10, margin: const EdgeInsets.only(top: 3, right: 7), decoration: BoxDecoration(border: Border.all(color: Paper.ink, width: 1.2))),
-            Expanded(child: Text(r.title, style: Paper.body(12.5))),
+            Expanded(child: Text(r.title, style: st.body(12.5))),
           ]),
         ),
     ]);
 
-Widget _mail(EditionData data, ReceiptStrings s) {
+Widget _mail(EditionData data, ReceiptStrings s, PaperStyle st) {
   String count(int n) => '$n ${n == 1 ? s['unreadOne'] : s['unread']}';
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['mail'], right: count(data.mail.fold<int>(0, (n, m) => n + m.unread))),
+    _section(st, s['mail'], right: count(data.mail.fold<int>(0, (n, m) => n + m.unread))),
     for (final box in data.mail) ...[
       if (data.mail.length > 1)
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 4),
           child: Row(children: [
-            Expanded(child: Text(box.account.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.label(Paper.soft).copyWith(fontSize: 9.5))),
-            Text(count(box.unread), style: Paper.body(11).copyWith(color: Paper.soft)),
+            Expanded(child: Text(box.account.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: st.label(Paper.soft).copyWith(fontSize: 9.5))),
+            Text(count(box.unread), style: st.body(11).copyWith(color: Paper.soft)),
           ]),
         ),
-      if (box.messages.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s['noMail'], style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic))),
+      if (box.messages.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s['noMail'], style: st.body(12.5).copyWith(fontStyle: FontStyle.italic))),
       for (final m in box.messages)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(m.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.label().copyWith(fontSize: 10)),
+            Text(m.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.label().copyWith(fontSize: 10)),
             const SizedBox(height: 1),
-            Text(m.subject.isEmpty ? '—' : m.subject, maxLines: 2, overflow: TextOverflow.ellipsis, style: Paper.body(12.5)),
+            Text(m.subject.isEmpty ? '—' : m.subject, maxLines: 2, overflow: TextOverflow.ellipsis, style: st.body(12.5)),
           ]),
         ),
     ],
   ]);
 }
 
-Widget _news(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['news']),
+Widget _news(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['news']),
       for (final sec in data.news)
         if (sec.items.isNotEmpty) ...[
-          Padding(padding: const EdgeInsets.only(top: 2, bottom: 4), child: Text(sec.title.toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9.5))),
+          Padding(padding: const EdgeInsets.only(top: 2, bottom: 4), child: Text(sec.title.toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9.5))),
           for (final item in sec.items)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(item.title, style: Paper.head(16.5)),
+                Text(item.title, style: st.head(16.5)),
                 const SizedBox(height: 2),
                 Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: '${item.source.toUpperCase()}  ', style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
-                    TextSpan(text: item.lead, style: Paper.body(12).copyWith(color: Paper.soft)),
+                    TextSpan(text: '${item.source.toUpperCase()}  ', style: st.label(Paper.soft).copyWith(fontSize: 9)),
+                    TextSpan(text: item.lead, style: st.body(12).copyWith(color: Paper.soft)),
                   ]),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -290,8 +465,8 @@ Widget _news(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: C
         ],
     ]);
 
-Widget _wikipedia(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['wikipedia']),
+Widget _wikipedia(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['wikipedia']),
       if (data.picture != null) ...[
         // Grey, like the dots on the paper.
         ColorFiltered(
@@ -299,136 +474,163 @@ Widget _wikipedia(EditionData data, ReceiptStrings s) => Column(crossAxisAlignme
           child: Image.memory(data.picture!.bytes, fit: BoxFit.fitWidth, gaplessPlayback: true),
         ),
         const SizedBox(height: 4),
-        if (data.picture!.caption.isNotEmpty) Text(data.picture!.caption, maxLines: 3, overflow: TextOverflow.ellipsis, style: Paper.body(11.5)),
-        Text(data.picture!.credit, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(10).copyWith(color: Paper.soft)),
+        if (data.picture!.caption.isNotEmpty) Text(data.picture!.caption, maxLines: 3, overflow: TextOverflow.ellipsis, style: st.body(11.5)),
+        Text(data.picture!.credit, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.body(10).copyWith(color: Paper.soft)),
         const SizedBox(height: 10),
       ],
       if (data.featured != null) ...[
-        Text(s['featured'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        Text(s['featured'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
         const SizedBox(height: 3),
-        Text(data.featured!.title, style: Paper.head(16)),
+        Text(data.featured!.title, style: st.head(16)),
         const SizedBox(height: 3),
-        Text(data.featured!.extract, maxLines: 7, overflow: TextOverflow.ellipsis, style: Paper.body(12.5)),
+        Text(data.featured!.extract, maxLines: 7, overflow: TextOverflow.ellipsis, style: st.body(12.5)),
         const SizedBox(height: 10),
       ],
       if (data.onThisDay.isNotEmpty) ...[
-        Text(s['onThisDay'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        Text(s['onThisDay'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
         const SizedBox(height: 4),
         for (final e in data.onThisDay)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 44, child: Text('${e.year}', style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w700))),
-              Expanded(child: Text(e.text, style: Paper.body(12.5))),
+              SizedBox(width: 44, child: Text('${e.year}', style: st.body(12.5).copyWith(fontWeight: FontWeight.w700))),
+              Expanded(child: Text(e.text, style: st.body(12.5))),
             ]),
           ),
       ],
       if (data.inTheNews.isNotEmpty) ...[
         const SizedBox(height: 6),
-        Text(s['inTheNews'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        Text(s['inTheNews'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
         const SizedBox(height: 3),
-        for (final n in data.inTheNews) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('· $n', style: Paper.body(12))),
+        for (final n in data.inTheNews) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('· $n', style: st.body(12))),
       ],
       if (data.mostRead.isNotEmpty) ...[
         const SizedBox(height: 6),
-        Text(s['mostRead'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        Text(s['mostRead'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
         const SizedBox(height: 3),
-        Text(data.mostRead.join(' · '), style: Paper.body(12)),
+        Text(data.mostRead.join(' · '), style: st.body(12)),
       ],
     ]);
 
-Widget _countdowns(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['countdowns']),
+Widget _countdowns(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['countdowns']),
       for (final (title, days) in data.countdowns.take(4))
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(children: [
             SizedBox(
               width: 84,
-              child: Text(days == 0 ? s['todayIsTheDay'].toUpperCase() : '$days ${days == 1 ? s['day1'] : s['days']}', style: Paper.body(13).copyWith(fontWeight: FontWeight.w700)),
+              child: Text(days == 0 ? s['todayIsTheDay'].toUpperCase() : '$days ${days == 1 ? s['day1'] : s['days']}', style: st.body(13).copyWith(fontWeight: FontWeight.w700)),
             ),
-            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(13))),
+            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.body(13))),
           ]),
         ),
     ]);
 
-Widget _riddle(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['riddle']),
-      Text(data.riddle!.question, style: Paper.head(15.5)),
+Widget _riddle(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['riddle']),
+      Text(data.riddle!.question, style: st.head(15.5)),
       if (data.previousRiddle != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: Paper.body(12).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+          child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: st.body(12).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
         ),
     ]);
 
-Widget _notes(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['notes']),
+Widget _notes(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['notes']),
       for (var i = 0; i < data.noteLines; i++) Padding(padding: const EdgeInsets.only(top: 22), child: Container(height: 1, color: Paper.rule)),
     ]);
 
-Widget _bins(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['bins']),
-      Text('${s['binsTonight']}: ${data.bins.join(', ')}', style: Paper.head(15)),
+Widget _bins(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['bins']),
+      Text('${s['binsTonight']}: ${data.bins.join(', ')}', style: st.head(15)),
     ]);
 
-Widget _rates(EditionData data, ReceiptStrings s) {
+Widget _rates(EditionData data, ReceiptStrings s, PaperStyle st) {
   final r = data.rates!;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}'),
+    _section(st, s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}'),
     for (final x in r.rates)
       Padding(
         padding: const EdgeInsets.only(bottom: 3),
         child: Row(children: [
-          Text('${r.base}/${x.currency}', style: Paper.body(13).copyWith(fontWeight: FontWeight.w600)),
+          Text('${r.base}/${x.currency}', style: st.body(13).copyWith(fontWeight: FontWeight.w600)),
           const Spacer(),
           Text(
             '${x.value.toStringAsFixed(x.value >= 100 ? 2 : 4)} ${x.previous == null || (x.value - x.previous!).abs() < 0.00005 ? '=' : (x.value > x.previous! ? '▲' : '▼')}',
-            style: Paper.body(13).copyWith(fontWeight: FontWeight.w700),
+            style: st.body(13).copyWith(fontWeight: FontWeight.w700),
           ),
         ]),
       ),
   ]);
 }
 
-Widget _strikes(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['strikes']),
+Widget _strikes(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['strikes']),
       for (final x in data.strikes.take(5))
         Padding(
           padding: const EdgeInsets.only(bottom: 5),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 52, child: Text('${s.days[x.start.weekday - 1].substring(0, 3)} ${x.start.day}', style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w700))),
+            SizedBox(width: 52, child: Text('${s.days[x.start.weekday - 1].substring(0, 3)} ${x.start.day}', style: st.body(12.5).copyWith(fontWeight: FontWeight.w700))),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${x.sector} · ${x.national ? x.relevance : x.region}', style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w600)),
-                Text(x.mode.toLowerCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(11).copyWith(color: Paper.soft)),
+                Text('${x.sector} · ${x.national ? x.relevance : x.region}', style: st.body(12.5).copyWith(fontWeight: FontWeight.w600)),
+                Text(x.mode.toLowerCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: st.body(11).copyWith(color: Paper.soft)),
               ]),
             ),
           ]),
         ),
     ]);
 
-Widget _wordSearch(EditionData data, ReceiptStrings s) {
+Widget _wordSearch(EditionData data, ReceiptStrings s, PaperStyle st) {
   final w = data.wordSearch!;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['wordsearch'], right: '${s['theme']}: ${w.theme}'),
-    AspectRatio(
-      aspectRatio: 1,
-      child: GridView.count(
-        crossAxisCount: w.size,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [for (final c in w.letters) Center(child: Text(c, style: Paper.body(13).copyWith(fontWeight: FontWeight.w700, fontFamily: Fonts.ui)))],
-      ),
-    ),
+    _section(st, s['wordsearch'], right: '${s['theme']}: ${w.theme}'),
+    WordSearchView(puzzle: w),
     const SizedBox(height: 6),
-    Wrap(spacing: 12, runSpacing: 2, children: [for (final p in w.words) Text(p.word, style: Paper.body(11.5).copyWith(fontFamily: Fonts.ui, fontWeight: FontWeight.w600))]),
+    Wrap(spacing: 12, runSpacing: 2, children: [for (final p in w.words) Text(p.word, style: st.body(11.5).copyWith(fontFamily: Fonts.ui, fontWeight: FontWeight.w600))]),
   ]);
 }
 
-Widget _maze(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(s['maze']),
-      AspectRatio(aspectRatio: data.maze!.width / data.maze!.height, child: CustomPaint(painter: _MazePainter(data.maze!))),
+Widget _maze(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['maze']),
+      MazeView(maze: data.maze!),
     ]);
+
+/// A maze drawn in ink, at its own proportions.
+class MazeView extends StatelessWidget {
+  const MazeView({super.key, required this.maze});
+  final Maze maze;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(aspectRatio: maze.width / maze.height, child: CustomPaint(painter: _MazePainter(maze)));
+}
+
+/// A word search grid in ink.
+class WordSearchView extends StatelessWidget {
+  const WordSearchView({super.key, required this.puzzle, this.fontSize = 13});
+  final WordSearch puzzle;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 1,
+        child: LayoutBuilder(builder: (context, box) {
+          final cell = box.maxWidth / puzzle.size;
+          return Stack(children: [
+            for (var i = 0; i < puzzle.letters.length; i++)
+              Positioned(
+                left: (i % puzzle.size) * cell,
+                top: (i ~/ puzzle.size) * cell,
+                width: cell,
+                height: cell,
+                child: Center(child: Text(puzzle.letters[i], style: TextStyle(fontFamily: Fonts.ui, fontSize: cell * 0.55, fontWeight: FontWeight.w700, color: Paper.ink))),
+              ),
+          ]);
+        }),
+      );
+}
 
 class _MazePainter extends CustomPainter {
   _MazePainter(this.m);
@@ -456,17 +658,17 @@ class _MazePainter extends CustomPainter {
   bool shouldRepaint(_MazePainter old) => old.m != m;
 }
 
-Widget _game(EditionData data, ReceiptStrings s) {
+Widget _game(EditionData data, ReceiptStrings s, PaperStyle st) {
   final sudoku = data.sudoku!;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    _section(s['sudoku'], right: s['level.${sudoku.level.name}']),
+    _section(st, s['sudoku'], right: s['level.${sudoku.level.name}']),
     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(width: 170, child: Container(color: Colors.white, child: SudokuGrid(puzzle: sudoku.puzzle))),
       const SizedBox(width: 14),
       if (data.previousSudoku != null)
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s['solution'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+            Text(s['solution'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
             const SizedBox(height: 4),
             SizedBox(width: 92, child: Container(color: Colors.white, child: SudokuGrid(puzzle: data.previousSudoku!.solution))),
           ]),
@@ -475,12 +677,12 @@ Widget _game(EditionData data, ReceiptStrings s) {
   ]);
 }
 
-Widget _footer(EditionData data, ReceiptStrings s) => Padding(
+Widget _footer(EditionData data, ReceiptStrings s, PaperStyle st) => Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(height: 1, color: Paper.rule),
         const SizedBox(height: 6),
-        Text('${s['sources']}: ${data.sources.join(', ')}', textAlign: TextAlign.center, style: Paper.body(10.5).copyWith(color: Paper.soft)),
+        Text('${s['sources']}: ${data.sources.join(', ')}', textAlign: TextAlign.center, style: st.body(10.5).copyWith(color: Paper.soft)),
       ]),
     );
 

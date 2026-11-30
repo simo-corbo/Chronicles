@@ -2035,6 +2035,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Difficile'**
   String get levelHard;
+
+  /// No description provided for @coverLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Copertina'**
+  String get coverLabel;
+
+  /// No description provided for @coverSky.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo a puntini'**
+  String get coverSky;
+
+  /// No description provided for @coverCommons.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto del giorno'**
+  String get coverCommons;
+
+  /// No description provided for @coverPainting.
+  ///
+  /// In it, this message translates to:
+  /// **'Un quadro'**
+  String get coverPainting;
+
+  /// No description provided for @coverNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna'**
+  String get coverNone;
+
+  /// No description provided for @coverNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto il titolo del giorno. La foto viene da Wikimedia Commons, i quadri dall\'Art Institute of Chicago (pubblico dominio).'**
+  String get coverNote;
+
+  /// No description provided for @obCoverTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Che cosa in copertina?'**
+  String get obCoverTitle;
+
+  /// No description provided for @obCoverBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi.'**
+  String get obCoverBody;
 }
 
 class _AppLocalizationsDelegate

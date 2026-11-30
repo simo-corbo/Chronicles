@@ -1079,4 +1079,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get levelHard => 'Difficile';
+
+  @override
+  String get coverLabel => 'Copertina';
+
+  @override
+  String get coverSky => 'Meteo a puntini';
+
+  @override
+  String get coverCommons => 'Foto del giorno';
+
+  @override
+  String get coverPainting => 'Un quadro';
+
+  @override
+  String get coverNone => 'Nessuna';
+
+  @override
+  String get coverNote =>
+      'Sotto il titolo del giorno. La foto viene da Wikimedia Commons, i quadri dall\'Art Institute of Chicago (pubblico dominio).';
+
+  @override
+  String get obCoverTitle => 'Che cosa in copertina?';
+
+  @override
+  String get obCoverBody =>
+      'Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi.';
 }

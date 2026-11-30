@@ -153,6 +153,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   SettingsRow(label: l.customTemplate, comingSoon: true),
                   SettingsRow(label: l.blocks, value: l.blocksCount(layout.printable(ref.watch(catalogueProvider)).length), onTap: () => showSheet<void>(context, const EditionScreen())),
                   SwitchRow(label: l.dayHeadline, value: extras.headline, onChanged: (v) => x.update((e) => e.copyWith(headline: v))),
+                  SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
                   SettingsRow(
                     label: l.maxLength,
                     value: l.mm(layout.maxLengthMm),
@@ -269,8 +270,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   SettingsRow(
                     label: l.redoSetup,
                     onTap: () {
-                      Navigator.of(context).popUntil((r) => r.isFirst);
+                      // Restart first: once this page is popped its ref can no longer be used.
                       ref.read(onboardingDoneProvider.notifier).restart();
+                      Navigator.of(context).popUntil((r) => r.isFirst);
                     },
                   ),
                   SettingsRow(

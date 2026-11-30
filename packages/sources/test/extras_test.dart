@@ -150,4 +150,17 @@ void main() {
     expect(x.inTheNews.single, 'The National Party wins.');
     expect((x.picture!.artist, x.picture!.license), ('Jane Doe', 'CC BY-SA 4.0'));
   });
+
+  test('painting of the day: public domain, the IIIF image of the work', () async {
+    final art = await ArtInstitutePaintings(MockClient((req) async {
+      expect(req.url.queryParameters['query[bool][must][][term][is_public_domain]'], 'true');
+      return jsonResponse({
+        'data': [
+          {'id': 1, 'title': 'Wheat Field', 'artist_title': 'Vincent van Gogh', 'image_id': 'abc', 'date_display': '1889'},
+        ],
+      });
+    })).forDay(DateTime(2026, 11, 30));
+    expect(art!.image.toString(), 'https://www.artic.edu/iiif/2/abc/full/600,/0/default.jpg');
+    expect(art.artist, 'Vincent van Gogh');
+  });
 }

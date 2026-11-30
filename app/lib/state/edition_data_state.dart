@@ -91,7 +91,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
 
   final firstPlace = settings.places.firstOrNull;
   final wikiExtras = safe(
-    wantWiki && (extras.wikiMostRead || extras.wikiNews || extras.wikiPicture),
+    (wantWiki && (extras.wikiMostRead || extras.wikiNews || extras.wikiPicture)) || extras.cover == 'commons',
     () => wiki.extras(settings.onThisDayLanguage, start),
     const WikipediaExtras(),
   );
@@ -124,14 +124,22 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final tw = await tomorrowWeather;
   final we = await wikiExtras;
   final pic = we.picture;
-  final picture = !extras.wikiPicture || pic == null
-      ? null
-      : await safe<PrintPicture?>(true, () async {
-          final res = await ref.read(httpClientProvider).get(pic.image, headers: {'User-Agent': 'Chronicles/1.0 (personal thermal printout)'});
-          if (res.statusCode != 200) return null;
-          final credit = [if (pic.artist.isNotEmpty) pic.artist, if (pic.license.isNotEmpty) pic.license, 'Wikimedia Commons'].join(' · ');
-          return decodePicture(res.bodyBytes, caption: pic.description, credit: credit);
-        }, null);
+  Future<PrintPicture?> download(Uri url, String caption, String credit) => safe<PrintPicture?>(true, () async {
+        final res = await ref.read(httpClientProvider).get(url, headers: {'User-Agent': 'Chronicles/1.0 (personal thermal printout)'});
+        if (res.statusCode != 200) return null;
+        return decodePicture(res.bodyBytes, caption: caption, credit: credit);
+      }, null);
+  String commonsCredit(PictureOfTheDay p) => [if (p.artist.isNotEmpty) p.artist, if (p.license.isNotEmpty) p.license, 'Wikimedia Commons'].join(' · ');
+  // The picture of the day goes either on the cover or in the Wikipedia block, not both.
+  final picture = !extras.wikiPicture || extras.cover == 'commons' || pic == null ? null : await download(pic.image, pic.description, commonsCredit(pic));
+  final coverPicture = switch (extras.cover) {
+    'commons' when pic != null => await download(pic.image, pic.description, commonsCredit(pic)),
+    'painting' => await safe(true, () async {
+        final art = await ref.read(paintingsSourceProvider).forDay(start);
+        return art == null ? null : await download(art.image, [art.title, art.artist, art.date].where((x) => x.isNotEmpty).join(' · '), 'Art Institute of Chicago · CC0');
+      }, null),
+    _ => null,
+  };
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   return EditionData(
     date: day,
@@ -161,11 +169,14 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     rates: await rates,
     strikes: await strikes,
     headline: extras.headline,
+    skyPicture: extras.cover == 'sky',
+    coverPicture: coverPicture,
     noteLines: enabled.contains(Blocks.notes.id) ? extras.noteLines : 0,
     riddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day, language: settings.receiptLanguage) : null,
     previousRiddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage) : null,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
+      if (coverPicture != null && extras.cover == 'painting') 'Art Institute of Chicago',
       ...{for (final s in n) for (final i in s.items) i.source},
       if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty) 'Wikipedia',
       if (await air != null) 'CAMS',

@@ -218,3 +218,37 @@ List<Strike> parseStrikes(String xml) {
   }
   return out..sort((a, b) => a.start.compareTo(b.start));
 }
+
+// ---------------------------------------------------------------------------------
+// A painting a day (Art Institute of Chicago, public-domain works, CC0 images, no key).
+
+class ArtInstitutePaintings {
+  ArtInstitutePaintings(this.client);
+  final http.Client client;
+  static const _total = 2000;
+
+  /// The same painting for everybody on the same day.
+  Future<({Uri image, String title, String artist, String date})?> forDay(DateTime day) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final page = 1 + (stableHash('painting-${isoDate(day)}-$attempt') % _total);
+      final uri = Uri.parse('https://api.artic.edu/api/v1/artworks/search').replace(queryParameters: {
+        'query[bool][must][][term][is_public_domain]': 'true',
+        'query[bool][must][][term][artwork_type_id]': '1',
+        'fields': 'id,title,artist_title,image_id,date_display',
+        'limit': '1',
+        'page': '$page',
+      });
+      final json = await fetchJson(client, uri, 'paintings');
+      final item = ((json['data'] as List?) ?? const []).cast<Map<String, Object?>>().firstOrNull;
+      final imageId = item?['image_id'] as String?;
+      if (item == null || imageId == null) continue;
+      return (
+        image: Uri.parse('https://www.artic.edu/iiif/2/$imageId/full/600,/0/default.jpg'),
+        title: (item['title'] ?? '') as String,
+        artist: (item['artist_title'] ?? '') as String,
+        date: (item['date_display'] ?? '') as String,
+      );
+    }
+    return null;
+  }
+}

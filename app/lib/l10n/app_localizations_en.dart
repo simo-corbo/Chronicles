@@ -1074,4 +1074,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelHard => 'Hard';
+
+  @override
+  String get coverLabel => 'Cover';
+
+  @override
+  String get coverSky => 'Weather in dots';
+
+  @override
+  String get coverCommons => 'Picture of the day';
+
+  @override
+  String get coverPainting => 'A painting';
+
+  @override
+  String get coverNone => 'None';
+
+  @override
+  String get coverNote =>
+      'Under the day\'s headline. The photo comes from Wikimedia Commons, paintings from the Art Institute of Chicago (public domain).';
+
+  @override
+  String get obCoverTitle => 'What goes on the cover?';
+
+  @override
+  String get obCoverBody =>
+      'Under the day\'s headline: the weather drawn in dots, the picture of the day or a painting. Change it whenever you like.';
 }

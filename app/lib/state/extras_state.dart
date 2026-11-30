@@ -37,6 +37,7 @@ class ExtrasSettings {
   const ExtrasSettings({
     this.customFeeds = const [],
     this.headline = true,
+    this.cover = 'sky',
     this.noteLines = 5,
     this.wikiMostRead = true,
     this.wikiNews = true,
@@ -59,6 +60,10 @@ class ExtrasSettings {
 
   /// The day's headline under the masthead.
   final bool headline;
+
+  /// The picture under the headline: `sky` (the day's weather as dots), `commons`
+  /// (Wikimedia Commons picture of the day), `painting` (public-domain painting), `none`.
+  final String cover;
 
   /// Ruled lines of the handwritten notes block.
   final int noteLines;
@@ -93,6 +98,7 @@ class ExtrasSettings {
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
+    String? cover,
     int? noteLines,
     bool? wikiMostRead,
     bool? wikiNews,
@@ -113,6 +119,7 @@ class ExtrasSettings {
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
         headline: headline ?? this.headline,
+        cover: cover ?? this.cover,
         noteLines: noteLines ?? this.noteLines,
         wikiMostRead: wikiMostRead ?? this.wikiMostRead,
         wikiNews: wikiNews ?? this.wikiNews,
@@ -134,6 +141,7 @@ class ExtrasSettings {
   Map<String, Object?> toJson() => {
         'customFeeds': [for (final f in customFeeds) f.toJson()],
         'headline': headline,
+        'cover': cover,
         'noteLines': noteLines,
         'wikiMostRead': wikiMostRead,
         'wikiNews': wikiNews,
@@ -158,6 +166,7 @@ class ExtrasSettings {
     return ExtrasSettings(
       customFeeds: [for (final m in maps('customFeeds')) CustomFeed.fromJson(m)],
       headline: j['headline'] as bool? ?? d.headline,
+      cover: j['cover'] as String? ?? d.cover,
       noteLines: j['noteLines'] as int? ?? d.noteLines,
       wikiMostRead: j['wikiMostRead'] as bool? ?? d.wikiMostRead,
       wikiNews: j['wikiNews'] as bool? ?? d.wikiNews,

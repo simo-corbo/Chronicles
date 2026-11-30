@@ -32,6 +32,8 @@ class EditionData {
     this.rates,
     this.strikes = const [],
     this.headline = false,
+    this.skyPicture = false,
+    this.coverPicture,
     this.noteLines = 0,
     this.wordSearch,
     this.maze,
@@ -87,6 +89,12 @@ class EditionData {
 
   /// Whether the day's headline is printed under the masthead (see headline.dart).
   final bool headline;
+
+  /// Whether the day's sky is drawn as a halftone picture under the headline.
+  final bool skyPicture;
+
+  /// A photo or a painting under the headline instead of the sky (see `cover`).
+  final PrintPicture? coverPicture;
 
   /// Ruled lines for handwritten notes; 0 = no notes block.
   final int noteLines;

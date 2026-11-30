@@ -57,6 +57,7 @@ class GamesScreen extends ConsumerWidget {
                       if (x == g ? on : e.rotation.contains(x)) x,
                   ])),
             ),
+        if (ref.watch(extrasProvider).game == 'sudoku' || (ref.watch(extrasProvider).game == 'rotate' && ref.watch(extrasProvider).rotation.contains('sudoku')))
         SettingsRow(
           label: l.sudokuDifficulty,
           value: levelName(l, ref.watch(extrasProvider).sudokuLevel),

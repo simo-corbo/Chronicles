@@ -83,7 +83,7 @@ List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) => switch
 
 /// A tabloid: the title reversed out of a black band, an all-caps headline, a big sky.
 List<ReceiptPart> _tabloidFront(EditionData data, ReceiptContext ctx) {
-  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  final s = ctx.strings, d = data.date;
   ReceiptPart variant({required bool cover}) {
     final b = ctx.builder()..gap(4);
     const white = Color(0xFFFFFFFF);
@@ -110,16 +110,36 @@ List<ReceiptPart> _tabloidFront(EditionData data, ReceiptContext ctx) {
         ..gap(4);
       if (h.dek.isNotEmpty) b.text(h.dek, b.bodyStyle(b.type.small + 2, 600), maxLines: 3);
     }
-    if (cover && w != null) {
-      final top = b.y + 8, height = 120 * b.type.width / 384;
-      b
-        ..halftone(Rect.fromLTWH(0, top, b.width.toDouble(), height), Skies.forCode(w.code), pitch: 8)
-        ..y = top + height + 2;
-    }
+    if (cover) _drawCover(b, data, s, skyHeight: 120 * b.type.width / 384, pitch: 8, fullBleed: true);
     return b.finish(bottomGap: 10);
   }
 
   return [variant(cover: true), variant(cover: false)];
+}
+
+
+/// The cover under the headline: a dithered photo or painting, or the sky as dots.
+/// Returns false when there is none.
+bool _drawCover(ReceiptBuilder b, EditionData data, ReceiptStrings s, {required double skyHeight, double pitch = 6, bool fullBleed = false, String? figure}) {
+  final pic = data.coverPicture, w = data.weather.firstOrNull;
+  final left = fullBleed ? 0.0 : b.type.margin.roundToDouble(), width = fullBleed ? b.width : b.type.contentWidth.round();
+  if (pic != null) {
+    b.y = (b.y + 10).roundToDouble();
+    b.y += drawPicture(b.canvas, pic, left, b.y, width);
+    b
+      ..gap(3)
+      ..text(figure == null ? pic.caption : '$figure: ${pic.caption}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), maxLines: 2, align: figure == null ? TextAlign.left : TextAlign.center)
+      ..text(pic.credit, b.bodyStyle(b.type.small), maxLines: 1, align: figure == null ? TextAlign.left : TextAlign.center);
+    return true;
+  }
+  if (!data.skyPicture || w == null) return false;
+  final top = b.y + 10;
+  b
+    ..halftone(Rect.fromLTWH(left, top, width.toDouble(), skyHeight), Skies.forCode(w.code), pitch: pitch)
+    ..y = top + skyHeight + 3
+    ..text(figure == null ? '${s.weatherName(w.code)} · ${w.place.name}' : '$figure: ${s.weatherName(w.code)}, ${w.place.name}, ${w.maxTemperature}° / ${w.minTemperature}°.',
+        b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: figure == null ? TextAlign.right : TextAlign.center);
+  return true;
 }
 
 String _dateLine(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}';
@@ -166,13 +186,7 @@ List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
           ..text(h.dek, b.bodyStyle(b.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
       }
     }
-    if (cover && ctx.template.cover && w != null) {
-      final top = b.y + 10, height = 96 * b.type.width / 384;
-      b
-        ..halftone(Rect.fromLTWH(m, top, b.type.contentWidth, height), Skies.forCode(w.code))
-        ..y = top + height + 3
-        ..text('${s.weatherName(w.code)} · ${w.place.name}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.right);
-    }
+    if (cover && ctx.template.cover) _drawCover(b, data, s, skyHeight: 96 * b.type.width / 384);
     return b.finish(bottomGap: 10);
   }
 
@@ -182,7 +196,7 @@ List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
 /// A scientific article: journal line, the headline as the title, the reader as author,
 /// an abstract, the sky as Figure 1.
 List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
-  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  final s = ctx.strings, d = data.date;
   ReceiptPart variant({required bool figure}) {
     final b = ctx.builder()..gap(6);
     b
@@ -202,13 +216,7 @@ List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
         ..gap(4)
         ..text(h.dek, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.justify, maxLines: 4);
     }
-    if (figure && w != null) {
-      final top = b.y + 12, height = 80 * b.type.width / 384;
-      b
-        ..halftone(Rect.fromLTWH(b.type.margin + 20, top, b.type.contentWidth - 40, height), Skies.forCode(w.code), pitch: 5)
-        ..y = top + height + 4
-        ..text('${s['figure']} 1: ${s.weatherName(w.code)}, ${w.place.name}, ${w.maxTemperature}° / ${w.minTemperature}°.', b.bodyStyle(b.type.small), align: TextAlign.center);
-    }
+    if (figure) _drawCover(b, data, s, skyHeight: 80 * b.type.width / 384, pitch: 5, figure: '${s['figure']} 1');
     return b.finish(bottomGap: 8);
   }
 

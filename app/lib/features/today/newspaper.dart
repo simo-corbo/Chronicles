@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
@@ -21,7 +22,13 @@ class NewspaperFront extends StatelessWidget {
     this.news = const [],
     this.agendaLabel = 'AGENDA',
     this.newsLabel = 'NOTIZIE',
+    this.photo,
+    this.showSky = true,
   });
+
+  /// The cover photo or painting (shown in grey); otherwise the sky as dots.
+  final Uint8List? photo;
+  final bool showSky;
 
   final double width;
   final String masthead;
@@ -84,7 +91,16 @@ class NewspaperFront extends StatelessWidget {
         SizedBox(height: 5 * k),
         Text(dek, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: serif(10.5, weight: FontWeight.w400, style: FontStyle.italic, color: soft).copyWith(height: 1.3)),
         SizedBox(height: 8 * k),
-        SizedBox(height: 82 * k, child: Halftone(density: Skies.forCode(weatherCode ?? 0), pitch: 5 * k)),
+        if (photo != null)
+          SizedBox(
+            height: 82 * k,
+            child: ColorFiltered(
+              colorFilter: const ColorFilter.matrix([0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0, 0, 0, 1, 0]),
+              child: Image.memory(photo!, fit: BoxFit.cover, gaplessPlayback: true),
+            ),
+          )
+        else if (showSky)
+          SizedBox(height: 82 * k, child: Halftone(density: Skies.forCode(weatherCode ?? 0), pitch: 5 * k)),
         if (agenda.isNotEmpty) ...[
           section(agendaLabel),
           for (final (time, what) in agenda.take(2))

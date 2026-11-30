@@ -19,9 +19,10 @@ import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/sources_state.dart';
 import '../settings/account_sheet.dart';
+import '../settings/extras_sheets.dart' show CoverPicker;
 import '../settings/printers_sheet.dart';
 
-enum _Step { welcome, name, agenda, accounts, weather, printer, ready }
+enum _Step { welcome, name, cover, agenda, accounts, weather, printer, ready }
 
 /// First run, on the desk: each step brings the camera to its object (the paper for
 /// the name, the calendar, the window for the weather, the printer), the words and the
@@ -53,7 +54,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   static DeskItem? _focus(_Step s) => switch (s) {
         _Step.welcome || _Step.ready => null,
-        _Step.name => DeskItem.paper,
+        _Step.name || _Step.cover => DeskItem.paper,
         _Step.agenda => DeskItem.calendar,
         _Step.accounts => DeskItem.phone,
         _Step.weather => DeskItem.window,
@@ -206,6 +207,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               ),
             ),
           ),
+        _Step.cover => _Panel(kicker: l.coverLabel, title: l.obCoverTitle, body: l.obCoverBody, primary: l.obNext, onPrimary: _next, child: const CoverPicker(compact: true)),
         _Step.agenda => _AgendaPanel(onNext: _next, onBack: _back),
         _Step.accounts => _AccountsPanel(onNext: _next, onBack: _back),
         _Step.weather => _WeatherPanel(onNext: _next, onBack: _back),

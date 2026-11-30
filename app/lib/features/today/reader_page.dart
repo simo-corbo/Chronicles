@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../receipt/edition_data.dart';
+import '../../receipt/template.dart';
+import '../../state/extras_state.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/settings_state.dart';
@@ -45,7 +47,7 @@ class ReaderPage extends ConsumerWidget {
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                 : Padding(
                     padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                    child: EditionPage(data: data, strings: ReceiptStrings.of(settings.receiptLanguage), blocks: blocks, bottomPadding: 120),
+                    child: EditionPage(data: data, strings: ReceiptStrings.of(settings.receiptLanguage), blocks: blocks, bottomPadding: 120, template: Templates.byId(ref.watch(extrasProvider).receiptStyle)),
                   ),
           ),
         ]),

@@ -99,6 +99,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avanti'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Un quadro'));
+    await tester.tap(find.text('Un quadro'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Avanti'));
+    await tester.tap(find.text('Avanti'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Non ora'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Avanti'));
