@@ -57,6 +57,9 @@ class _RootState extends ConsumerState<_Root> {
   void initState() {
     super.initState();
     _lifecycle;
+    // Debug: a setup step opened at launch is a setup in progress, so finishing it
+    // always counts as a change.
+    if (devStart.startsWith('ob')) Future.microtask(() => ref.read(onboardingDoneProvider.notifier).restart());
   }
 
   @override
