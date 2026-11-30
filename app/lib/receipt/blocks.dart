@@ -45,6 +45,7 @@ const Map<String, BlockRenderer> blockRenderers = {
   'countdowns': renderCountdowns,
   'notes': renderNotes,
   'riddle': renderRiddle,
+  'curiosities': renderCuriosities,
   'bins': renderBins,
   'rates': renderRates,
   'strikes': renderStrikes,
@@ -426,8 +427,13 @@ List<ReceiptPart> renderRiddle(EditionData data, ReceiptContext ctx) {
   if (r == null) return const [];
   final s = ctx.strings;
   ReceiptPart variant({required bool answer}) {
-    final b = ctx.builder()..section(s['riddle']);
+    final b = ctx.builder()..section(s['riddle'], right: r.source ?? '');
     b.text(r.question, b.headlineStyle(b.type.body + 2), maxLines: 5);
+    for (final (i, c) in r.choices.indexed) {
+      b
+        ..gap(3)
+        ..columns('${String.fromCharCode(65 + i)})', b.bodyStyle(b.type.body, 700), 34, c, b.bodyStyle(), maxLines: 2);
+    }
     final y = data.previousRiddle;
     if (answer && y != null) {
       b
@@ -438,6 +444,23 @@ List<ReceiptPart> renderRiddle(EditionData data, ReceiptContext ctx) {
   }
 
   return [variant(answer: true), variant(answer: false)];
+}
+
+/// "Did you know…": short facts from Wikipedia's main page (in English).
+List<ReceiptPart> renderCuriosities(EditionData data, ReceiptContext ctx) {
+  if (data.didYouKnow.isEmpty) return const [];
+  final s = ctx.strings;
+  ReceiptPart variant(int max) {
+    final b = ctx.builder()..section(s['curiosities'], right: s['inEnglish']);
+    for (final fact in data.didYouKnow.take(max)) {
+      b
+        ..text(fact, b.bodyStyle(b.type.small + 2), maxLines: 4)
+        ..gap(5);
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(3), if (data.didYouKnow.length > 1) variant(1)];
 }
 
 /// Blank ruled lines for notes written with a pen on the paper.

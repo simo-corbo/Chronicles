@@ -75,6 +75,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
       'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s, st),
       'notes' => data.noteLines <= 0 ? null : _notes(data, s, st),
       'riddle' => data.riddle == null ? null : _riddle(data, s, st),
+      'curiosities' => data.didYouKnow.isEmpty ? null : _curiosities(data, s, st),
       'bins' => data.bins.isEmpty ? null : _bins(data, s, st),
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s, st),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s, st),
@@ -535,13 +536,23 @@ Widget _countdowns(EditionData data, ReceiptStrings s, PaperStyle st) => Column(
     ]);
 
 Widget _riddle(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _section(st, s['riddle']),
+      _section(st, s['riddle'], right: data.riddle!.source),
       Text(data.riddle!.question, style: st.head(15.5)),
+      for (final (i, c) in data.riddle!.choices.indexed)
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text('${String.fromCharCode(65 + i)})  $c', style: st.body(12.5)),
+        ),
       if (data.previousRiddle != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: st.body(12).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
         ),
+    ]);
+
+Widget _curiosities(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['curiosities'], right: s['inEnglish']),
+      for (final fact in data.didYouKnow.take(3)) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(fact, style: st.body(12.5))),
     ]);
 
 Widget _notes(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

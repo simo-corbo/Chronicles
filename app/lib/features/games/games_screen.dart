@@ -51,6 +51,17 @@ class GamesScreen extends ConsumerWidget {
         ),
         const _GameCards(),
         const SizedBox(height: 8),
+        SettingsRow(
+          label: l.riddleSourceLabel,
+          value: riddleSourceName(l, ref.watch(extrasProvider).riddleSource),
+          onTap: () async {
+            final v = await showSheet<String>(
+              context,
+              ChoiceSheet(title: l.riddleSourceLabel, choices: [for (final x in const ['mixed', 'riddles', 'quiz']) (x, riddleSourceName(l, x))], selected: ref.read(extrasProvider).riddleSource),
+            );
+            if (v != null) ref.read(extrasProvider.notifier).update((e) => e.copyWith(riddleSource: v));
+          },
+        ),
         if (ref.watch(extrasProvider).game == 'sudoku' || (ref.watch(extrasProvider).game == 'rotate' && ref.watch(extrasProvider).rotation.contains('sudoku')))
         SettingsRow(
           label: l.sudokuDifficulty,
@@ -332,7 +343,7 @@ class _GameCards extends ConsumerWidget {
     void choose(String g) => ref.read(extrasProvider.notifier).update((e) => rotating
         ? e.copyWith(rotation: [for (final x in const ['sudoku', 'wordsearch', 'maze']) if (x == g ? !e.rotation.contains(g) : e.rotation.contains(x)) x])
         : e.copyWith(game: g));
-    final riddle = Riddles.forDay(day, language: language);
+    final riddle = Riddles.forDay(day, language: language, source: RiddleSource.values.byName(extras.riddleSource));
     Widget preview(String g) => switch (g) {
           'sudoku' => Container(color: Colors.white, child: SudokuGrid(puzzle: ref.watch(dailySudokuProvider).puzzle)),
           'wordsearch' => WordSearchView(puzzle: WordSearch.forDay(day, language: language)),
@@ -389,3 +400,9 @@ class _GameCards extends ConsumerWidget {
     ]);
   }
 }
+
+String riddleSourceName(AppLocalizations l, String id) => switch (id) {
+      'riddles' => l.riddleSourceRiddles,
+      'quiz' => l.riddleSourceQuiz,
+      _ => l.riddleSourceMixed,
+    };

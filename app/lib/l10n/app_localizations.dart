@@ -2137,6 +2137,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ordina e scegli i blocchi'**
   String get reorderBlocks;
+
+  /// No description provided for @blockCuriosities.
+  ///
+  /// In it, this message translates to:
+  /// **'Lo sapevi che…'**
+  String get blockCuriosities;
+
+  /// No description provided for @detailCuriosities.
+  ///
+  /// In it, this message translates to:
+  /// **'Curiosità da Wikipedia, in inglese'**
+  String get detailCuriosities;
+
+  /// No description provided for @riddleSourceLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Enigmi'**
+  String get riddleSourceLabel;
+
+  /// No description provided for @riddleSourceMixed.
+  ///
+  /// In it, this message translates to:
+  /// **'Misti'**
+  String get riddleSourceMixed;
+
+  /// No description provided for @riddleSourceRiddles.
+  ///
+  /// In it, this message translates to:
+  /// **'Indovinelli'**
+  String get riddleSourceRiddles;
+
+  /// No description provided for @riddleSourceQuiz.
+  ///
+  /// In it, this message translates to:
+  /// **'Quiz (inglese)'**
+  String get riddleSourceQuiz;
 }
 
 class _AppLocalizationsDelegate

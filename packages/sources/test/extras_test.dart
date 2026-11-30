@@ -137,6 +137,7 @@ void main() {
           ],
         },
         'news': [{'story': '<!--Nov 27-->The <a href="x">National Party</a> wins.'}],
+        'dyk': [{'text': '... that the gravesite of a dance caller was marked by timothy grass?'}],
         'image': {
           'thumbnail': {'source': 'https://upload.example/p.jpg'},
           'description': {'text': 'Black poplar at sunset'},
@@ -149,6 +150,7 @@ void main() {
     expect(x.mostRead, ['Coppa Davis']);
     expect(x.inTheNews.single, 'The National Party wins.');
     expect((x.picture!.artist, x.picture!.license), ('Jane Doe', 'CC BY-SA 4.0'));
+    expect(await wiki.didYouKnow(DateTime(2026, 11, 30)), ['…that the gravesite of a dance caller was marked by timothy grass?']);
   });
 
   test('painting of the day: public domain, the IIIF image of the work', () async {

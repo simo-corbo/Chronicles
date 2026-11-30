@@ -37,7 +37,8 @@ Built for a small office (and for anyone with a 58 or 80 mm thermal printer). Fl
 | Exchange rates | ECB reference rates via [Frankfurter](https://frankfurter.dev) | |
 | Countdowns, bins, handwritten notes | set in the app | notes are blank ruled lines, to write on with a pen |
 | Games | generated on the phone from the date | sudoku (3 levels), word search, maze, in turn or fixed |
-| Riddle of the day | bundled list | the same for everybody, answer in the next edition |
+| Riddle of the day | riddles written for the app, and a quiz from the [Open Trivia Database](https://opentdb.com) (CC BY-SA 4.0, bundled) | the same for everybody, answer in the next edition |
+| Did you know… | Wikipedia main page (English) | |
 
 No accounts, keys or servers are needed for any of the above.
 
@@ -88,5 +89,7 @@ Optional: Google and Microsoft sign-in need your own OAuth client ids, see [docs
 ## Credits
 
 Made with love by Simone Corbo.
+
+Quiz questions: Open Trivia Database, CC BY-SA 4.0 (see `packages/games/lib/src/data/NOTICE.md`). Paintings: Art Institute of Chicago, CC0.
 
 Fonts: Inter, Source Serif 4, Playfair Display, Oswald, UnifrakturMaguntia (SIL Open Font License, see `app/assets/fonts/OFL.txt`).

@@ -1,22 +1,54 @@
+import 'data/opentdb.dart';
 import 'seeded_random.dart';
 
 /// A question with a short answer, printed today and answered in tomorrow's edition.
+/// Quiz questions also carry their choices (A–D) and their source, for the credits.
 class Riddle {
-  const Riddle(this.question, this.answer);
+  const Riddle(this.question, this.answer, {this.choices = const [], this.source});
   final String question;
   final String answer;
+  final List<String> choices;
+  final String? source;
+}
+
+/// Where the riddle of the day comes from.
+enum RiddleSource {
+  /// Riddles and questions written for the app (Italian and English).
+  riddles,
+
+  /// Multiple-choice quiz from the Open Trivia Database (English).
+  quiz,
+
+  /// One day each.
+  mixed,
 }
 
 /// The riddle of the day: the same for everybody on the same day (no salt), in a
 /// fixed shuffled order so that none repeats before the list is over.
 abstract final class Riddles {
-  static Riddle forDay(DateTime day, {String language = 'it'}) {
-    final list = language == 'it' ? _it : _en;
+  static Riddle forDay(DateTime day, {String language = 'it', RiddleSource source = RiddleSource.riddles}) {
     final index = DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026)).inDays;
+    final quiz = source == RiddleSource.quiz || (source == RiddleSource.mixed && index.isOdd);
+    if (quiz) return _quiz(source == RiddleSource.mixed ? index ~/ 2 : index);
+    final list = language == 'it' ? _it : _en;
     final cycle = index ~/ list.length;
     final order = List<int>.generate(list.length, (i) => i);
     SeededRandom.fromString('chronicles-riddles-$language-$cycle').shuffle(order);
     return list[order[index % list.length]];
+  }
+
+  /// The [n]-th question of a shuffled cycle through the quiz database, with its
+  /// choices in a fixed shuffled order.
+  static Riddle _quiz(int n) {
+    final all = openTriviaQuestions;
+    final cycle = n ~/ all.length;
+    final order = List<int>.generate(all.length, (i) => i);
+    SeededRandom.fromString('chronicles-quiz-$cycle').shuffle(order);
+    final q = all[order[n % all.length]];
+    final choices = [q.answer, ...q.wrong];
+    SeededRandom.fromString('chronicles-quiz-choices-$n').shuffle(choices);
+    final letter = String.fromCharCode(65 + choices.indexOf(q.answer));
+    return Riddle(q.question, '$letter, ${q.answer}.', choices: choices, source: 'Open Trivia DB');
   }
 
   static const _it = [

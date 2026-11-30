@@ -601,5 +601,11 @@
   "riddleTomorrow": "La risposta, domani sulla carta.",
   "gamesRotationHint": "Tocca un gioco per metterlo o toglierlo dalla rotazione.",
   "gamesFixedHint": "Tocca un gioco per stamparlo ogni giorno.",
-  "reorderBlocks": "Ordina e scegli i blocchi"
+  "reorderBlocks": "Ordina e scegli i blocchi",
+  "blockCuriosities": "Lo sapevi che…",
+  "detailCuriosities": "Curiosità da Wikipedia, in inglese",
+  "riddleSourceLabel": "Enigmi",
+  "riddleSourceMixed": "Misti",
+  "riddleSourceRiddles": "Indovinelli",
+  "riddleSourceQuiz": "Quiz (inglese)"
 }

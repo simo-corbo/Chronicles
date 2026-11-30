@@ -39,4 +39,16 @@ void main() {
     final seen = {for (var i = 0; i < 17; i++) Riddles.forDay(DateTime(2026).add(Duration(days: i)), language: 'en').question};
     expect(seen.length, 17);
   });
+
+  test('quiz of the day: four choices, the answer is one of them, the same for everybody', () {
+    final q = Riddles.forDay(day, source: RiddleSource.quiz);
+    expect(q.choices.length, 4);
+    expect(q.source, 'Open Trivia DB');
+    final letter = q.answer[0];
+    expect(q.answer, contains(q.choices['ABCD'.indexOf(letter)]));
+    expect(Riddles.forDay(day, source: RiddleSource.quiz).question, q.question);
+    // Mixed: riddles and quiz on alternate days.
+    final kinds = {for (var i = 0; i < 4; i++) Riddles.forDay(day.add(Duration(days: i)), source: RiddleSource.mixed).choices.isEmpty};
+    expect(kinds, {true, false});
+  });
 }

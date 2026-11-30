@@ -1131,4 +1131,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reorderBlocks => 'Order and choose the blocks';
+
+  @override
+  String get blockCuriosities => 'Did you know…';
+
+  @override
+  String get detailCuriosities => 'Facts from Wikipedia';
+
+  @override
+  String get riddleSourceLabel => 'Riddles';
+
+  @override
+  String get riddleSourceMixed => 'Mixed';
+
+  @override
+  String get riddleSourceRiddles => 'Riddles';
+
+  @override
+  String get riddleSourceQuiz => 'Quiz';
 }

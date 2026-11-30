@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Riddle of the day: source chosen in Giochi (mixed, riddles, quiz). The quiz is 376 multiple-choice questions from the Open Trivia Database (CC BY-SA 4.0), bundled by `tools/fetch_trivia.py`, printed with choices A–D, the answer in the next edition, credited in the footer. New block "Lo sapevi che…": Wikipedia's "Did you know…" (English).
 - Fixes: "Rifai la configurazione iniziale" now restarts the setup; sudoku difficulty only shown when the sudoku can be printed; the page on the phone follows the chosen template (masthead, fonts, section headers, numbering); sections numbered as they appear.
 - Cover under the headline, chosen in settings and in the setup: weather in dots, Wikimedia Commons picture of the day, a public-domain painting (Art Institute of Chicago, CC0), none. Printed dithered, shown in grey on the page and on the home paper.
 - Visual previews: template picker with today's page laid out by each template; the template in use and the edition as a receipt strip in settings; cover tiles; game cards with today's sudoku, word search, maze and riddle.

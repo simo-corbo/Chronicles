@@ -54,6 +54,7 @@ class ExtrasSettings {
     this.game = 'rotate',
     this.sudokuLevel = 'medium',
     this.rotation = const ['sudoku', 'wordsearch', 'maze'],
+    this.riddleSource = 'mixed',
   });
 
   final List<CustomFeed> customFeeds;
@@ -95,6 +96,9 @@ class ExtrasSettings {
   /// Games that take turns when [game] is `rotate`.
   final List<String> rotation;
 
+  /// `riddles`, `quiz` (Open Trivia DB, English) or `mixed`.
+  final String riddleSource;
+
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
@@ -115,6 +119,7 @@ class ExtrasSettings {
     String? game,
     String? sudokuLevel,
     List<String>? rotation,
+    String? riddleSource,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -136,6 +141,7 @@ class ExtrasSettings {
         game: game ?? this.game,
         sudokuLevel: sudokuLevel ?? this.sudokuLevel,
         rotation: rotation ?? this.rotation,
+        riddleSource: riddleSource ?? this.riddleSource,
       );
 
   Map<String, Object?> toJson() => {
@@ -158,6 +164,7 @@ class ExtrasSettings {
         'game': game,
         'sudokuLevel': sudokuLevel,
         'rotation': rotation,
+        'riddleSource': riddleSource,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -183,6 +190,7 @@ class ExtrasSettings {
       game: j['game'] as String? ?? d.game,
       sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,
       rotation: (j['rotation'] as List?)?.cast<String>() ?? d.rotation,
+      riddleSource: j['riddleSource'] as String? ?? d.riddleSource,
     );
   }
 }

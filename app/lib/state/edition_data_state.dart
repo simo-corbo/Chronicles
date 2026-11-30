@@ -111,6 +111,10 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <Strike>[],
   );
 
+  final didYouKnow = safe(enabled.contains(Blocks.curiosities.id), () => wiki.didYouKnow(start), <String>[]);
+  final riddleSource = RiddleSource.values.byName(const {'riddles', 'quiz', 'mixed'}.contains(extras.riddleSource) ? extras.riddleSource : 'mixed');
+  final riddle = enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day, language: settings.receiptLanguage, source: riddleSource) : null;
+
   final mail = safe(
     enabled.contains(Blocks.mail.id),
     () async => [
@@ -172,13 +176,15 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     skyPicture: extras.cover == 'sky',
     coverPicture: coverPicture,
     noteLines: enabled.contains(Blocks.notes.id) ? extras.noteLines : 0,
-    riddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day, language: settings.receiptLanguage) : null,
-    previousRiddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage) : null,
+    riddle: riddle,
+    previousRiddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage, source: riddleSource) : null,
+    didYouKnow: await didYouKnow,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       if (coverPicture != null && extras.cover == 'painting') 'Art Institute of Chicago',
+      ?riddle?.source,
       ...{for (final s in n) for (final i in s.items) i.source},
-      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty) 'Wikipedia',
+      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await didYouKnow).isNotEmpty) 'Wikipedia',
       if (await air != null) 'CAMS',
       if (await rates != null) 'BCE',
       if ((await strikes).isNotEmpty) 'MIT',

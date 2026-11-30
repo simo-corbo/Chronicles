@@ -339,5 +339,11 @@
   "riddleTomorrow": "The answer, tomorrow on paper.",
   "gamesRotationHint": "Tap a game to add it to the rotation or take it out.",
   "gamesFixedHint": "Tap a game to print it every day.",
-  "reorderBlocks": "Order and choose the blocks"
+  "reorderBlocks": "Order and choose the blocks",
+  "blockCuriosities": "Did you know…",
+  "detailCuriosities": "Facts from Wikipedia",
+  "riddleSourceLabel": "Riddles",
+  "riddleSourceMixed": "Mixed",
+  "riddleSourceRiddles": "Riddles",
+  "riddleSourceQuiz": "Quiz"
 }

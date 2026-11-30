@@ -38,6 +38,9 @@ abstract interface class WikipediaSource {
   Future<List<HistoricalEvent>> onThisDay(String language, DateTime day, {int count = 2});
   Future<WikipediaExtras> extras(String language, DateTime day, {int mostRead = 5});
 
+  /// "Did you know…" hooks of the day (English Wikipedia only), without the leading "...".
+  Future<List<String>> didYouKnow(DateTime day, {int count = 3});
+
 }
 
 /// Plain text from the feed's HTML snippets.
@@ -129,6 +132,16 @@ class WikimediaFeed implements WikipediaSource {
               license: ((image['license'] as Map?)?['type'] ?? '') as String,
             ),
     );
+  }
+
+  @override
+  Future<List<String>> didYouKnow(DateTime day, {int count = 3}) async {
+    final uri = Uri.parse('https://api.wikimedia.org/feed/v1/wikipedia/en/featured/${day.year}/${_two(day.month)}/${_two(day.day)}');
+    final json = await fetchJson(client, uri, 'wikipedia');
+    return [
+      for (final h in (json['dyk'] as List? ?? const []).cast<Map<String, Object?>>())
+        if (h['text'] is String) stripHtml(h['text']! as String).replaceFirst(RegExp(r'^\.\.\.\s*'), '…'),
+    ].take(count).toList();
   }
 
   static String _capitalise(String s) => s[0].toUpperCase() + s.substring(1);

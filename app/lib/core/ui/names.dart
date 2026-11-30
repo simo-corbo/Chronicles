@@ -17,6 +17,7 @@ extension Names on AppLocalizations {
         'countdowns' => blockCountdowns,
         'notes' => blockNotes,
         'riddle' => blockRiddle,
+        'curiosities' => blockCuriosities,
         'bins' => blockBins,
         'strikes' => blockStrikes,
         'rates' => blockRates,
