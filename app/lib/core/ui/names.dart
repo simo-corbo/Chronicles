@@ -15,6 +15,7 @@ extension Names on AppLocalizations {
         'game' => blockGame,
         'mail' => blockMail,
         'countdowns' => blockCountdowns,
+        'notes' => blockNotes,
         'bins' => blockBins,
         'strikes' => blockStrikes,
         'rates' => blockRates,

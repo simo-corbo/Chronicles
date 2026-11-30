@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tokens.dart';
 import '../../receipt/blocks.dart' show airAndMoonLines;
 import '../../receipt/edition_data.dart';
+import '../../receipt/headline.dart';
 import '../../receipt/weather_icons.dart';
 import '../games/sudoku_grid.dart';
 
@@ -37,6 +38,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s),
       'wikipedia' => data.featured == null && data.onThisDay.isEmpty && data.mostRead.isEmpty && data.picture == null ? null : _wikipedia(data, s),
       'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s),
+      'notes' => data.noteLines <= 0 ? null : _notes(data, s),
       'bins' => data.bins.isEmpty ? null : _bins(data, s),
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s),
@@ -105,6 +107,17 @@ Widget _masthead(EditionData data, ReceiptStrings s) {
     Container(height: 1, color: Paper.ink),
     const SizedBox(height: 5),
     Text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), textAlign: TextAlign.center, style: Paper.label().copyWith(fontSize: 9.5)),
+    if (data.headline) ...[
+      const SizedBox(height: 10),
+      Container(height: 1, color: Paper.ink),
+      const SizedBox(height: 8),
+      Text(buildHeadline(data, s).title, textAlign: TextAlign.center, style: Paper.head(26).copyWith(height: 1.05)),
+      if (buildHeadline(data, s).dek.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(buildHeadline(data, s).dek, textAlign: TextAlign.center, style: Paper.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+        ),
+    ],
   ]);
 }
 
@@ -334,6 +347,11 @@ Widget _countdowns(EditionData data, ReceiptStrings s) => Column(crossAxisAlignm
             Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(13))),
           ]),
         ),
+    ]);
+
+Widget _notes(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['notes']),
+      for (var i = 0; i < data.noteLines; i++) Padding(padding: const EdgeInsets.only(top: 22), child: Container(height: 1, color: Paper.rule)),
     ]);
 
 Widget _bins(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

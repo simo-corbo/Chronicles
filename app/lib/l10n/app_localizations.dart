@@ -1795,6 +1795,30 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuno'**
   String get none;
+
+  /// No description provided for @dayHeadline.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo del giorno'**
+  String get dayHeadline;
+
+  /// No description provided for @noteLines.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe per le note a mano'**
+  String get noteLines;
+
+  /// No description provided for @blockNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Note a mano'**
+  String get blockNotes;
+
+  /// No description provided for @detailNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe vuote da scrivere a penna'**
+  String get detailNotes;
 }
 
 class _AppLocalizationsDelegate

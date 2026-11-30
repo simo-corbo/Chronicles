@@ -537,5 +537,9 @@
   "feedAdd": "Aggiungi feed",
   "feedLink": "Indirizzo del feed RSS",
   "feedInvalid": "L'indirizzo non risponde con un feed RSS.",
-  "none": "Nessuno"
+  "none": "Nessuno",
+  "dayHeadline": "Titolo del giorno",
+  "noteLines": "Righe per le note a mano",
+  "blockNotes": "Note a mano",
+  "detailNotes": "Righe vuote da scrivere a penna"
 }

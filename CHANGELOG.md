@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- receipt: headline of the day under the masthead, written by fixed rules from the edition's data (countdown due, birthday, severe weather, national strike, agenda, weather), with a sub-line; no generated text. Note a mano block: blank ruled lines to write on with a pen (3–12 lines).
 - New, all without accounts or keys, fetched by the phone directly:
   - calendars by .ics link (Google "secret address", Outlook "publish", school/team calendars): recurring events, exceptions and moved occurrences; links kept in the Keychain;
   - Wikipedia: most read yesterday, "in the news" (English), picture of the day dithered for thermal paper with its credit;

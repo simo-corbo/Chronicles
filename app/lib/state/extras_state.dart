@@ -36,6 +36,8 @@ class BinRule {
 class ExtrasSettings {
   const ExtrasSettings({
     this.customFeeds = const [],
+    this.headline = true,
+    this.noteLines = 5,
     this.wikiMostRead = true,
     this.wikiNews = true,
     this.wikiPicture = false,
@@ -49,6 +51,12 @@ class ExtrasSettings {
   });
 
   final List<CustomFeed> customFeeds;
+
+  /// The day's headline under the masthead.
+  final bool headline;
+
+  /// Ruled lines of the handwritten notes block.
+  final int noteLines;
   final bool wikiMostRead;
   final bool wikiNews;
   final bool wikiPicture;
@@ -64,6 +72,8 @@ class ExtrasSettings {
 
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
+    bool? headline,
+    int? noteLines,
     bool? wikiMostRead,
     bool? wikiNews,
     bool? wikiPicture,
@@ -77,6 +87,8 @@ class ExtrasSettings {
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
+        headline: headline ?? this.headline,
+        noteLines: noteLines ?? this.noteLines,
         wikiMostRead: wikiMostRead ?? this.wikiMostRead,
         wikiNews: wikiNews ?? this.wikiNews,
         wikiPicture: wikiPicture ?? this.wikiPicture,
@@ -91,6 +103,8 @@ class ExtrasSettings {
 
   Map<String, Object?> toJson() => {
         'customFeeds': [for (final f in customFeeds) f.toJson()],
+        'headline': headline,
+        'noteLines': noteLines,
         'wikiMostRead': wikiMostRead,
         'wikiNews': wikiNews,
         'wikiPicture': wikiPicture,
@@ -108,6 +122,8 @@ class ExtrasSettings {
     List<Map<String, Object?>> maps(String key) => [for (final x in (j[key] as List? ?? const [])) (x as Map).cast<String, Object?>()];
     return ExtrasSettings(
       customFeeds: [for (final m in maps('customFeeds')) CustomFeed.fromJson(m)],
+      headline: j['headline'] as bool? ?? d.headline,
+      noteLines: j['noteLines'] as int? ?? d.noteLines,
       wikiMostRead: j['wikiMostRead'] as bool? ?? d.wikiMostRead,
       wikiNews: j['wikiNews'] as bool? ?? d.wikiNews,
       wikiPicture: j['wikiPicture'] as bool? ?? d.wikiPicture,

@@ -955,4 +955,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get none => 'Nessuno';
+
+  @override
+  String get dayHeadline => 'Titolo del giorno';
+
+  @override
+  String get noteLines => 'Righe per le note a mano';
+
+  @override
+  String get blockNotes => 'Note a mano';
+
+  @override
+  String get detailNotes => 'Righe vuote da scrivere a penna';
 }

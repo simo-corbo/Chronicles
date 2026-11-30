@@ -157,6 +157,8 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     bins: enabled.contains(Blocks.bins.id) ? binsTonight(extras.bins, day) : const [],
     rates: await rates,
     strikes: await strikes,
+    headline: extras.headline,
+    noteLines: enabled.contains(Blocks.notes.id) ? extras.noteLines : 0,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},

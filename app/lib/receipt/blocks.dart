@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 
 import '../core/theme/tokens.dart';
 import 'edition_data.dart';
+import 'headline.dart';
 import 'picture.dart';
 import 'receipt_builder.dart';
 import 'weather_icons.dart';
@@ -30,6 +31,7 @@ const Map<String, BlockRenderer> blockRenderers = {
   'reminders': renderReminders,
   'birthdays': renderBirthdays,
   'countdowns': renderCountdowns,
+  'notes': renderNotes,
   'bins': renderBins,
   'rates': renderRates,
   'strikes': renderStrikes,
@@ -74,7 +76,28 @@ List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) {
     ..gap(6)
     ..text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), b.labelStyle(b.type.label, tracking: 0.22),
         align: TextAlign.center);
-  return [b.finish(bottomGap: 8)];
+  if (!data.headline) return [b.finish(bottomGap: 8)];
+  // The day's headline: two sizes, the smaller one when space is short.
+  final h = buildHeadline(data, s);
+  final top = b.finish(bottomGap: 0);
+  ReceiptPart withHeadline(double size, {required bool dek}) {
+    final c = ReceiptBuilder(ctx.width);
+    c.canvas.drawPicture(top.picture);
+    c
+      ..y = top.height.toDouble()
+      ..gap(10)
+      ..rule()
+      ..gap(8)
+      ..text(h.title, c.headlineStyle(size), align: TextAlign.center, maxLines: 3);
+    if (dek && h.dek.isNotEmpty) {
+      c
+        ..gap(5)
+        ..text(h.dek, c.bodyStyle(c.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
+    }
+    return c.finish(bottomGap: 10);
+  }
+
+  return [withHeadline(b.type.big * 0.78, dek: true), withHeadline(b.type.headline * 1.25, dek: false)];
 }
 
 /// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
@@ -251,6 +274,22 @@ List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
   }
 
   return [variant(4), if (events.length > 1) variant(1), if (w != null && events.isNotEmpty) variant(0)];
+}
+
+/// Blank ruled lines for notes written with a pen on the paper.
+List<ReceiptPart> renderNotes(EditionData data, ReceiptContext ctx) {
+  if (data.noteLines <= 0) return const [];
+  ReceiptPart variant(int lines) {
+    final b = ReceiptBuilder(ctx.width)..section(ctx.strings['notes']);
+    for (var i = 0; i < lines; i++) {
+      b
+        ..gap(52) // about 6.5 mm between lines: room for handwriting
+        ..rule();
+    }
+    return b.finish(bottomGap: 8);
+  }
+
+  return [variant(data.noteLines), if (data.noteLines > 3) variant(3)];
 }
 
 /// "Mancano 12 giorni · Vacanze".

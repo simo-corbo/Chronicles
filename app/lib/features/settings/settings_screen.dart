@@ -78,6 +78,15 @@ class SettingsScreen extends ConsumerWidget {
               if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
             },
           ),
+          SwitchRow(label: l.dayHeadline, value: extras.headline, onChanged: (v) => x.update((e) => e.copyWith(headline: v))),
+          SettingsRow(
+            label: l.noteLines,
+            value: '${extras.noteLines}',
+            onTap: () async {
+              final v = await showSheet<int>(context, ChoiceSheet(title: l.noteLines, choices: [for (final n in const [3, 5, 8, 12]) (n, '$n')], selected: extras.noteLines));
+              if (v != null) x.update((e) => e.copyWith(noteLines: v));
+            },
+          ),
           SettingsRow(
             label: l.receiptLanguage,
             value: lang(settings.receiptLanguage),

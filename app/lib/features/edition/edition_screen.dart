@@ -48,6 +48,7 @@ class EditionScreen extends ConsumerWidget {
           'game' => l.detailGame,
           'mail' => l.detailMail,
           'countdowns' => l.detailCountdowns,
+          'notes' => l.detailNotes,
           'bins' => l.detailBins,
           'strikes' => l.detailStrikes,
           'rates' => l.detailRates,

@@ -74,6 +74,8 @@ void main() {
         mostRead: const ['Coppa Davis', 'Marc Márquez', 'Gianni De Gennaro'],
         picture: await decodePicture((await rootBundle.load('assets/newspaper/turn_12.webp')).buffer.asUint8List(), caption: 'Pioppo nero al tramonto', credit: 'Jane Doe · CC BY-SA 4.0 · Wikimedia Commons'),
         countdowns: const [('Vacanze di Natale', 20), ('Compleanno di Marta', 1)],
+        headline: true,
+        noteLines: 5,
         bins: const ['plastica', 'carta'],
         rates: Rates(base: 'EUR', date: DateTime(2026, 11, 27), rates: const [Rate('USD', 1.0957, 1.0931), Rate('GBP', 0.83504, 0.8361), Rate('CHF', 0.9157, 0.9157)]),
         strikes: [Strike(start: DateTime(2026, 12, 4), end: DateTime(2026, 12, 4), sector: 'Generale', relevance: 'Nazionale', region: 'Italia', mode: 'INTERA GIORNATA', category: '')],

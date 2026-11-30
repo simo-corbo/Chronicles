@@ -31,6 +31,8 @@ class EditionData {
     this.bins = const [],
     this.rates,
     this.strikes = const [],
+    this.headline = false,
+    this.noteLines = 0,
     this.sources = const [],
   });
 
@@ -79,6 +81,12 @@ class EditionData {
   final Rates? rates;
   final List<Strike> strikes;
 
+  /// Whether the day's headline is printed under the masthead (see headline.dart).
+  final bool headline;
+
+  /// Ruled lines for handwritten notes; 0 = no notes block.
+  final int noteLines;
+
   /// Credits printed in the footer.
   final List<String> sources;
 }
@@ -117,6 +125,7 @@ class ReceiptStrings {
       'moon.full': 'Luna piena', 'moon.waningGibbous': 'Luna calante', 'moon.lastQuarter': 'Ultimo quarto', 'moon.waningCrescent': 'Luna calante',
       'mostRead': 'Le più lette ieri', 'inTheNews': 'Nelle notizie', 'picture': 'Foto del giorno', 'countdowns': 'Mancano', 'day1': 'giorno', 'days': 'giorni',
       'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'strikes': 'Scioperi',
+      'notes': 'Note',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
       'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
     },
@@ -144,6 +153,7 @@ class ReceiptStrings {
       'moon.full': 'Full moon', 'moon.waningGibbous': 'Waning gibbous', 'moon.lastQuarter': 'Last quarter', 'moon.waningCrescent': 'Waning crescent',
       'mostRead': 'Most read yesterday', 'inTheNews': 'In the news', 'picture': 'Picture of the day', 'countdowns': 'Countdown', 'day1': 'day', 'days': 'days',
       'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'strikes': 'Strikes',
+      'notes': 'Notes',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
       'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
     },

@@ -282,5 +282,9 @@
   "feedAdd": "Add feed",
   "feedLink": "RSS feed address",
   "feedInvalid": "The address does not answer with an RSS feed.",
-  "none": "None"
+  "none": "None",
+  "dayHeadline": "Headline of the day",
+  "noteLines": "Lines for handwritten notes",
+  "blockNotes": "Handwritten notes",
+  "detailNotes": "Blank lines to write on with a pen"
 }
