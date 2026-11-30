@@ -93,6 +93,10 @@ Optional: Google and Microsoft sign-in need your own OAuth client ids, see [docs
 | `relay/` | optional Cloudflare Worker for Discord (paused) |
 | `docs/` | [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [plan](docs/PLAN.md), [changelog](CHANGELOG.md) |
 
+## Licence
+
+Code under the [MIT licence](LICENSE). Bundled third-party material keeps its own terms: fonts under the SIL Open Font License, quiz questions under CC BY-SA 4.0 (see Credits).
+
 ## Credits
 
 Made with love by Simone Corbo.
