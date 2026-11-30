@@ -52,6 +52,9 @@ if [[ -z "$device" ]]; then
   exit 1
 fi
 
-flutter build ios --release
+# Google and Microsoft client ids, when set up (docs/ACCOUNTS.md).
+defines=()
+[[ -f accounts.json ]] && defines=(--dart-define-from-file=accounts.json)
+flutter build ios --release ${defines[@]+"${defines[@]}"}
 flutter install --release -d "$device"
 echo "Installed. First launch: Settings > General > VPN & Device Management > trust the developer."
