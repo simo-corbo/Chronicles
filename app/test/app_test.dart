@@ -133,6 +133,20 @@ void main() {
     }
   });
 
+  testWidgets('settings can run the setup again', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Rifai la configurazione iniziale'), 300);
+    await tester.ensureVisible(find.text('Rifai la configurazione iniziale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rifai la configurazione iniziale'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inizia'), findsOneWidget);
+  });
+
   testWidgets('works in English too', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: Locale('en'))));

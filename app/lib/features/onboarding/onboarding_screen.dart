@@ -38,8 +38,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   // Debug: CHRONICLES_START=ob<N> opens step N (simulator screenshots).
   late var _index = kDebugMode && devStart.startsWith('ob') ? (int.tryParse(devStart.substring(2)) ?? 0) : 0;
   var _forward = true;
-  late final _name = TextEditingController(text: ref.read(editionSettingsProvider).reader);
+  late final TextEditingController _name;
   final _done = <DeskItem>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _name = TextEditingController(text: ref.read(editionSettingsProvider).reader);
+  }
 
   @override
   void dispose() {

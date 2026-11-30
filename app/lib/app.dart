@@ -65,9 +65,18 @@ class _RootState extends ConsumerState<_Root> {
     super.dispose();
   }
 
+  // Debug: a CHRONICLES_START shortcut decides the first screen only; once the setup is
+  // finished or started again, the saved state decides.
+  bool? _devOverride = devStart.isEmpty ? null : !devStart.startsWith('ob');
+
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 500),
-        child: !devStart.startsWith('ob') && (ref.watch(onboardingDoneProvider) || devStart.isNotEmpty) ? const DevStart(child: Shell()) : const OnboardingScreen(),
-      );
+  Widget build(BuildContext context) {
+    ref.listen(onboardingDoneProvider, (_, _) => setState(() => _devOverride = null));
+    final saved = ref.watch(onboardingDoneProvider);
+    final bool done = _devOverride ?? saved;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      child: done ? const DevStart(child: Shell()) : const OnboardingScreen(),
+    );
+  }
 }
