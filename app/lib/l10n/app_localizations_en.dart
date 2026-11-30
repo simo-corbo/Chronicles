@@ -1227,4 +1227,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ratesNote =>
       'European Central Bank reference rates, updated every working day.';
+
+  @override
+  String get deskEdition => 'Edition';
+
+  @override
+  String get deskPrinter => 'Printer';
+
+  @override
+  String get deskWeather => 'Weather';
+
+  @override
+  String get deskAgenda => 'Agenda';
+
+  @override
+  String get deskNews => 'News';
+
+  @override
+  String get deskNotebook => 'Notebook';
+
+  @override
+  String get deskStrikes => 'Strikes';
+
+  @override
+  String get deskMarkets => 'Markets';
+
+  @override
+  String get deskAccounts => 'Accounts';
+
+  @override
+  String get deskApp => 'App';
 }

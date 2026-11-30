@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/theme.dart';
-import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/edition_state.dart';
 import '../../state/extras_state.dart';
@@ -283,60 +282,3 @@ class _StocksPickerState extends ConsumerState<StocksPicker> {
     ]);
   }
 }
-
-class _PickerSheet extends StatelessWidget {
-  const _PickerSheet({required this.title, required this.note, required this.child});
-  final String title;
-  final String note;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = ChroniclesTheme.of(context);
-    return ListView(
-      controller: PrimaryScrollController.of(context),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-      children: [
-        PageHeader(title: title, onClose: () => Navigator.of(context).pop()),
-        const SizedBox(height: 6),
-        Text(note, style: TextStyles.italic(p, size: 15, color: p.inkSoft)),
-        const SizedBox(height: 8),
-        child,
-      ],
-    );
-  }
-}
-
-class StrikesSheet extends StatelessWidget {
-  const StrikesSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return _PickerSheet(title: l.strikes, note: l.obStrikesBody, child: const StrikePicker());
-  }
-}
-
-class StocksSheet extends StatelessWidget {
-  const StocksSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return _PickerSheet(title: l.blockStocks, note: l.stocksNote, child: const StocksPicker());
-  }
-}
-
-class RatesSheet extends StatelessWidget {
-  const RatesSheet({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return _PickerSheet(title: l.rates, note: l.ratesNote, child: const RatesPicker());
-  }
-}
-
-/// "Lombardia, Roma, Bergamo", or "Solo nazionali".
-String strikeArea(AppLocalizations l, ExtrasSettings e) =>
-    e.strikeRegions.isEmpty && e.strikeProvinces.isEmpty ? l.strikeRegionNational : [...e.strikeRegions, ...e.strikeProvinces].join(', ');

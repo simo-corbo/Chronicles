@@ -50,6 +50,9 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
+    // The paper on the desk opens the edition section.
+    await tester.tap(find.byKey(const ValueKey('desk-paper')));
+    await tester.pumpAndSettle();
     for (var i = 0; i < 60 && find.text('Ordina e scegli i blocchi').evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 100));
@@ -160,6 +163,17 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    // Every object on the desk opens its section, the back arrow returns to the desk.
+    for (final item in ['paper', 'printer', 'window', 'calendar', 'radio', 'notebook', 'ticket', 'chart', 'phone']) {
+      await tester.tap(find.byKey(ValueKey('desk-$item')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tocca un oggetto sulla scrivania.'), findsNothing, reason: item);
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Tocca un oggetto sulla scrivania.'), findsOneWidget, reason: item);
+    }
+    await tester.tap(find.byKey(const ValueKey('desk-coffee')));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Rifai la configurazione iniziale'), 300);
     await tester.ensureVisible(find.text('Rifai la configurazione iniziale'));

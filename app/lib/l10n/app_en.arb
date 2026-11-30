@@ -369,5 +369,15 @@
   "stocksSearch": "Search a security (Apple, Enel, ETF…)",
   "stocksInEdition": "Markets in the edition",
   "stocksNote": "Last close, change from the day before and the last month. Data from Yahoo Finance: only the symbol is sent.",
-  "ratesNote": "European Central Bank reference rates, updated every working day."
+  "ratesNote": "European Central Bank reference rates, updated every working day.",
+  "deskEdition": "Edition",
+  "deskPrinter": "Printer",
+  "deskWeather": "Weather",
+  "deskAgenda": "Agenda",
+  "deskNews": "News",
+  "deskNotebook": "Notebook",
+  "deskStrikes": "Strikes",
+  "deskMarkets": "Markets",
+  "deskAccounts": "Accounts",
+  "deskApp": "App"
 }

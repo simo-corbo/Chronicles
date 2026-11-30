@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Settings are the desk: tapping an object brings the camera to it and opens only its section underneath (back returns to the desk); no more list repeating the desk. New objects: a radio (news), a train ticket (strikes), a note with a chart (rates and markets); the notebook keeps countdowns, bins and the handwritten-notes lines. Fix: taps on the desk only reached the objects in its top-left corner.
 - App icon (`tools/make_icon.py`). Installing on an iPhone with a free Apple ID: `tools/iphone.sh` and [docs/IPHONE.md](docs/IPHONE.md); bundle id and team live in an untracked xcconfig.
 - Markets block (Borsa): chosen securities and indices (one-tap indices and commodities, search by name), last close, change and the last month as a line. Data from Yahoo Finance's public chart endpoint, behind a replaceable source; only the symbol is sent.
 - Strikes: any number of regions and provinces, also of different regions; a region-wide strike reaches the chosen provinces of that region. Earlier settings are converted.

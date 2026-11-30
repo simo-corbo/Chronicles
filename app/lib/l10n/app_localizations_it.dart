@@ -1232,4 +1232,34 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get ratesNote =>
       'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.';
+
+  @override
+  String get deskEdition => 'Edizione';
+
+  @override
+  String get deskPrinter => 'Stampante';
+
+  @override
+  String get deskWeather => 'Meteo';
+
+  @override
+  String get deskAgenda => 'Agenda';
+
+  @override
+  String get deskNews => 'Notizie';
+
+  @override
+  String get deskNotebook => 'Taccuino';
+
+  @override
+  String get deskStrikes => 'Scioperi';
+
+  @override
+  String get deskMarkets => 'Mercati';
+
+  @override
+  String get deskAccounts => 'Account';
+
+  @override
+  String get deskApp => 'App';
 }

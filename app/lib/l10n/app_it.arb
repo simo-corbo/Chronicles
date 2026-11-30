@@ -631,5 +631,15 @@
   "stocksSearch": "Cerca un titolo (Enel, Apple, ETF…)",
   "stocksInEdition": "Borsa nell'edizione",
   "stocksNote": "Ultima chiusura, variazione sul giorno prima e andamento dell'ultimo mese. Dati Yahoo Finance: viene inviato solo il simbolo del titolo.",
-  "ratesNote": "Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo."
+  "ratesNote": "Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.",
+  "deskEdition": "Edizione",
+  "deskPrinter": "Stampante",
+  "deskWeather": "Meteo",
+  "deskAgenda": "Agenda",
+  "deskNews": "Notizie",
+  "deskNotebook": "Taccuino",
+  "deskStrikes": "Scioperi",
+  "deskMarkets": "Mercati",
+  "deskAccounts": "Account",
+  "deskApp": "App"
 }

@@ -66,9 +66,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _Step.agenda => DeskItem.calendar,
         _Step.accounts => DeskItem.phone,
         _Step.weather => DeskItem.window,
-        _Step.news => DeskItem.paper,
-        _Step.strikes => DeskItem.calendar,
-        _Step.rates => DeskItem.notebook,
+        _Step.news => DeskItem.radio,
+        _Step.strikes => DeskItem.ticket,
+        _Step.rates => DeskItem.chart,
         _Step.printer => DeskItem.printer,
       };
 
@@ -170,6 +170,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 day: DateTime.now().day,
                 weatherCode: weather?.code ?? 2,
                 done: step == _Step.ready ? {..._done} : const {},
+                overview: step == _Step.ready ? null : Desk.top,
               ),
             ),
             Expanded(

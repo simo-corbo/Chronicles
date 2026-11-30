@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import '../features/edition/edition_screen.dart';
 import '../state/print_state.dart';
 import '../features/print/print_screen.dart';
+import '../core/ui/desk.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/reader_page.dart';
 import '../state/navigation_state.dart';
@@ -35,8 +36,10 @@ class _DevStartState extends ConsumerState<DevStart> {
     if (!kDebugMode || devStart.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (devStart == 'settings') {
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+      if (devStart == 'settings' || devStart.startsWith('settings-')) {
+        // `settings-radio` opens the section of that object of the desk.
+        final item = DeskItem.values.where((d) => d.name == devStart.replaceFirst('settings-', '')).firstOrNull;
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(initial: item)));
         return;
       }
       if (devStart == 'games' || devStart.startsWith('write')) {

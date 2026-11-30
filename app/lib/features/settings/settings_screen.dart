@@ -30,7 +30,10 @@ import 'printers_sheet.dart';
 /// the phone to the accounts, the notebook to the small modules, the coffee to the app).
 /// Everything here is saved on the phone only.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key, this.inSheet = false});
+  const SettingsScreen({super.key, this.inSheet = false, this.initial});
+
+  /// A section open from the start (debug shortcut for screenshots).
+  final DeskItem? initial;
 
   /// Kept for callers that open it as a sheet: shows a close control instead of back.
   final bool inSheet;
@@ -40,23 +43,155 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  final _keys = {for (final item in DeskItem.values) item: GlobalKey()};
-  DeskItem? _focus;
+  /// The object in focus: its section is open under the desk.
+  late DeskItem? _open = widget.initial;
 
-  Future<void> _goTo(DeskItem item) async {
-    final target = switch (item) {
-      DeskItem.plant => DeskItem.notebook,
-      final other => other,
-    };
-    setState(() => _focus = target);
-    final ctx = _keys[target]!.currentContext;
-    if (ctx != null) await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 600), curve: Curves.easeInOutCubic, alignment: 0.05);
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (mounted) setState(() => _focus = null);
+  /// Objects that lead somewhere, in reading order.
+  static const sections = [DeskItem.paper, DeskItem.printer, DeskItem.window, DeskItem.calendar, DeskItem.radio, DeskItem.notebook, DeskItem.ticket, DeskItem.chart, DeskItem.phone, DeskItem.coffee];
+
+  static String deskName(AppLocalizations l, DeskItem item) => switch (item) {
+    DeskItem.paper => l.deskEdition,
+    DeskItem.printer => l.deskPrinter,
+    DeskItem.window => l.deskWeather,
+    DeskItem.calendar => l.deskAgenda,
+    DeskItem.radio => l.deskNews,
+    DeskItem.notebook => l.deskNotebook,
+    DeskItem.ticket => l.deskStrikes,
+    DeskItem.chart => l.deskMarkets,
+    DeskItem.phone => l.deskAccounts,
+    DeskItem.coffee => l.deskApp,
+    _ => '',
+  };
+
+  void _focus(DeskItem? item) {
+    if (item != null && !sections.contains(item)) return;
+    setState(() => _open = item == _open ? null : item);
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final settings = ref.watch(editionSettingsProvider);
+    final weather = ref.watch(editionDataProvider).value?.weather.firstOrNull;
+    final open = _open;
+    return PopScope(
+      canPop: open == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _focus(null);
+      },
+      child: Scaffold(
+        backgroundColor: p.paper,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 20, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => open != null ? _focus(null) : Navigator.of(context).maybePop(),
+                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      icon: Icon(widget.inSheet && open == null ? Icons.close_rounded : Icons.arrow_back_rounded, color: p.ink),
+                    ),
+                    const Spacer(),
+                    if (open != null) Text('${sections.indexOf(open) + 1}/${sections.length}', style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: open == null
+                      ? Column(
+                          key: const ValueKey('title'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(l.settings, style: TextStyles.headline(p, size: 42)),
+                            const SizedBox(height: 4),
+                            Text(l.settingsDeskHint, style: TextStyles.italic(p, size: 16, color: p.inkSoft)),
+                          ],
+                        )
+                      : Row(
+                          key: ValueKey(open),
+                          children: [
+                            Container(width: 18, height: 2, color: p.crimson),
+                            const SizedBox(width: 8),
+                            Text(l.settings.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(deskName(l, open), style: TextStyles.headline(p, size: 30), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final deskHeight = open == null ? box.maxHeight - 44 - MediaQuery.paddingOf(context).bottom : (box.maxHeight * 0.36).clamp(160.0, 250.0);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 500),
+                          curve: Curves.easeInOutCubic,
+                          height: deskHeight,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Desk(
+                            focus: open,
+                            onTap: _focus,
+                            masthead: settings.title,
+                            day: DateTime.now().day,
+                            weatherCode: weather?.code ?? 2,
+                            tilt: false,
+                            labels: open == null ? {for (final item in sections) item: deskName(l, item)} : const {},
+                          ),
+                        ),
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 380),
+                            switchInCurve: Curves.easeOutCubic,
+                            transitionBuilder: (child, a) => FadeTransition(
+                              opacity: a,
+                              child: SlideTransition(
+                                position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(a),
+                                child: child,
+                              ),
+                            ),
+                            child: open == null
+                                ? Align(
+                                    key: const ValueKey('credits'),
+                                    alignment: Alignment.bottomCenter,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom),
+                                      child: Text(
+                                        '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyles.italic(p, size: 14, color: p.inkSoft),
+                                      ),
+                                    ),
+                                  )
+                                : ListView(key: ValueKey(open), padding: EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom), children: _section(open)),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The settings behind one object of the desk.
+  List<Widget> _section(DeskItem item) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
     final settings = ref.watch(editionSettingsProvider);
@@ -67,7 +202,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final x = ref.read(extrasProvider.notifier);
     final ics = ref.watch(icsCalendarsProvider);
     final s = ref.read(editionSettingsProvider.notifier);
-    final weather = ref.watch(editionDataProvider).value?.weather.firstOrNull;
     String lang(String code) => code == 'en' ? l.english : l.italian;
 
     Future<void> editText(String title, String initial, void Function(String) apply, {String? hint, bool allowEmpty = false}) async {
@@ -80,234 +214,266 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (v != null) apply(v);
     }
 
-    Widget anchor(DeskItem item, Widget group) => KeyedSubtree(key: _keys[item], child: group);
+    return switch (item) {
+      DeskItem.paper => [
+        SettingsRow(
+          label: l.masthead,
+          value: settings.title,
+          onTap: () => editText(l.masthead, settings.title, (v) => s.update((e) => e.copyWith(title: v))),
+        ),
+        SettingsRow(
+          label: l.yourName,
+          value: settings.reader,
+          onTap: () => editText(l.yourName, settings.reader, (v) => s.update((e) => e.copyWith(reader: v))),
+        ),
+        // The template in use, drawn on today's page.
+        GestureDetector(
+          onTap: () => showSheet<void>(context, const TemplateSheet()),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 150, child: TemplateThumbnail(template: Templates.byId(extras.receiptStyle), height: 200)),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.receiptStyle.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.inkSoft)),
+                      const SizedBox(height: 6),
+                      Text(templateName(l, extras.receiptStyle), style: TextStyles.title(p, size: 22)),
+                      const SizedBox(height: 4),
+                      Text(templateNote(l, extras.receiptStyle), style: TextStyles.body(p, size: 13, color: p.inkSoft)),
+                      const SizedBox(height: 10),
+                      Text(
+                        l.changeTemplate,
+                        style: TextStyles.body(p, size: 14).copyWith(fontWeight: FontWeight.w600, decoration: TextDecoration.underline),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SettingsRow(label: l.customTemplate, comingSoon: true),
+        ReceiptStrip(onTap: () => showSheet<void>(context, const EditionScreen())),
+        SwitchRow(
+          label: l.dayHeadline,
+          value: extras.headline,
+          onChanged: (v) => x.update((e) => e.copyWith(headline: v)),
+        ),
+        SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
+        SettingsRow(
+          label: l.maxLength,
+          value: l.mm(layout.maxLengthMm),
+          onTap: () async {
+            final v = await showSheet<int>(
+              context,
+              ChoiceSheet(
+                title: l.maxLength,
+                choices: [
+                  for (final mm in const [200, 250, 300, 350, 450, 600]) (mm, l.mm(mm)),
+                ],
+                selected: layout.maxLengthMm,
+              ),
+            );
+            if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
+          },
+        ),
+        SettingsRow(
+          label: l.receiptLanguage,
+          value: lang(settings.receiptLanguage),
+          onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((e) => e.copyWith(receiptLanguage: v))),
+        ),
+      ],
+      DeskItem.printer => [SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet()))],
+      DeskItem.window => [
+        SettingsRow(label: l.places, value: settings.places.map((e) => e.name).join(', '), onTap: () => showSheet<void>(context, const PlacesSheet())),
+        SwitchRow(
+          label: l.airQuality,
+          value: extras.airQuality,
+          onChanged: (v) => x.update((e) => e.copyWith(airQuality: v)),
+        ),
+        SwitchRow(
+          label: l.moonPhase,
+          value: extras.moon,
+          onChanged: (v) => x.update((e) => e.copyWith(moon: v)),
+        ),
+      ],
+      DeskItem.calendar => [
+        for (final (reminders, label) in [(false, l.accessCalendar), (true, l.accessReminders)])
+          if (access != null && (reminders ? access.reminders : access.calendar) != DeviceAccess.unsupported) _AccessRow(label: label, status: reminders ? access.reminders : access.calendar),
+        SettingsRow(label: l.icsCalendars, value: ics.isEmpty ? l.icsNone : ics.map((c) => c.name).join(', '), onTap: () => showSheet<void>(context, const IcsSheet())),
+        SettingsRow(
+          label: l.reminderList,
+          value: settings.reminderList,
+          onTap: () => editText(l.reminderList, settings.reminderList, (v) => s.update((e) => e.copyWith(reminderList: v))),
+        ),
+        SettingsRow(
+          label: l.excludedCalendars,
+          value: settings.excludedCalendars.join(', '),
+          onTap: () => editText(
+            l.excludedCalendars,
+            settings.excludedCalendars.join(', '),
+            (v) => s.update(
+              (e) => e.copyWith(
+                excludedCalendars: [
+                  for (final c in v.split(','))
+                    if (c.trim().isNotEmpty) c.trim(),
+                ],
+              ),
+            ),
+            hint: l.commaSeparated,
+          ),
+        ),
+        SettingsRow(
+          label: l.birthdayCalendars,
+          value: settings.birthdayCalendars.join(', '),
+          onTap: () => editText(
+            l.birthdayCalendars,
+            settings.birthdayCalendars.join(', '),
+            (v) => s.update(
+              (e) => e.copyWith(
+                birthdayCalendars: [
+                  for (final c in v.split(','))
+                    if (c.trim().isNotEmpty) c.trim(),
+                ],
+              ),
+            ),
+            hint: l.commaSeparated,
+          ),
+        ),
+        _Note(l.accessNote),
+      ],
+      DeskItem.radio => [
+        const OutletPicker(),
+        const SizedBox(height: 8),
+        SettingsRow(label: l.customFeeds, value: extras.customFeeds.isEmpty ? l.none : '${extras.customFeeds.length}', onTap: () => showSheet<void>(context, const NewsSheet())),
+        SettingsRow(
+          label: l.featuredLanguage,
+          value: lang(settings.featuredLanguage),
+          onTap: () => pickLanguage(l.featuredLanguage, settings.featuredLanguage, (v) => s.update((e) => e.copyWith(featuredLanguage: v))),
+        ),
+        SettingsRow(
+          label: l.onThisDayLanguage,
+          value: lang(settings.onThisDayLanguage),
+          onTap: () => pickLanguage(l.onThisDayLanguage, settings.onThisDayLanguage, (v) => s.update((e) => e.copyWith(onThisDayLanguage: v))),
+        ),
+        SwitchRow(
+          label: l.wikiMostRead,
+          value: extras.wikiMostRead,
+          onChanged: (v) => x.update((e) => e.copyWith(wikiMostRead: v)),
+        ),
+        SwitchRow(
+          label: l.wikiNews,
+          value: extras.wikiNews,
+          onChanged: (v) => x.update((e) => e.copyWith(wikiNews: v)),
+        ),
+        SwitchRow(
+          label: l.wikiPicture,
+          value: extras.wikiPicture,
+          onChanged: (v) => x.update((e) => e.copyWith(wikiPicture: v)),
+        ),
+      ],
+      DeskItem.notebook => [
+        SettingsRow(label: l.countdowns, value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}', onTap: () => showSheet<void>(context, const CountdownsSheet())),
+        SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
+        SettingsRow(
+          label: l.noteLines,
+          value: '${extras.noteLines}',
+          onTap: () async {
+            final v = await showSheet<int>(
+              context,
+              ChoiceSheet(
+                title: l.noteLines,
+                choices: [
+                  for (final n in const [3, 5, 8, 12]) (n, '$n'),
+                ],
+                selected: extras.noteLines,
+              ),
+            );
+            if (v != null) x.update((e) => e.copyWith(noteLines: v));
+          },
+        ),
+      ],
+      DeskItem.ticket => [_Note(l.obStrikesBody), const StrikePicker()],
+      DeskItem.chart => [_Note(l.ratesNote), const RatesPicker(), const SizedBox(height: 26), _Note(l.stocksNote), const StocksPicker()],
+      DeskItem.phone => [const AccountRow(AccountKind.google), const AccountRow(AccountKind.microsoft), const SettingsRow(label: 'Discord', comingSoon: true), _Note(l.accountsNote)],
+      DeskItem.coffee => [
+        SettingsRow(
+          label: l.redoSetup,
+          onTap: () {
+            // Restart first: once this page is popped its ref can no longer be used.
+            ref.read(onboardingDoneProvider.notifier).restart();
+            Navigator.of(context).popUntil((r) => r.isFirst);
+          },
+        ),
+        SettingsRow(
+          label: l.eraseData,
+          destructive: true,
+          onTap: () async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (c) => AlertDialog(
+                content: Text(l.eraseConfirm),
+                actions: [
+                  TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.cancel)),
+                  TextButton(
+                    onPressed: () => Navigator.of(c).pop(true),
+                    child: Text(l.erase, style: TextStyle(color: ChroniclesTheme.of(c).crimson)),
+                  ),
+                ],
+              ),
+            );
+            if (ok != true) return;
+            await ref.read(accountsProvider.notifier).unlinkAll();
+            await ref.read(icsCalendarsProvider.notifier).removeAll();
+            final store = ref.read(storeProvider);
+            for (final key in StoreKeys.all) {
+              await store.remove(key);
+            }
+            ref
+              ..invalidate(editionSettingsProvider)
+              ..invalidate(editionLayoutProvider)
+              ..invalidate(printersProvider)
+              ..invalidate(onboardingDoneProvider)
+              ..invalidate(accountsProvider)
+              ..invalidate(extrasProvider)
+              ..invalidate(icsCalendarsProvider);
+          },
+        ),
+        _Note(l.privacyNote),
+        const SizedBox(height: 24),
+        Center(
+          child: Text('✦', style: TextStyles.body(p, size: 14, color: p.crimson)),
+        ),
+        const SizedBox(height: 10),
+        Text(l.madeWithLove, textAlign: TextAlign.center, style: TextStyles.italic(p, size: 17)),
+        const SizedBox(height: 4),
+        Text(
+          'Chronicles · ${l.versionLabel} 1.0',
+          textAlign: TextAlign.center,
+          style: TextStyles.kicker(p, size: 10, color: p.inkSoft),
+        ),
+      ],
+      _ => const [],
+    };
+  }
+}
 
-    return Scaffold(
-      backgroundColor: p.paper,
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 20, 0),
-              child: Row(children: [
-                IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: Icon(widget.inSheet ? Icons.close_rounded : Icons.arrow_back_rounded, color: p.ink),
-                ),
-              ]),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(l.settings, style: TextStyles.headline(p, size: 42)),
-                const SizedBox(height: 6),
-                Text(l.settingsDeskHint, style: TextStyles.italic(p, size: 16, color: p.inkSoft)),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 250,
-                  child: Desk(
-                    focus: _focus,
-                    onTap: _goTo,
-                    masthead: settings.title,
-                    day: DateTime.now().day,
-                    weatherCode: weather?.code ?? 2,
-                    tilt: false,
-                  ),
-                ),
-                const SizedBox(height: 30),
-              ]),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
-            sliver: SliverList.list(children: [
-              anchor(
-                DeskItem.paper,
-                SettingsGroup(number: 1, title: l.settingsEdition, children: [
-                  SettingsRow(label: l.masthead, value: settings.title, onTap: () => editText(l.masthead, settings.title, (v) => s.update((e) => e.copyWith(title: v)))),
-                  SettingsRow(label: l.yourName, value: settings.reader, onTap: () => editText(l.yourName, settings.reader, (v) => s.update((e) => e.copyWith(reader: v)))),
-                  // The template in use, drawn on today's page.
-                  GestureDetector(
-                    onTap: () => showSheet<void>(context, const TemplateSheet()),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        SizedBox(width: 150, child: TemplateThumbnail(template: Templates.byId(extras.receiptStyle), height: 200)),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(l.receiptStyle.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.inkSoft)),
-                            const SizedBox(height: 6),
-                            Text(templateName(l, extras.receiptStyle), style: TextStyles.title(p, size: 22)),
-                            const SizedBox(height: 4),
-                            Text(templateNote(l, extras.receiptStyle), style: TextStyles.body(p, size: 13, color: p.inkSoft)),
-                            const SizedBox(height: 10),
-                            Text(l.changeTemplate, style: TextStyles.body(p, size: 14).copyWith(fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
-                          ]),
-                        ),
-                      ]),
-                    ),
-                  ),
-                  SettingsRow(label: l.customTemplate, comingSoon: true),
-                  ReceiptStrip(onTap: () => showSheet<void>(context, const EditionScreen())),
-                  SwitchRow(label: l.dayHeadline, value: extras.headline, onChanged: (v) => x.update((e) => e.copyWith(headline: v))),
-                  SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
-                  SettingsRow(
-                    label: l.maxLength,
-                    value: l.mm(layout.maxLengthMm),
-                    onTap: () async {
-                      final v = await showSheet<int>(context, ChoiceSheet(title: l.maxLength, choices: [for (final mm in const [200, 250, 300, 350, 450, 600]) (mm, l.mm(mm))], selected: layout.maxLengthMm));
-                      if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
-                    },
-                  ),
-                  SettingsRow(
-                    label: l.noteLines,
-                    value: '${extras.noteLines}',
-                    onTap: () async {
-                      final v = await showSheet<int>(context, ChoiceSheet(title: l.noteLines, choices: [for (final n in const [3, 5, 8, 12]) (n, '$n')], selected: extras.noteLines));
-                      if (v != null) x.update((e) => e.copyWith(noteLines: v));
-                    },
-                  ),
-                  SettingsRow(
-                    label: l.receiptLanguage,
-                    value: lang(settings.receiptLanguage),
-                    onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((e) => e.copyWith(receiptLanguage: v))),
-                  ),
-                ]),
-              ),
-              anchor(
-                DeskItem.printer,
-                SettingsGroup(number: 2, title: l.printers, children: [
-                  SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet())),
-                ]),
-              ),
-              anchor(
-                DeskItem.window,
-                SettingsGroup(number: 3, title: l.settingsWeather, children: [
-                  SettingsRow(label: l.places, value: settings.places.map((e) => e.name).join(', '), onTap: () => showSheet<void>(context, const PlacesSheet())),
-                  SwitchRow(label: l.airQuality, value: extras.airQuality, onChanged: (v) => x.update((e) => e.copyWith(airQuality: v))),
-                  SwitchRow(label: l.moonPhase, value: extras.moon, onChanged: (v) => x.update((e) => e.copyWith(moon: v))),
-                ]),
-              ),
-              anchor(
-                DeskItem.calendar,
-                SettingsGroup(number: 4, title: l.settingsAgenda, footer: l.accessNote, children: [
-                  for (final (reminders, label) in [(false, l.accessCalendar), (true, l.accessReminders)])
-                    if (access != null && (reminders ? access.reminders : access.calendar) != DeviceAccess.unsupported)
-                      _AccessRow(label: label, status: reminders ? access.reminders : access.calendar),
-                  SettingsRow(label: l.icsCalendars, value: ics.isEmpty ? l.icsNone : ics.map((c) => c.name).join(', '), onTap: () => showSheet<void>(context, const IcsSheet())),
-                  SettingsRow(label: l.reminderList, value: settings.reminderList, onTap: () => editText(l.reminderList, settings.reminderList, (v) => s.update((e) => e.copyWith(reminderList: v)))),
-                  SettingsRow(
-                    label: l.excludedCalendars,
-                    value: settings.excludedCalendars.join(', '),
-                    onTap: () => editText(l.excludedCalendars, settings.excludedCalendars.join(', '),
-                        (v) => s.update((e) => e.copyWith(excludedCalendars: [for (final c in v.split(',')) if (c.trim().isNotEmpty) c.trim()])), hint: l.commaSeparated),
-                  ),
-                  SettingsRow(
-                    label: l.birthdayCalendars,
-                    value: settings.birthdayCalendars.join(', '),
-                    onTap: () => editText(l.birthdayCalendars, settings.birthdayCalendars.join(', '),
-                        (v) => s.update((e) => e.copyWith(birthdayCalendars: [for (final c in v.split(',')) if (c.trim().isNotEmpty) c.trim()])), hint: l.commaSeparated),
-                  ),
-                ]),
-              ),
-              SettingsGroup(number: 5, title: l.settingsNews, children: [
-                SettingsRow(
-                  label: l.outlets,
-                  value: '${{for (final (_, ids) in settings.newsSections) ...ids}.length}${extras.customFeeds.isEmpty ? '' : ' + ${extras.customFeeds.length}'}',
-                  onTap: () => showSheet<void>(context, const NewsSheet()),
-                ),
-                SettingsRow(
-                  label: l.featuredLanguage,
-                  value: lang(settings.featuredLanguage),
-                  onTap: () => pickLanguage(l.featuredLanguage, settings.featuredLanguage, (v) => s.update((e) => e.copyWith(featuredLanguage: v))),
-                ),
-                SettingsRow(
-                  label: l.onThisDayLanguage,
-                  value: lang(settings.onThisDayLanguage),
-                  onTap: () => pickLanguage(l.onThisDayLanguage, settings.onThisDayLanguage, (v) => s.update((e) => e.copyWith(onThisDayLanguage: v))),
-                ),
-                SwitchRow(label: l.wikiMostRead, value: extras.wikiMostRead, onChanged: (v) => x.update((e) => e.copyWith(wikiMostRead: v))),
-                SwitchRow(label: l.wikiNews, value: extras.wikiNews, onChanged: (v) => x.update((e) => e.copyWith(wikiNews: v))),
-                SwitchRow(label: l.wikiPicture, value: extras.wikiPicture, onChanged: (v) => x.update((e) => e.copyWith(wikiPicture: v))),
-              ]),
-              anchor(
-                DeskItem.notebook,
-                SettingsGroup(number: 6, title: l.settingsMore, children: [
-                  SettingsRow(label: l.countdowns, value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}', onTap: () => showSheet<void>(context, const CountdownsSheet())),
-                  SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
-                  SettingsRow(label: l.rates, value: '${extras.currencyBase} → ${extras.currencies.join(', ')}', onTap: () => showSheet<void>(context, const RatesSheet())),
-                  SettingsRow(label: l.blockStocks, value: extras.stocks.isEmpty ? l.none : extras.stocks.map((s) => s.name).join(', '), onTap: () => showSheet<void>(context, const StocksSheet())),
-                  SettingsRow(label: l.strikes, value: strikeArea(l, extras), onTap: () => showSheet<void>(context, const StrikesSheet())),
-                ]),
-              ),
-              anchor(
-                DeskItem.phone,
-                SettingsGroup(number: 7, title: l.settingsAccounts, footer: l.accountsNote, children: const [
-                  AccountRow(AccountKind.google),
-                  AccountRow(AccountKind.microsoft),
-                  SettingsRow(label: 'Discord', comingSoon: true),
-                ]),
-              ),
-              anchor(
-                DeskItem.coffee,
-                SettingsGroup(number: 8, title: l.settingsApp, footer: l.privacyNote, children: [
-                  SettingsRow(
-                    label: l.redoSetup,
-                    onTap: () {
-                      // Restart first: once this page is popped its ref can no longer be used.
-                      ref.read(onboardingDoneProvider.notifier).restart();
-                      Navigator.of(context).popUntil((r) => r.isFirst);
-                    },
-                  ),
-                  SettingsRow(
-                    label: l.eraseData,
-                    destructive: true,
-                    onTap: () async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                          content: Text(l.eraseConfirm),
-                          actions: [
-                            TextButton(onPressed: () => Navigator.of(c).pop(false), child: Text(l.cancel)),
-                            TextButton(onPressed: () => Navigator.of(c).pop(true), child: Text(l.erase, style: TextStyle(color: ChroniclesTheme.of(c).crimson))),
-                          ],
-                        ),
-                      );
-                      if (ok != true) return;
-                      await ref.read(accountsProvider.notifier).unlinkAll();
-                      await ref.read(icsCalendarsProvider.notifier).removeAll();
-                      final store = ref.read(storeProvider);
-                      for (final key in StoreKeys.all) {
-                        await store.remove(key);
-                      }
-                      ref
-                        ..invalidate(editionSettingsProvider)
-                        ..invalidate(editionLayoutProvider)
-                        ..invalidate(printersProvider)
-                        ..invalidate(onboardingDoneProvider)
-                        ..invalidate(accountsProvider)
-                        ..invalidate(extrasProvider)
-                        ..invalidate(icsCalendarsProvider);
-                    },
-                  ),
-                ]),
-              ),
-              // Credits.
-              const SizedBox(height: 10),
-              Center(child: Text('✦', style: TextStyles.body(p, size: 14, color: p.crimson))),
-              const SizedBox(height: 10),
-              Text(l.madeWithLove, textAlign: TextAlign.center, style: TextStyles.italic(p, size: 17)),
-              const SizedBox(height: 4),
-              Text('Chronicles · ${l.versionLabel} 1.0', textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: p.inkSoft)),
-            ]),
-          ),
-        ]),
-      ),
+/// A short explanation in the section, in italic.
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Text(text, style: TextStyles.italic(p, size: 14.5, color: p.inkSoft).copyWith(height: 1.4)),
     );
   }
 }

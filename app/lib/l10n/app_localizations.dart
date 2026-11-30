@@ -2317,6 +2317,66 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.'**
   String get ratesNote;
+
+  /// No description provided for @deskEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Edizione'**
+  String get deskEdition;
+
+  /// No description provided for @deskPrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante'**
+  String get deskPrinter;
+
+  /// No description provided for @deskWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo'**
+  String get deskWeather;
+
+  /// No description provided for @deskAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'Agenda'**
+  String get deskAgenda;
+
+  /// No description provided for @deskNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Notizie'**
+  String get deskNews;
+
+  /// No description provided for @deskNotebook.
+  ///
+  /// In it, this message translates to:
+  /// **'Taccuino'**
+  String get deskNotebook;
+
+  /// No description provided for @deskStrikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi'**
+  String get deskStrikes;
+
+  /// No description provided for @deskMarkets.
+  ///
+  /// In it, this message translates to:
+  /// **'Mercati'**
+  String get deskMarkets;
+
+  /// No description provided for @deskAccounts.
+  ///
+  /// In it, this message translates to:
+  /// **'Account'**
+  String get deskAccounts;
+
+  /// No description provided for @deskApp.
+  ///
+  /// In it, this message translates to:
+  /// **'App'**
+  String get deskApp;
 }
 
 class _AppLocalizationsDelegate

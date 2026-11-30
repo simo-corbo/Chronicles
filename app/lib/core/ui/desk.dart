@@ -6,11 +6,12 @@ import '../theme/tokens.dart';
 import 'halftone.dart';
 
 /// The objects on the desk; each one stands for an area of the app.
-enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee }
+enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee, radio, ticket, chart }
 
 /// A desk seen from above, drawn in ink and halftone: the window with today's sky,
 /// a plant, the calendar, the phone, the printer with its receipt, today's paper, a
-/// notebook, a coffee. The camera can glide to one object ([focus]) and back.
+/// notebook, a coffee, and further down a radio, a train ticket and a note with a
+/// chart. The camera can glide to one object ([focus]) and back to [overview].
 /// Shared by the setup and by the settings.
 class Desk extends StatelessWidget {
   const Desk({
@@ -23,7 +24,11 @@ class Desk extends StatelessWidget {
     this.done = const {},
     this.labels = const {},
     this.tilt = true,
+    this.overview,
   });
+
+  /// What the camera frames when nothing is in focus; the whole desk by default.
+  final Rect? overview;
 
   final DeskItem? focus;
   final ValueChanged<DeskItem>? onTap;
@@ -40,46 +45,55 @@ class Desk extends StatelessWidget {
   /// A slight perspective, as if looking at the desk from a chair.
   final bool tilt;
 
-  static const scene = Size(720, 540);
+  static const scene = Size(720, 900);
+
+  /// The upper part of the desk, the classic view (window to paper).
+  static const top = Rect.fromLTWH(0, 0, 720, 540);
 
   static const rects = <DeskItem, Rect>{
     DeskItem.window: Rect.fromLTWH(24, 22, 250, 170),
     DeskItem.plant: Rect.fromLTWH(300, 34, 112, 112),
     DeskItem.calendar: Rect.fromLTWH(440, 34, 124, 150),
     DeskItem.phone: Rect.fromLTWH(600, 70, 92, 176),
-    DeskItem.printer: Rect.fromLTWH(46, 250, 226, 176),
+    DeskItem.printer: Rect.fromLTWH(46, 250, 226, 236),
     DeskItem.paper: Rect.fromLTWH(306, 222, 210, 278),
     DeskItem.notebook: Rect.fromLTWH(546, 290, 148, 200),
-    DeskItem.coffee: Rect.fromLTWH(196, 440, 86, 86),
+    DeskItem.coffee: Rect.fromLTWH(590, 776, 86, 86),
+    DeskItem.radio: Rect.fromLTWH(40, 618, 250, 150),
+    DeskItem.ticket: Rect.fromLTWH(326, 636, 196, 104),
+    DeskItem.chart: Rect.fromLTWH(560, 576, 136, 136),
   };
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final view = Size(box.maxWidth, box.maxHeight.isFinite ? box.maxHeight : box.maxWidth * scene.height / scene.width);
-        final target = focus == null ? Offset.zero & scene : rects[focus]!.inflate(46);
+        final target = focus == null ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
         final scale = math.min(view.width / target.width, view.height / target.height).clamp(0.1, 3.2).toDouble();
         final dx = view.width / 2 - target.center.dx * scale, dy = view.height / 2 - target.center.dy * scale;
+        // The scene keeps its own size inside a Stack, so taps reach every object: a
+        // scaled child larger than its box would only be hit inside the box.
         return ClipRect(
           child: SizedBox(
             width: view.width,
             height: view.height,
-            child: TweenAnimationBuilder<Matrix4>(
-              tween: Matrix4Tween(end: Matrix4.identity()..translateByDouble(dx, dy, 0, 1)..scaleByDouble(scale, scale, 1, 1)),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeInOutCubic,
-              builder: (context, m, child) => Transform(
-                transform: (tilt ? (Matrix4.identity()..setEntry(3, 2, 0.0007)..rotateX(focus == null ? 0.12 : 0.04)) : Matrix4.identity()),
-                alignment: Alignment.center,
-                child: Transform(transform: m, child: child),
-              ),
-              child: OverflowBox(
-                alignment: Alignment.topLeft,
-                minWidth: scene.width,
-                maxWidth: scene.width,
-                minHeight: scene.height,
-                maxHeight: scene.height,
-                child: SizedBox.fromSize(size: scene, child: _scene(context)),
-              ),
+            child: Transform(
+              transform: tilt ? (Matrix4.identity()..setEntry(3, 2, 0.0007)..rotateX(focus == null ? 0.12 : 0.04)) : Matrix4.identity(),
+              alignment: Alignment.center,
+              child: Stack(clipBehavior: Clip.none, children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: scene.width,
+                  height: scene.height,
+                  child: TweenAnimationBuilder<Matrix4>(
+                    tween: Matrix4Tween(end: Matrix4.identity()..translateByDouble(dx, dy, 0, 1)..scaleByDouble(scale, scale, 1, 1)),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeInOutCubic,
+                    builder: (context, m, child) => Transform(transform: m, child: child),
+                    child: SizedBox.fromSize(size: scene, child: _scene(context)),
+                  ),
+                ),
+              ]),
             ),
           ),
         );
@@ -92,6 +106,7 @@ class Desk extends StatelessWidget {
       return Positioned.fromRect(
         rect: r,
         child: GestureDetector(
+          key: ValueKey('desk-${item.name}'),
           onTap: onTap == null ? null : () => onTap!(item),
           behavior: HitTestBehavior.opaque,
           child: AnimatedOpacity(
@@ -112,10 +127,10 @@ class Desk extends StatelessWidget {
                 ),
               if (labels[item] != null)
                 Positioned(
-                  left: -20,
-                  right: -20,
-                  bottom: -26,
-                  child: Text(labels[item]!, textAlign: TextAlign.center, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: _ink)),
+                  left: -40,
+                  right: -40,
+                  bottom: -40,
+                  child: Text(labels[item]!.toUpperCase(), textAlign: TextAlign.center, maxLines: 1, style: const TextStyle(fontFamily: Fonts.ui, fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: _ink)),
                 ),
             ]),
           ),
@@ -144,6 +159,9 @@ class Desk extends StatelessWidget {
       place(DeskItem.paper, _Paper(masthead: masthead, weatherCode: weatherCode), angle: -0.06),
       place(DeskItem.notebook, const _Notebook(), angle: 0.07),
       place(DeskItem.coffee, const _Coffee()),
+      place(DeskItem.radio, const _Radio(), angle: 0.03),
+      place(DeskItem.ticket, const _Ticket(), angle: -0.09),
+      place(DeskItem.chart, const _Chart(), angle: 0.06),
     ]);
   }
 }
@@ -393,6 +411,175 @@ class _Coffee extends StatelessWidget {
           ),
         ),
       ]);
+}
+
+/// A small radio for the news: speaker grille in dots, a tuning scale, two knobs.
+class _Radio extends StatelessWidget {
+  const _Radio();
+
+  @override
+  Widget build(BuildContext context) => Stack(clipBehavior: Clip.none, children: [
+        // The antenna.
+        Positioned(right: 30, top: -46, child: Transform.rotate(angle: 0.5, child: Container(width: 4, height: 90, color: _ink))),
+        Positioned.fill(
+          child: Container(
+            decoration: _object(color: const Color(0xFFF2EFE8), radius: 18, lift: 1.2),
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: Container(
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _ink, width: 1.6), color: _sheet),
+                  padding: const EdgeInsets.all(6),
+                  child: ClipOval(child: Halftone(pitch: 7, density: (x, y, a) => 0.55)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(
+                    height: 44,
+                    decoration: BoxDecoration(color: _sheet, border: Border.all(color: _ink, width: 1.4), borderRadius: BorderRadius.circular(4)),
+                    child: Stack(children: [
+                      Positioned.fill(child: CustomPaint(painter: _Scale())),
+                      const Positioned(left: 38, top: 4, bottom: 4, child: SizedBox(width: 2.5, child: ColoredBox(color: _red))),
+                    ]),
+                  ),
+                  const Spacer(),
+                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_Knob(), _Knob()]),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ]);
+}
+
+class _Knob extends StatelessWidget {
+  const _Knob();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: _ink, border: Border.all(color: _ink, width: 1.4)),
+        alignment: Alignment.topCenter,
+        child: Container(width: 3, height: 11, margin: const EdgeInsets.only(top: 3), color: _sheet),
+      );
+}
+
+class _Scale extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _ink
+      ..strokeWidth = 1.2;
+    for (var i = 0; i <= 12; i++) {
+      final x = 8 + (size.width - 16) * i / 12;
+      canvas.drawLine(Offset(x, size.height - 8), Offset(x, size.height - (i.isEven ? 20 : 14)), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Scale old) => false;
+}
+
+/// A train ticket for the strikes: a stub behind a perforation, a punched hole.
+class _Ticket extends StatelessWidget {
+  const _Ticket();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: _object(radius: 4),
+        clipBehavior: Clip.antiAlias,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(
+            width: 52,
+            color: _red,
+            alignment: Alignment.center,
+            child: Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFE6E0D3), border: Border.all(color: _ink, width: 1.2))),
+          ),
+          CustomPaint(size: const Size(2, double.infinity), painter: _Perforation()),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Container(height: 9, color: _ink),
+                const SizedBox(height: 8),
+                for (final w in const [0.8, 0.55]) ...[
+                  FractionallySizedBox(alignment: Alignment.centerLeft, widthFactor: w, child: Container(height: 3, color: const Color(0x9917150F))),
+                  const SizedBox(height: 6),
+                ],
+                const Spacer(),
+                // A barcode.
+                SizedBox(
+                  height: 18,
+                  child: Row(children: [for (var i = 0; i < 22; i++) Expanded(flex: 1 + (i * 7 % 3), child: Container(color: i.isEven ? _ink : null))]),
+                ),
+              ]),
+            ),
+          ),
+        ]),
+      );
+}
+
+class _Perforation extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _ink
+      ..strokeWidth = 1.6;
+    for (var y = 4.0; y < size.height; y += 9) {
+      canvas.drawLine(Offset(1, y), Offset(1, y + 4), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Perforation old) => false;
+}
+
+/// A note with a market line, for rates and markets.
+class _Chart extends StatelessWidget {
+  const _Chart();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: _object(color: const Color(0xFFF6F2E8), radius: 3),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Container(height: 7, color: _ink)),
+            const SizedBox(width: 10),
+            const Text('▲', style: TextStyle(fontSize: 16, height: 1, color: _red)),
+          ]),
+          const SizedBox(height: 10),
+          Expanded(child: CustomPaint(painter: _MarketLine())),
+        ]),
+      );
+}
+
+class _MarketLine extends CustomPainter {
+  static const _points = [0.62, 0.7, 0.55, 0.6, 0.42, 0.5, 0.35, 0.4, 0.22, 0.3, 0.12];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final grid = Paint()
+      ..color = const Color(0x3317150F)
+      ..strokeWidth = 1;
+    for (var i = 1; i < 4; i++) {
+      canvas.drawLine(Offset(0, size.height * i / 4), Offset(size.width, size.height * i / 4), grid);
+    }
+    Offset at(int i) => Offset(size.width * i / (_points.length - 1), size.height * _points[i]);
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < _points.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeJoin = StrokeJoin.round..color = _ink);
+    canvas.drawCircle(at(_points.length - 1), 5, Paint()..color = _red);
+  }
+
+  @override
+  bool shouldRepaint(_MarketLine old) => false;
 }
 
 class _Lines extends CustomPainter {
