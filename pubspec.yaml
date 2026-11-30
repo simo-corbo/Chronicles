@@ -13,3 +13,13 @@ workspace:
 
 dev_dependencies:
   lints: ^6.0.0
+
+# Windows and Linux sign in through the default browser (flutter_web_auth_2 with
+# useWebview: false), so the in-app webview is replaced with its stub: no WebKitGTK
+# or WebView2 to install.
+dependency_overrides:
+  flutter_web_auth_2_desktop_webview:
+    git:
+      url: https://github.com/ThexXTURBOXx/flutter_web_auth_2
+      ref: 6.1.0
+      path: flutter_web_auth_2_desktop_webview_stub

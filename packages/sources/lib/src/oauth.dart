@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 
 import 'http.dart';
 
-/// An OAuth 2.0 public client (no secret) for a native app: authorization code with
-/// PKCE. The phone talks to the provider directly; tokens stay on the phone.
+/// An OAuth 2.0 public client for a native app: authorization code with PKCE. The
+/// device talks to the provider directly; tokens stay on the device.
 class OAuthConfig {
   const OAuthConfig({
     required this.authorizeEndpoint,
@@ -17,6 +17,7 @@ class OAuthConfig {
     required this.scopes,
     this.authorizeParams = const {},
     this.revokeEndpoint,
+    this.clientSecret,
   });
 
   final Uri authorizeEndpoint;
@@ -29,8 +30,17 @@ class OAuthConfig {
   final Map<String, String> authorizeParams;
   final Uri? revokeEndpoint;
 
-  /// The scheme the browser returns to (`com.example.app` in `com.example.app:/cb`).
-  String get callbackScheme => Uri.parse(redirectUri).scheme;
+  /// Only Google's desktop clients have one, and it is not confidential: it ships
+  /// inside the app like the client id (Google, "OAuth 2.0 for installed apps").
+  final String? clientSecret;
+
+  /// What the browser returns to: the scheme (`com.example.app` in
+  /// `com.example.app:/cb`), or for a loopback redirect the origin
+  /// (`http://127.0.0.1:47321`), where the app listens on Windows and Linux.
+  String get callbackScheme {
+    final uri = Uri.parse(redirectUri);
+    return uri.scheme == 'http' ? uri.origin : uri.scheme;
+  }
 }
 
 class OAuthTokens {
@@ -134,13 +144,19 @@ class OAuthClient {
       'redirect_uri': config.redirectUri,
       'client_id': config.clientId,
       'code_verifier': pending.verifier,
+      'client_secret': ?config.clientSecret,
     });
   }
 
   Future<OAuthTokens> refresh(OAuthTokens tokens) async {
     final refresh = tokens.refreshToken;
     if (refresh == null) throw const OAuthException('invalid_grant');
-    final next = await _token({'grant_type': 'refresh_token', 'refresh_token': refresh, 'client_id': config.clientId});
+    final next = await _token({
+      'grant_type': 'refresh_token',
+      'refresh_token': refresh,
+      'client_id': config.clientId,
+      'client_secret': ?config.clientSecret,
+    });
     // Some providers (Google) do not send a new refresh token or ID token on refresh.
     return OAuthTokens(
       accessToken: next.accessToken,

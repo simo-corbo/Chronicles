@@ -111,14 +111,14 @@ Ready-made builds for every platform come from the [automatic builds](#automatic
   - The app is not notarized (that needs a paid Apple account). The first time, open it, then go to System Settings → Privacy & Security → *Open Anyway*.
   - To build it yourself and install it in Applications: `tools/mac.sh` (`--build` only builds it). Updates keep the settings.
 - **Windows:** unzip `chronicles-windows.zip` anywhere and run `chronicles.exe`. SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
-- **Linux:** extract `chronicles-linux-x64.tar.gz` and run `bundle/chronicles`. It needs GTK 3, libsecret and WebKitGTK 4.1. On Debian or Ubuntu:
+- **Linux:** extract `chronicles-linux-x64.tar.gz` and run `bundle/chronicles`. It needs GTK 3 and libsecret, plus a keyring (GNOME Keyring or KWallet) to keep sign-ins. On Debian or Ubuntu:
   ```sh
-  sudo apt install libgtk-3-0 libsecret-1-0 libwebkit2gtk-4.1-0
+  sudo apt install libgtk-3-0 libsecret-1-0
   ```
 
 **What works where:**
 - The system calendar and reminders can be read on phones and on the Mac. On Windows and Linux, use [calendar links](#calendars-without-accounts).
-- Google and Microsoft accounts work on phones and on the Mac (the Mac uses the iOS client id). On Windows and Linux they show as "coming soon".
+- Google and Microsoft accounts work everywhere. The Mac uses the iOS client id; Windows and Linux sign in through the default browser and use the desktop client.
 - Printers work over Bluetooth LE and over the network everywhere.
 
 ## Permissions on the phone
@@ -159,7 +159,7 @@ Any calendar published as an `.ics` link can be added in Settings → calendar �
 
 Linking an account adds its calendar and its **important unread mail** to the edition. Phones cannot read the mail of the system Mail app, so mail needs a linked account.
 
-Sign-in is OAuth 2.0 (authorization code + PKCE). The app is a public client, without a secret. Tokens stay in the Keychain or encrypted storage, and access is read-only:
+Sign-in is OAuth 2.0 (authorization code + PKCE). The app is a public client: the desktop client's "secret" ships inside the app, as Google expects for installed apps, and protects nothing. Tokens stay in the system's secure storage (Keychain, Android Keystore, Windows Credential Manager, Linux Secret Service), and access is read-only:
 
 | Provider | Scopes | What is read |
 |---|---|---|
@@ -191,6 +191,7 @@ Sign-in is OAuth 2.0 (authorization code + PKCE). The app is a public client, wi
 4. Create the OAuth clients under Clients → Create client:
    - **iOS:** use the bundle id above; App Store ID and Team ID can stay empty.
    - **Android:** package `it.chronicles.chronicles` and the SHA-1 above. Then open *Advanced settings* and tick **Enable custom URI scheme**.
+   - **Desktop app** (Windows and Linux): only a name. Copy both the client id and the client secret.
 
 While the app is in Testing, Google ends the sign-in **after 7 days** and the app shows "Da ricollegare": one tap links it again. Leaving Testing needs Google's verification, which includes a paid security assessment for Gmail. On the first sign-in Google warns that the app is not verified: choose *Continue*.
 
@@ -199,7 +200,7 @@ While the app is in Testing, Google ends the sign-in **after 7 days** and the ap
 1. Go to App registrations → **New registration**:
    - name `Chronicles`;
    - supported accounts: *Accounts in any organizational directory and personal Microsoft accounts*;
-   - redirect URI: platform **Public client/native (mobile & desktop)**, value `it.chronicles.chronicles://auth`.
+   - redirect URI: platform **Public client/native (mobile & desktop)**, value `it.chronicles.chronicles://auth`. For Windows and Linux, add `http://localhost` on the same platform.
 2. Under API permissions → Add → Microsoft Graph → **Delegated**, add `Calendars.Read`, `Mail.ReadBasic`, `offline_access`, `openid`, `profile` and `email` (`User.Read` is already there).
 3. Copy Overview → **Application (client) ID**.
 
@@ -215,11 +216,13 @@ cp app/accounts.example.json app/accounts.json
 {
   "GOOGLE_IOS_CLIENT_ID": "1234-abcd.apps.googleusercontent.com",
   "GOOGLE_ANDROID_CLIENT_ID": "1234-efgh.apps.googleusercontent.com",
+  "GOOGLE_DESKTOP_CLIENT_ID": "1234-ijkl.apps.googleusercontent.com",
+  "GOOGLE_DESKTOP_CLIENT_SECRET": "GOCSPX-...",
   "MICROSOFT_CLIENT_ID": "00000000-0000-0000-0000-000000000000"
 }
 ```
 
-- `tools/iphone.sh` and `tools/android.sh` pass the file to the build.
+- `tools/iphone.sh`, `tools/android.sh` and `tools/mac.sh` pass the file to the build; the automatic builds take it from the `ACCOUNTS_JSON` secret.
 - With `flutter run`, add `--dart-define-from-file=accounts.json`.
 - An empty id leaves that account as "coming soon". Rebuild and reinstall after changing the file.
 

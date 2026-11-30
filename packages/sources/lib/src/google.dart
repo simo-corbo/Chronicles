@@ -16,14 +16,16 @@ abstract final class Google {
     'https://www.googleapis.com/auth/gmail.metadata',
   ];
 
-  /// A native (iOS or Android) OAuth client. The redirect must be the app's own
-  /// scheme: the reversed client id on iOS, the package name on Android.
-  static OAuthConfig config({required String clientId, required String redirectUri}) => OAuthConfig(
+  /// A native OAuth client. The redirect is the app's own scheme for the iOS and
+  /// Android types (the reversed client id on iOS, the package name on Android), a
+  /// loopback address for the desktop type, which also has a [clientSecret].
+  static OAuthConfig config({required String clientId, required String redirectUri, String? clientSecret}) => OAuthConfig(
         authorizeEndpoint: Uri.parse('https://accounts.google.com/o/oauth2/v2/auth'),
         tokenEndpoint: Uri.parse('https://oauth2.googleapis.com/token'),
         revokeEndpoint: Uri.parse('https://oauth2.googleapis.com/revoke'),
         clientId: clientId,
         redirectUri: redirectUri,
+        clientSecret: clientSecret,
         scopes: scopes,
         authorizeParams: const {'prompt': 'consent select_account', 'access_type': 'offline'},
       );

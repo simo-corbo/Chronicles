@@ -61,6 +61,24 @@ void main() {
       expect((next.accessToken, next.refreshToken, next.idToken), ('a2', 'r', 'i'));
       expect(next.expired(DateTime.now()), isFalse);
     });
+
+    test('desktop client: loopback redirect, secret on exchange and refresh', () async {
+      final desktop = Google.config(clientId: '9-d.apps.googleusercontent.com', redirectUri: 'http://127.0.0.1:47321', clientSecret: 's3');
+      expect(desktop.callbackScheme, 'http://127.0.0.1:47321');
+      final forms = <Map<String, String>>[];
+      final client = OAuthClient(MockClient((req) async {
+        forms.add(Uri.splitQueryString(req.body));
+        return jsonResponse({'access_token': 'a', 'refresh_token': 'r', 'expires_in': 3600});
+      }), desktop);
+      final pending = client.begin();
+      expect(pending.url.queryParameters.containsKey('client_secret'), isFalse);
+      final tokens = await client.finish(pending, Uri.parse('http://127.0.0.1:47321/?code=c&state=${pending.state}'));
+      await client.refresh(tokens);
+      expect(forms.map((f) => (f['grant_type'], f['client_secret'], f['redirect_uri'])), [
+        ('authorization_code', 's3', 'http://127.0.0.1:47321'),
+        ('refresh_token', 's3', null),
+      ]);
+    });
   });
 
   test('birthday names', () {
