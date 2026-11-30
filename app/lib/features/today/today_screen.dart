@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute, CupertinoSheetRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/ui/layout.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../receipt/edition_data.dart';
@@ -18,6 +19,7 @@ import '../../state/edition_state.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
+import '../edition/edition_screen.dart';
 import '../print/print_screen.dart';
 import '../settings/printers_sheet.dart';
 import '../settings/settings_screen.dart';
@@ -106,171 +108,210 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
     final headline = data == null ? null : buildHeadline(data, strings);
     String cm(double v) => '${v.toStringAsFixed(v < 10 ? 1 : 0).replaceAll('.', l.localeName == 'it' ? ',' : '.')} cm';
 
+    final wide = isWide(context);
     return Stack(
       fit: StackFit.expand,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 6, 24, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 44,
-                child: Row(
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _paperSide(
+              wide,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 6, 24, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: Text(DateFormat('EEE d MMM · HH:mm', locale).format(now).toUpperCase(), style: TextStyles.kicker(p, size: 11))),
-                    const _PrinterChip(),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      tooltip: l.settings,
-                      onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => const SettingsScreen())),
-                      icon: Icon(Icons.tune_rounded, color: p.ink, size: 22),
+                    SizedBox(
+                      height: 44,
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(DateFormat('EEE d MMM · HH:mm', locale).format(now).toUpperCase(), style: TextStyles.kicker(p, size: 11))),
+                          const _PrinterChip(),
+                          // On desktop the settings are in the sidebar.
+                          if (!wide) ...[
+                            const SizedBox(width: 4),
+                            IconButton(
+                              tooltip: l.settings,
+                              onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => const SettingsScreen())),
+                              icon: Icon(Icons.tune_rounded, color: p.ink, size: 22),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    AnimatedOpacity(
+                      opacity: sending || done ? 0 : 1,
+                      duration: const Duration(milliseconds: 300),
+                      child: Text(data == null ? l.paperPreparing : l.paperArrived, style: TextStyles.headline(p, size: 34)),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final paperW = math.max(0.0, [300.0, box.maxWidth - 70, (box.maxHeight - 56) / 1.42].reduce((a, b) => a < b ? a : b));
+                          final paperH = paperW * 1.42;
+                          final slotY = box.maxHeight - 14;
+                          final top = ((slotY - paperH) / 2).clamp(14.0, 60.0);
+                          final face = NewspaperFront(
+                            width: paperW,
+                            masthead: settings.title,
+                            dateLine: '${strings.days[now.weekday - 1]} ${now.day} ${strings.months[now.month - 1]} ${now.year}'.toUpperCase(),
+                            headline: headline?.title ?? '',
+                            dek: headline?.dek ?? '',
+                            weatherCode: data?.weather.firstOrNull?.code,
+                            agenda: [for (final e in data?.events ?? const []) (e.allDay ? '—' : DateFormat('HH:mm').format(e.start), e.title)],
+                            news: [
+                              for (final s in data?.news ?? const <NewsSection>[])
+                                for (final i in s.items) i.title,
+                            ].take(2).toList(),
+                            agendaLabel: strings['agenda'].toUpperCase(),
+                            newsLabel: strings['news'].toUpperCase(),
+                            photo: data?.coverPicture?.bytes,
+                            showSky: data == null || data.skyPicture,
+                          );
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              // Everything above the slot: the paper slides into it.
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                height: slotY + 1,
+                                child: ClipRect(
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Positioned(
+                                        left: (box.maxWidth - paperW) / 2,
+                                        top: top,
+                                        child: TweenAnimationBuilder<double>(
+                                          tween: Tween(end: progress),
+                                          duration: Duration(milliseconds: done ? 500 : 900),
+                                          curve: Curves.linear,
+                                          builder: (_, v, child) => Transform.translate(offset: Offset(0, v * (slotY - top + 8)), child: child),
+                                          child: GestureDetector(onTap: sending || done ? null : _read, child: face),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        left: (box.maxWidth - paperW) / 2 - 17,
+                                        top: top - 14,
+                                        child: AnimatedBuilder(
+                                          animation: _unwrap,
+                                          builder: (_, _) => PlasticSleeve(
+                                            width: paperW + 34,
+                                            height: paperH + 28,
+                                            gone: _unwrap.value,
+                                            bandTop: strings['morning'].toUpperCase(),
+                                            bandBottom: '${now.day} · ${_roman(now.month)} · ${now.year}',
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // The slot, towards the real printer.
+                              Positioned(
+                                left: 8,
+                                right: 8,
+                                top: slotY - 6,
+                                child: AnimatedBuilder(
+                                  animation: _unwrap,
+                                  builder: (_, _) => Opacity(
+                                    opacity: _unwrap.value,
+                                    child: Transform.scale(
+                                      scaleX: 0.6 + 0.4 * Curves.easeOutBack.transform(_unwrap.value.clamp(0.0, 1.0)),
+                                      child: Container(
+                                        height: 14,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF0D0C09),
+                                          borderRadius: BorderRadius.circular(7),
+                                          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2))],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    AnimatedOpacity(
+                      opacity: sending || done ? 0 : 1,
+                      duration: const Duration(milliseconds: 250),
+                      child: IgnorePointer(
+                        ignoring: sending || done,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (failed) ...[
+                              Text(
+                                status is PrintFailed ? l.printFailedShort : l.printStoppedShort,
+                                textAlign: TextAlign.center,
+                                style: TextStyles.body(p, size: 13.5, color: p.crimson),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                            FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(62)),
+                              onPressed: rendered == null ? null : (failed ? () => _print() : _print),
+                              child: Text(failed ? l.retryPrint : l.printThePaper, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700)),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                Text(totalCm == null ? '…' : '${cm(totalCm)} · ${l.blocksCount(blocks)}${wide ? '' : ' · '}', style: TextStyles.body(p, size: 13, color: p.inkSoft)),
+                                // On desktop the page is already open beside the paper.
+                                if (!wide)
+                                  GestureDetector(
+                                    onTap: _read,
+                                    child: Text(
+                                      l.browseFirst,
+                                      style: TextStyles.body(p, size: 13, color: p.inkSoft).copyWith(decoration: TextDecoration.underline, decorationColor: p.inkSoft),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-              AnimatedOpacity(
-                opacity: sending || done ? 0 : 1,
-                duration: const Duration(milliseconds: 300),
-                child: Text(data == null ? l.paperPreparing : l.paperArrived, style: TextStyles.headline(p, size: 34)),
-              ),
+            ),
+            // Desktop: the whole page beside the paper, to read before printing.
+            if (wide) ...[
+              Container(width: 1, color: p.ink),
               Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final paperW = math.max(0.0, [300.0, box.maxWidth - 70, (box.maxHeight - 56) / 1.42].reduce((a, b) => a < b ? a : b));
-                    final paperH = paperW * 1.42;
-                    final slotY = box.maxHeight - 14;
-                    final top = ((slotY - paperH) / 2).clamp(14.0, 60.0);
-                    final face = NewspaperFront(
-                      width: paperW,
-                      masthead: settings.title,
-                      dateLine: '${strings.days[now.weekday - 1]} ${now.day} ${strings.months[now.month - 1]} ${now.year}'.toUpperCase(),
-                      headline: headline?.title ?? '',
-                      dek: headline?.dek ?? '',
-                      weatherCode: data?.weather.firstOrNull?.code,
-                      agenda: [for (final e in data?.events ?? const []) (e.allDay ? '—' : DateFormat('HH:mm').format(e.start), e.title)],
-                      news: [
-                        for (final s in data?.news ?? const <NewsSection>[])
-                          for (final i in s.items) i.title,
-                      ].take(2).toList(),
-                      agendaLabel: strings['agenda'].toUpperCase(),
-                      newsLabel: strings['news'].toUpperCase(),
-                      photo: data?.coverPicture?.bytes,
-                      showSky: data == null || data.skyPicture,
-                    );
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        // Everything above the slot: the paper slides into it.
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: 0,
-                          height: slotY + 1,
-                          child: ClipRect(
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Positioned(
-                                  left: (box.maxWidth - paperW) / 2,
-                                  top: top,
-                                  child: TweenAnimationBuilder<double>(
-                                    tween: Tween(end: progress),
-                                    duration: Duration(milliseconds: done ? 500 : 900),
-                                    curve: Curves.linear,
-                                    builder: (_, v, child) => Transform.translate(offset: Offset(0, v * (slotY - top + 8)), child: child),
-                                    child: GestureDetector(onTap: sending || done ? null : _read, child: face),
-                                  ),
-                                ),
-                                Positioned(
-                                  left: (box.maxWidth - paperW) / 2 - 17,
-                                  top: top - 14,
-                                  child: AnimatedBuilder(
-                                    animation: _unwrap,
-                                    builder: (_, _) => PlasticSleeve(
-                                      width: paperW + 34,
-                                      height: paperH + 28,
-                                      gone: _unwrap.value,
-                                      bandTop: strings['morning'].toUpperCase(),
-                                      bandBottom: '${now.day} · ${_roman(now.month)} · ${now.year}',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // The slot, towards the real printer.
-                        Positioned(
-                          left: 8,
-                          right: 8,
-                          top: slotY - 6,
-                          child: AnimatedBuilder(
-                            animation: _unwrap,
-                            builder: (_, _) => Opacity(
-                              opacity: _unwrap.value,
-                              child: Transform.scale(
-                                scaleX: 0.6 + 0.4 * Curves.easeOutBack.transform(_unwrap.value.clamp(0.0, 1.0)),
-                                child: Container(
-                                  height: 14,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF0D0C09),
-                                    borderRadius: BorderRadius.circular(7),
-                                    boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2))],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 14),
-              AnimatedOpacity(
-                opacity: sending || done ? 0 : 1,
-                duration: const Duration(milliseconds: 250),
-                child: IgnorePointer(
-                  ignoring: sending || done,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 18, 28, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (failed) ...[
-                        Text(
-                          status is PrintFailed ? l.printFailedShort : l.printStoppedShort,
-                          textAlign: TextAlign.center,
-                          style: TextStyles.body(p, size: 13.5, color: p.crimson),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(62)),
-                        onPressed: rendered == null ? null : (failed ? () => _print() : _print),
-                        child: Text(failed ? l.retryPrint : l.printThePaper, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700)),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        alignment: WrapAlignment.center,
+                      Row(
                         children: [
-                          Text(totalCm == null ? '…' : '${cm(totalCm)} · ${l.blocksCount(blocks)} · ', style: TextStyles.body(p, size: 13, color: p.inkSoft)),
-                          GestureDetector(
-                            onTap: _read,
-                            child: Text(
-                              l.browseFirst,
-                              style: TextStyles.body(p, size: 13, color: p.inkSoft).copyWith(decoration: TextDecoration.underline, decorationColor: p.inkSoft),
-                            ),
+                          Expanded(child: Text(l.todaysPage.toUpperCase(), style: TextStyles.kicker(p, size: 11))),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen())),
+                            child: Text(l.editHere),
                           ),
                         ],
                       ),
+                      const SizedBox(height: 6),
+                      const Expanded(child: ReadingColumn(maxWidth: 560, child: TodayPage())),
                     ],
                   ),
                 ),
               ),
             ],
-          ),
+          ],
         ),
 
         // The screen dims while the paper comes out: the phone gives way.
@@ -342,6 +383,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
 }
 
 /// Printer status: a dot and the name; opens the printers.
+/// The paper column: a fixed width beside the page on desktop, the whole screen on phones.
+Widget _paperSide(bool wide, Widget child) => wide ? SizedBox(width: 460, child: child) : Expanded(child: child);
+
 class _PrinterChip extends ConsumerWidget {
   const _PrinterChip();
 

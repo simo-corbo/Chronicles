@@ -478,5 +478,6 @@
   "mailFlagged": "Con stella o bandierina",
   "mailHighPriority": "Alta priorità",
   "mailSenders": "Mittenti scelti",
-  "mailSubjects": "Stampa anche l'oggetto"
+  "mailSubjects": "Stampa anche l'oggetto",
+  "todaysPage": "La pagina di oggi"
 }

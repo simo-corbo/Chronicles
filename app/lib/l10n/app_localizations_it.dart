@@ -1068,4 +1068,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mailSubjects => 'Stampa anche l\'oggetto';
+
+  @override
+  String get todaysPage => 'La pagina di oggi';
 }

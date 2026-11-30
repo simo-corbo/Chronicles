@@ -14,7 +14,23 @@ enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee
 /// chart. The camera can glide to one object ([focus]) and back to [overview].
 /// Shared by the setup and by the settings.
 class Desk extends StatelessWidget {
-  const Desk({super.key, this.focus, this.onTap, this.masthead = 'Chronicles', this.day = 30, this.weatherCode = 3, this.done = const {}, this.labels = const {}, this.tilt = true, this.overview});
+  const Desk({
+    super.key,
+    this.focus,
+    this.onTap,
+    this.masthead = 'Chronicles',
+    this.day = 30,
+    this.weatherCode = 3,
+    this.done = const {},
+    this.labels = const {},
+    this.tilt = true,
+    this.overview,
+    this.zoom = true,
+  });
+
+  /// Whether the camera moves to [focus]; when false the object in focus is only
+  /// highlighted (the others dim), as on desktop where its section sits beside the desk.
+  final bool zoom;
 
   /// What the camera frames when nothing is in focus; the whole desk by default.
   final Rect? overview;
@@ -57,7 +73,7 @@ class Desk extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final view = Size(box.maxWidth, box.maxHeight.isFinite ? box.maxHeight : box.maxWidth * scene.height / scene.width);
-      final target = focus == null ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
+      final target = focus == null || !zoom ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
       final scale = math.min(view.width / target.width, view.height / target.height).clamp(0.1, 3.2).toDouble();
       final dx = view.width / 2 - target.center.dx * scale, dy = view.height / 2 - target.center.dy * scale;
       // The scene keeps its own size inside a Stack, so taps reach every object: a

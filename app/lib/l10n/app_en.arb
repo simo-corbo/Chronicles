@@ -325,5 +325,6 @@
   "mailFlagged": "Starred or flagged",
   "mailHighPriority": "High priority",
   "mailSenders": "Chosen senders",
-  "mailSubjects": "Print the subject too"
+  "mailSubjects": "Print the subject too",
+  "todaysPage": "Today's page"
 }

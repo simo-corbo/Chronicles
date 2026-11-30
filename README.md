@@ -2,7 +2,7 @@
 
 **The morning paper, printed on a thermal receipt printer.** Every morning the phone lays out a small newspaper: weather, agenda, reminders, news, Wikipedia, a game and a riddle. One tap and it comes out of the printer, so it can be read on paper while the phone stays in the pocket.
 
-Chronicles is a Flutter app for iOS and Android. It works with any 58 or 80 mm ESC/POS printer and is private by design: everything is read and laid out on the phone, and there is no backend.
+Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On computers and tablets it uses a desktop layout. It works with any 58 or 80 mm ESC/POS printer and is private by design: everything is read and laid out on the device, and there is no backend.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="200" alt="Home: today's paper in its plastic wrapper and one command">
@@ -23,6 +23,7 @@ Chronicles is a Flutter app for iOS and Android. It works with any 58 or 80 mm E
 - [Try it on a simulator](#try-it-on-a-simulator)
 - [Install on an iPhone](#install-on-an-iphone)
 - [Install on Android](#install-on-android)
+- [Install on a computer](#install-on-a-computer)
 - [Permissions on the phone](#permissions-on-the-phone)
 - [The printer](#the-printer)
 - [Calendars without accounts](#calendars-without-accounts)
@@ -30,6 +31,7 @@ Chronicles is a Flutter app for iOS and Android. It works with any 58 or 80 mm E
 - [What goes in the edition](#what-goes-in-the-edition)
 - [Privacy](#privacy)
 - [Development](#development)
+- [Automatic builds](#automatic-builds)
 - [Discord (paused)](#discord-paused)
 - [Roadmap](#roadmap)
 - [Licence and credits](#licence-and-credits)
@@ -42,10 +44,13 @@ Chronicles is a Flutter app for iOS and Android. It works with any 58 or 80 mm E
 
 ## What you need
 
-- **Phone:** an iPhone with iOS 15 or later, or an Android phone with Android 7 (API 24) or later.
+- **Phone or computer:**
+  - an iPhone with iOS 15 or later, or an Android phone with Android 7 (API 24) or later;
+  - or a computer: macOS 12 or later, Windows 10 or later, or a recent 64-bit Linux.
 - **Printer:** an ESC/POS thermal printer, 58 or 80 mm, reachable over Bluetooth LE or over the network (raw TCP, port 9100). Debug builds include a simulated printer.
 - **To build for iPhone:** a Mac with Xcode and a free Apple ID.
 - **To build for Android:** Android Studio, or the Android SDK command-line tools.
+- **To build for Windows or Linux:** a Windows or Linux computer, or the [automatic builds](#automatic-builds).
 - **Flutter 3.47 or later** (Dart 3.13).
 
 ```sh
@@ -98,13 +103,31 @@ The APK is in `app/build/app/outputs/flutter-apk/app-release.apk`. It is signed 
 - **To share the APK:** send the file. The recipient allows *Install unknown apps* for the app they open it with (Files, a browser), then opens it.
 - **Updates from another computer:** they must be signed with the same key. Build from the same computer, or keep `~/.android/debug.keystore`.
 
+## Install on a computer
+
+Ready-made builds for every platform come from the [automatic builds](#automatic-builds).
+
+- **macOS:** unzip `chronicles-macos.zip` and move *Chronicles* to Applications.
+  - The app is not notarized (that needs a paid Apple account). The first time, open it, then go to System Settings → Privacy & Security → *Open Anyway*.
+  - To build it yourself: `cd app && flutter build macos --release --dart-define-from-file=accounts.json`.
+- **Windows:** unzip `chronicles-windows.zip` anywhere and run `chronicles.exe`. SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
+- **Linux:** extract `chronicles-linux-x64.tar.gz` and run `bundle/chronicles`. It needs GTK 3, libsecret and WebKitGTK 4.1. On Debian or Ubuntu:
+  ```sh
+  sudo apt install libgtk-3-0 libsecret-1-0 libwebkit2gtk-4.1-0
+  ```
+
+**What works where:**
+- The system calendar and reminders can be read on phones and on the Mac. On Windows and Linux, use [calendar links](#calendars-without-accounts).
+- Google and Microsoft accounts work on phones and on the Mac (the Mac uses the iOS client id). On Windows and Linux they show as "coming soon".
+- Printers work over Bluetooth LE and over the network everywhere.
+
 ## Permissions on the phone
 
 The app asks for each permission at the step that needs it, during setup or in settings. Every one is optional: a refused permission only leaves its block empty.
 
 | Permission | iOS | Android | Used for |
 |---|---|---|---|
-| Calendar | *Full access to Calendars* | *Calendar* | today's events, tomorrow, birthdays |
+| Calendar | *Full access to Calendars* (also on macOS) | *Calendar* | today's events, tomorrow, birthdays |
 | Reminders | *Full access to Reminders* | not available | one list of reminders, chosen in settings |
 | Bluetooth | *Bluetooth* | *Nearby devices* (Android 11 and earlier: *Location*, needed by the system to scan) | finding and talking to the printer |
 | Local network | *Local Network* (only with a network printer) | not needed | reaching a printer by IP address |
@@ -259,6 +282,7 @@ Everything except mail works without accounts, keys or servers.
 | `packages/printing` | ESC/POS, 1-bit bitmaps, printer profiles, transport interface |
 | `relay/` | Cloudflare Worker for Discord (paused) |
 | `tools/` | install scripts, screenshots, icon, quiz download |
+| `.github/workflows/` | tests and builds for every platform |
 
 **Rules:**
 - Packages know nothing about Flutter, and screens know nothing about HTTP.
@@ -275,6 +299,7 @@ Everything except mail works without accounts, keys or servers.
 - `--dart-define=CHRONICLES_START=home|print|reader|games|write-sample|settings|settings-<object>|ob<N>` opens a screen. The `<object>` is one of `paper`, `printer`, `window`, `calendar`, `radio`, `notebook`, `ticket`, `chart`, `phone`, `coffee`; `ob<N>` opens setup step N.
 - `CHRONICLES_LOCALE=it|en` forces the language.
 - `CHRONICLES_SAMPLE=true` uses an invented edition and fetches nothing.
+- `CHRONICLES_SNAPSHOT=<seconds>` makes the app save a PNG of its own window (desktop screenshots without screen-recording rights). `tools/mac_snapshot.sh <start> <out.png>` wraps it for macOS.
 
 **Other tools:**
 - `tools/screenshots.sh <simulator-udid>` regenerates the images above from the sample edition.
@@ -290,6 +315,28 @@ Everything except mail works without accounts, keys or servers.
 - Most generic printers only need a `PrinterProfile`.
 - A different protocol implements `PrinterProtocol`.
 - A different connection type implements `PrinterTransport`.
+
+## Automatic builds
+
+`.github/workflows/build.yml` runs on every push to `main`, on pull requests and on demand (Actions → Build → *Run workflow*).
+
+1. It runs the package and app tests.
+2. It builds:
+   - Android APK;
+   - iOS IPA, unsigned, to re-sign with AltStore, SideStore or Xcode;
+   - macOS app (zip);
+   - Windows app (zip);
+   - Linux bundle (tar.gz).
+3. Each build can be downloaded from the run's *Artifacts*.
+
+**To publish a version,** push a tag. A GitHub release is created with all the builds attached:
+```sh
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+**Optional repository secrets** (Settings → Secrets and variables → Actions):
+- `ACCOUNTS_JSON`: the contents of `app/accounts.json`, so the builds include the Google and Microsoft client ids.
+- `ANDROID_DEBUG_KEYSTORE`: the output of `base64 -i ~/.android/debug.keystore`. With it, the APK is signed with the key whose SHA-1 is registered with Google; without it, Google sign-in fails on the CI-built APK.
 
 ## Discord (paused)
 

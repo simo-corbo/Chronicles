@@ -1,4 +1,4 @@
-"""Draws the app icon (1024 px) and writes the iOS and Android sizes.
+"""Draws the app icon (1024 px) and writes the iOS, Android, macOS and Windows sizes.
 
 Usage: python3 tools/make_icon.py [variant] [out_dir]
 Without out_dir it writes into the app (ios AppIcon set, android mipmaps).
@@ -103,6 +103,26 @@ IOS = {  # filename: pixels
     'Icon-App-83.5x83.5@2x.png': 167, 'Icon-App-1024x1024@1x.png': 1024,
 }
 ANDROID = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
+MACOS = [16, 32, 64, 128, 256, 512, 1024]
+
+
+def rounded(big):
+    """macOS-style icon: the art in a rounded square with a transparent margin and a
+    soft shadow (macOS does not mask icons itself). Also used for the Windows .ico."""
+    n = 1024 * S
+    box, off = 824 * S, 100 * S
+    out = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    shadow = Image.new('L', (n, n), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle([off, off + 12 * S, off + box, off + box + 12 * S], radius=185 * S, fill=110)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18 * S))
+    out.paste(Image.new('RGBA', (n, n), (0, 0, 0, 255)), (0, 0), shadow)
+    mask = Image.new('L', (n, n), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([off, off, off + box, off + box], radius=185 * S, fill=255)
+    art = big.resize((box, box), Image.LANCZOS).convert('RGBA')
+    layer = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    layer.paste(art, (off, off))
+    out.paste(layer, (0, 0), mask)
+    return out.resize((1024, 1024), Image.LANCZOS)
 
 
 def main():
@@ -119,6 +139,10 @@ def main():
         big.resize((IOS[name], IOS[name]), Image.LANCZOS).save(os.path.join(ios, name))
     for density, px in ANDROID.items():
         big.resize((px, px), Image.LANCZOS).save(os.path.join(ROOT, f'app/android/app/src/main/res/mipmap-{density}/ic_launcher.png'))
+    mac = rounded(big)
+    for px in MACOS:
+        mac.resize((px, px), Image.LANCZOS).save(os.path.join(ROOT, f'app/macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_{px}.png'))
+    mac.save(os.path.join(ROOT, 'app/windows/runner/resources/app_icon.ico'), sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 
 
 if __name__ == '__main__':

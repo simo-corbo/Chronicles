@@ -1,0 +1,148 @@
+# Tests, then builds for every platform. A tag like v1.0.0 also publishes a release
+# with all the builds attached.
+#
+# Optional repository secrets (Settings → Secrets and variables → Actions):
+#   ACCOUNTS_JSON            contents of app/accounts.json (Google/Microsoft client ids)
+#   ANDROID_DEBUG_KEYSTORE   base64 of ~/.android/debug.keystore, so the APK keeps the
+#                            SHA-1 registered with Google (base64 -i ~/.android/debug.keystore)
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Package tests
+        run: for p in packages/*; do (cd "$p" && dart test); done
+      - name: App analysis and tests
+        working-directory: app
+        run: flutter analyze && flutter test
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: android
+            os: ubuntu-latest
+          - target: ios
+            os: macos-latest
+          - target: macos
+            os: macos-latest
+          - target: windows
+            os: windows-latest
+          - target: linux
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Linux build dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libstdc++-12-dev libsecret-1-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Client ids and signing key (when set)
+        env:
+          ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
+          ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$ACCOUNTS_JSON" ]; then printf '%s' "$ACCOUNTS_JSON" > app/accounts.json; fi
+          if [ -n "$ANDROID_DEBUG_KEYSTORE" ] && [ "${{ matrix.target }}" = android ]; then
+            mkdir -p ~/.android && printf '%s' "$ANDROID_DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          fi
+          defines=""
+          [ -f app/accounts.json ] && defines="--dart-define-from-file=accounts.json"
+          echo "DEFINES=$defines" >> "$GITHUB_ENV"
+          mkdir -p dist
+
+      - name: Android
+        if: matrix.target == 'android'
+        working-directory: app
+        run: |
+          flutter build apk --release $DEFINES
+          cp build/app/outputs/flutter-apk/app-release.apk ../dist/chronicles-android.apk
+
+      - name: iOS (unsigned, for re-signing with AltStore/SideStore or Xcode)
+        if: matrix.target == 'ios'
+        working-directory: app
+        run: |
+          flutter build ios --release --no-codesign $DEFINES
+          mkdir -p Payload && cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr ../dist/chronicles-ios-unsigned.ipa Payload
+
+      - name: macOS
+        if: matrix.target == 'macos'
+        working-directory: app
+        run: |
+          flutter build macos --release $DEFINES
+          ditto -c -k --keepParent build/macos/Build/Products/Release/Chronicles.app ../dist/chronicles-macos.zip
+
+      - name: Windows
+        if: matrix.target == 'windows'
+        working-directory: app
+        run: |
+          flutter build windows --release $DEFINES
+          pwsh -Command "Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ../dist/chronicles-windows.zip"
+
+      - name: Linux
+        if: matrix.target == 'linux'
+        working-directory: app
+        run: |
+          flutter build linux --release $DEFINES
+          tar -czf ../dist/chronicles-linux-x64.tar.gz -C build/linux/x64/release bundle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronicles-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Chronicles $GITHUB_REF_NAME" --generate-notes

@@ -19,7 +19,12 @@ const appScheme = 'it.chronicles.chronicles';
 
 /// OAuth settings for an account on this platform, or null when not set up.
 OAuthConfig? accountConfig(AccountKind kind, {TargetPlatform? platform}) {
-  final ios = (platform ?? defaultTargetPlatform) == TargetPlatform.iOS;
+  final p = platform ?? defaultTargetPlatform;
+  // Windows and Linux would sign in through a loopback address and need their own
+  // registrations: not set up yet.
+  if (p == TargetPlatform.windows || p == TargetPlatform.linux) return null;
+  // macOS signs in like iOS: Google's iOS-type client and its reversed-id redirect.
+  final ios = p == TargetPlatform.iOS || p == TargetPlatform.macOS;
   switch (kind) {
     case AccountKind.google:
       final id = ios ? ClientIds.googleIos : ClientIds.googleAndroid;
@@ -40,7 +45,11 @@ abstract interface class SecretStore {
 
 class KeychainStore implements SecretStore {
   const KeychainStore();
-  static const _s = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device));
+  // macOS: the login keychain (the data protection keychain needs a paid signing team).
+  static const _s = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
 
   @override
   Future<String?> read(String key) => _s.read(key: key);
@@ -73,11 +82,7 @@ class SystemAuthBrowser implements AuthBrowser {
   Future<Uri> open(Uri url, String callbackScheme) async {
     try {
       // Ephemeral: the sign-in does not share cookies with Safari/Chrome.
-      final result = await FlutterWebAuth2.authenticate(
-        url: url.toString(),
-        callbackUrlScheme: callbackScheme,
-        options: const FlutterWebAuth2Options(preferEphemeral: true),
-      );
+      final result = await FlutterWebAuth2.authenticate(url: url.toString(), callbackUrlScheme: callbackScheme, options: const FlutterWebAuth2Options(preferEphemeral: true));
       return Uri.parse(result);
     } on Object catch (e) {
       throw OAuthException(e.toString().contains('CANCELED') ? 'cancelled' : 'browser');

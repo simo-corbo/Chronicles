@@ -2053,6 +2053,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Stampa anche l\'oggetto'**
   String get mailSubjects;
+
+  /// No description provided for @todaysPage.
+  ///
+  /// In it, this message translates to:
+  /// **'La pagina di oggi'**
+  String get todaysPage;
 }
 
 class _AppLocalizationsDelegate

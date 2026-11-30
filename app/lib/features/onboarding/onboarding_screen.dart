@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../accounts/accounts.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/desk.dart';
+import '../../core/ui/layout.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../dev/dev_start.dart' show devStart;
 import '../../l10n/app_localizations.dart';
@@ -58,7 +59,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   List<_Step> get _steps => [
     for (final s in _Step.values)
-      if (s != _Step.accounts || AccountKind.values.any((k) => ref.read(accountConfigProvider(k)) != null)) s,
+      if ((s != _Step.accounts || AccountKind.values.any((k) => ref.read(accountConfigProvider(k)) != null)) &&
+          // The system calendar is readable on phones and on the Mac only.
+          (s != _Step.agenda || const {TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.macOS}.contains(defaultTargetPlatform)))
+        s,
   ];
 
   static DeskItem? _focus(_Step s) => switch (s) {
@@ -115,6 +119,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final weather = ref.watch(editionDataProvider).value?.weather.firstOrNull;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
 
+    final desk = Desk(
+      focus: _focus(step),
+      masthead: step == _Step.name ? (_name.text.trim().isEmpty ? 'Chronicles' : "${_name.text.trim()}'s Chronicles") : settings.title,
+      day: DateTime.now().day,
+      weatherCode: weather?.code ?? 2,
+      done: step == _Step.ready ? {..._done} : const {},
+      overview: step == _Step.ready ? null : Desk.top,
+    );
+    final panel = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 380),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, a) {
+        final incoming = child.key == ValueKey(step);
+        final dir = (_forward ? 1.0 : -1.0) * (incoming ? 1 : -1);
+        return FadeTransition(
+          opacity: a,
+          child: SlideTransition(
+            position: Tween(begin: Offset(0.12 * dir, 0), end: Offset.zero).animate(a),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: ValueKey(step), child: _panel(step, l)),
+    );
     return PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (didPop, _) {
@@ -169,40 +198,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ],
                 ),
               ),
-              // The desk; smaller while typing.
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                height: keyboard ? 150 : (MediaQuery.sizeOf(context).height * 0.36).clamp(220, 380),
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Desk(
-                  focus: _focus(step),
-                  masthead: step == _Step.name ? (_name.text.trim().isEmpty ? 'Chronicles' : "${_name.text.trim()}'s Chronicles") : settings.title,
-                  day: DateTime.now().day,
-                  weatherCode: weather?.code ?? 2,
-                  done: step == _Step.ready ? {..._done} : const {},
-                  overview: step == _Step.ready ? null : Desk.top,
-                ),
-              ),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 380),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, a) {
-                    final incoming = child.key == ValueKey(step);
-                    final dir = (_forward ? 1.0 : -1.0) * (incoming ? 1 : -1);
-                    return FadeTransition(
-                      opacity: a,
-                      child: SlideTransition(
-                        position: Tween(begin: Offset(0.12 * dir, 0), end: Offset.zero).animate(a),
-                        child: child,
+              if (isWide(context))
+                // Desktop: the desk on the left, the step on the right.
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), child: desk),
                       ),
-                    );
-                  },
-                  child: KeyedSubtree(key: ValueKey(step), child: _panel(step, l)),
+                      SizedBox(width: 480, child: panel),
+                    ],
+                  ),
+                )
+              else ...[
+                // The desk; smaller while typing.
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutCubic,
+                  height: keyboard ? 150 : (MediaQuery.sizeOf(context).height * 0.36).clamp(220, 380),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: desk,
                 ),
-              ),
+                Expanded(child: panel),
+              ],
             ],
           ),
         ),

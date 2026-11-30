@@ -1,10 +1,14 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme/theme.dart';
+import '../core/ui/layout.dart';
 import '../l10n/app_localizations.dart';
 import '../state/navigation_state.dart';
 import '../state/print_state.dart';
+import '../state/settings_state.dart';
+import 'settings/settings_screen.dart';
 import 'games/games_screen.dart';
 import 'today/today_screen.dart';
 import 'write/write_screen.dart';
@@ -32,16 +36,43 @@ class _ShellState extends ConsumerState<Shell> {
     final status = ref.watch(printControllerProvider);
     final printing = index == 0 && (status is PrintSending || status is PrintDone);
     final direction = index >= _previous ? 1.0 : -1.0;
+    void select(int i) {
+      setState(() => _previous = index);
+      ref.read(tabProvider.notifier).select(i);
+    }
+
+    final pages = Stack(
+      children: [
+        for (var i = 0; i < _pages.length; i++)
+          _TabPage(
+            key: ValueKey(i),
+            active: i == index,
+            direction: direction,
+            child: i == 0 ? _pages[i] : _Column(child: _pages[i]),
+          ),
+      ],
+    );
+
+    // Desktop: the sections as a sidebar, like the index of a paper.
+    if (isWide(context)) {
+      return Scaffold(
+        backgroundColor: p.paper,
+        body: SafeArea(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Sidebar(tabs: tabs, index: index, onSelect: select),
+              Container(width: 1, color: p.ink),
+              Expanded(child: pages),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: p.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(children: [
-          for (var i = 0; i < _pages.length; i++)
-            _TabPage(key: ValueKey(i), active: i == index, direction: direction, child: _pages[i]),
-        ]),
-      ),
+      body: SafeArea(bottom: false, child: pages),
       // Text tabs, newspaper-section style; hidden while the paper is printing.
       bottomNavigationBar: AnimatedSize(
         duration: const Duration(milliseconds: 350),
@@ -49,47 +80,124 @@ class _ShellState extends ConsumerState<Shell> {
         child: printing
             ? const SizedBox(width: double.infinity)
             : DecoratedBox(
-                decoration: BoxDecoration(color: p.paper, border: Border(top: BorderSide(color: p.ink, width: 1))),
+                decoration: BoxDecoration(
+                  color: p.paper,
+                  border: Border(top: BorderSide(color: p.ink, width: 1)),
+                ),
                 child: SafeArea(
                   top: false,
                   child: SizedBox(
                     height: 56,
-                    child: Row(children: [
-                      for (final (i, label) in tabs.indexed)
-                        Expanded(
-                          child: Semantics(
-                            selected: i == index,
-                            button: true,
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                setState(() => _previous = index);
-                                ref.read(tabProvider.notifier).select(i);
-                              },
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Text(
-                                  label,
-                                  style: TextStyles.title(p, size: 17, color: i == index ? p.ink : p.inkSoft).copyWith(
-                                    fontWeight: i == index ? FontWeight.w700 : FontWeight.w400,
-                                    fontStyle: i == index ? FontStyle.normal : FontStyle.italic,
-                                  ),
+                    child: Row(
+                      children: [
+                        for (final (i, label) in tabs.indexed)
+                          Expanded(
+                            child: Semantics(
+                              selected: i == index,
+                              button: true,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => select(i),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      label,
+                                      style: TextStyles.title(
+                                        p,
+                                        size: 17,
+                                        color: i == index ? p.ink : p.inkSoft,
+                                      ).copyWith(fontWeight: i == index ? FontWeight.w700 : FontWeight.w400, fontStyle: i == index ? FontStyle.normal : FontStyle.italic),
+                                    ),
+                                    const SizedBox(height: 5),
+                                    AnimatedContainer(duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic, width: i == index ? 22 : 0, height: 2, color: p.ink),
+                                  ],
                                 ),
-                                const SizedBox(height: 5),
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
-                                  width: i == index ? 22 : 0,
-                                  height: 2,
-                                  color: p.ink,
-                                ),
-                              ]),
+                              ),
                             ),
                           ),
-                        ),
-                    ]),
+                      ],
+                    ),
                   ),
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// Write and Games in a readable column on wide windows; unchanged on phones.
+class _Column extends StatelessWidget {
+  const _Column({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => isWide(context) ? ReadingColumn(child: child) : child;
+}
+
+/// Desktop sidebar: the masthead, the three sections in the type of the tabs, the
+/// settings at the bottom.
+class _Sidebar extends ConsumerWidget {
+  const _Sidebar({required this.tabs, required this.index, required this.onSelect});
+  final List<String> tabs;
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    return SizedBox(
+      width: 220,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 26, 20, 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(ref.watch(editionSettingsProvider).title, maxLines: 1, style: TextStyles.masthead(p, size: 26)),
+            ),
+            const SizedBox(height: 8),
+            Container(height: 2, color: p.ink),
+            const SizedBox(height: 2),
+            Container(height: 1, color: p.ink),
+            const SizedBox(height: 26),
+            for (final (i, label) in tabs.indexed)
+              Semantics(
+                selected: i == index,
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onSelect(i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    child: Row(
+                      children: [
+                        AnimatedContainer(duration: const Duration(milliseconds: 220), width: i == index ? 14 : 0, height: 2, color: p.crimson),
+                        SizedBox(width: i == index ? 10 : 0),
+                        Text(
+                          label,
+                          style: TextStyles.title(
+                            p,
+                            size: 22,
+                            color: i == index ? p.ink : p.inkSoft,
+                          ).copyWith(fontWeight: i == index ? FontWeight.w700 : FontWeight.w400, fontStyle: i == index ? FontStyle.normal : FontStyle.italic),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            const Spacer(),
+            TextButton.icon(
+              style: TextButton.styleFrom(foregroundColor: p.ink, padding: EdgeInsets.zero),
+              onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => const SettingsScreen())),
+              icon: const Icon(Icons.tune_rounded, size: 20),
+              label: Text(l.settings, style: TextStyles.body(p, size: 15).copyWith(fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -104,28 +212,28 @@ class _TabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(end: active ? 1 : 0),
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-        child: TickerMode(enabled: active, child: child),
-        builder: (context, v, child) {
-          if (v == 0 && !active) return Offstage(child: child);
-          final out = 1 - v;
-          return IgnorePointer(
-            ignoring: !active,
-            child: Opacity(
-              opacity: v,
-              child: Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.0012)
-                  ..translateByDouble(direction * 36 * out * (active ? 1 : -1), 0, 0, 1)
-                  ..rotateY(-direction * 0.18 * out * (active ? 1 : -1))
-                  ..scaleByDouble(1 - 0.04 * out, 1 - 0.04 * out, 1, 1),
-                child: child,
-              ),
-            ),
-          );
-        },
+    tween: Tween(end: active ? 1 : 0),
+    duration: const Duration(milliseconds: 320),
+    curve: Curves.easeOutCubic,
+    child: TickerMode(enabled: active, child: child),
+    builder: (context, v, child) {
+      if (v == 0 && !active) return Offstage(child: child);
+      final out = 1 - v;
+      return IgnorePointer(
+        ignoring: !active,
+        child: Opacity(
+          opacity: v,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..translateByDouble(direction * 36 * out * (active ? 1 : -1), 0, 0, 1)
+              ..rotateY(-direction * 0.18 * out * (active ? 1 : -1))
+              ..scaleByDouble(1 - 0.04 * out, 1 - 0.04 * out, 1, 1),
+            child: child,
+          ),
+        ),
       );
+    },
+  );
 }

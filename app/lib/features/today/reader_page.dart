@@ -22,9 +22,6 @@ class ReaderPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final data = ref.watch(editionDataProvider).value;
-    final settings = ref.watch(editionSettingsProvider);
-    final blocks = pageBlocks(ref.watch(editionLayoutProvider), ref.watch(catalogueProvider));
     return Scaffold(
       backgroundColor: p.paper,
       body: SafeArea(
@@ -42,14 +39,7 @@ class ReaderPage extends ConsumerWidget {
               const SizedBox(width: 8),
             ]),
           ),
-          Expanded(
-            child: data == null
-                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
-                    child: EditionPage(data: data, strings: ReceiptStrings.of(settings.receiptLanguage), blocks: blocks, bottomPadding: 120, template: Templates.byId(ref.watch(extrasProvider).receiptStyle)),
-                  ),
-          ),
+          const Expanded(child: Padding(padding: EdgeInsets.fromLTRB(14, 0, 14, 0), child: TodayPage(bottomPadding: 120))),
         ]),
       ),
       bottomNavigationBar: SafeArea(
@@ -62,6 +52,28 @@ class ReaderPage extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Today's page as it will print, in the chosen template; scrolls. Shared by the reader
+/// and by the desktop home, where it sits beside the paper.
+class TodayPage extends ConsumerWidget {
+  const TodayPage({super.key, this.bottomPadding = 24});
+  final double bottomPadding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(editionDataProvider).value;
+    final settings = ref.watch(editionSettingsProvider);
+    final blocks = pageBlocks(ref.watch(editionLayoutProvider), ref.watch(catalogueProvider));
+    if (data == null) return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+    return EditionPage(
+      data: data,
+      strings: ReceiptStrings.of(settings.receiptLanguage),
+      blocks: blocks,
+      bottomPadding: bottomPadding,
+      template: Templates.byId(ref.watch(extrasProvider).receiptStyle),
     );
   }
 }

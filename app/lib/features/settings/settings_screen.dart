@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../accounts/accounts.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/desk.dart';
+import '../../core/ui/layout.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/device_agenda.dart';
@@ -131,64 +132,123 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                 ),
               ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final deskHeight = open == null ? math.max(0.0, box.maxHeight - 44 - MediaQuery.paddingOf(context).bottom) : (box.maxHeight * 0.36).clamp(160.0, 250.0);
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeInOutCubic,
-                          height: deskHeight,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Desk(
-                            focus: open,
-                            onTap: _focus,
-                            masthead: settings.title,
-                            day: DateTime.now().day,
-                            weatherCode: weather?.code ?? 2,
-                            tilt: false,
-                            labels: open == null ? {for (final item in sections) item: deskName(l, item)} : const {},
-                          ),
-                        ),
-                        Expanded(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 380),
-                            switchInCurve: Curves.easeOutCubic,
-                            transitionBuilder: (child, a) => FadeTransition(
-                              opacity: a,
-                              child: SlideTransition(
-                                position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(a),
-                                child: child,
-                              ),
+              if (isWide(context))
+                Expanded(child: _wideBody(open, settings.title, weather?.code ?? 2))
+              else
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final deskHeight = open == null ? math.max(0.0, box.maxHeight - 44 - MediaQuery.paddingOf(context).bottom) : (box.maxHeight * 0.36).clamp(160.0, 250.0);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 500),
+                            curve: Curves.easeInOutCubic,
+                            height: deskHeight,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Desk(
+                              focus: open,
+                              onTap: _focus,
+                              masthead: settings.title,
+                              day: DateTime.now().day,
+                              weatherCode: weather?.code ?? 2,
+                              tilt: false,
+                              labels: open == null ? {for (final item in sections) item: deskName(l, item)} : const {},
                             ),
-                            child: open == null
-                                ? Align(
-                                    key: const ValueKey('credits'),
-                                    alignment: Alignment.bottomCenter,
-                                    child: Padding(
-                                      padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom),
-                                      child: Text(
-                                        '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
-                                        textAlign: TextAlign.center,
-                                        style: TextStyles.italic(p, size: 14, color: p.inkSoft),
-                                      ),
-                                    ),
-                                  )
-                                : ListView(key: ValueKey(open), padding: EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom), children: _section(open)),
                           ),
-                        ),
-                      ],
-                    );
-                  },
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 380),
+                              switchInCurve: Curves.easeOutCubic,
+                              transitionBuilder: (child, a) => FadeTransition(
+                                opacity: a,
+                                child: SlideTransition(
+                                  position: Tween(begin: const Offset(0, 0.06), end: Offset.zero).animate(a),
+                                  child: child,
+                                ),
+                              ),
+                              child: open == null
+                                  ? Align(
+                                      key: const ValueKey('credits'),
+                                      alignment: Alignment.bottomCenter,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom),
+                                        child: Text(
+                                          '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyles.italic(p, size: 14, color: p.inkSoft),
+                                        ),
+                                      ),
+                                    )
+                                  : ListView(key: ValueKey(open), padding: EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom), children: _section(open)),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Desktop: the whole desk on the left (the open object highlighted, no zoom), its
+  /// section on the right.
+  Widget _wideBody(DeskItem? open, String masthead, int weatherCode) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Desk(
+              focus: open,
+              zoom: false,
+              onTap: _focus,
+              masthead: masthead,
+              day: DateTime.now().day,
+              weatherCode: weatherCode,
+              tilt: false,
+              labels: {for (final item in sections) item: deskName(l, item)},
+            ),
+          ),
+        ),
+        Container(width: 1, color: p.ink),
+        SizedBox(
+          width: 440,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: open == null
+                ? Padding(
+                    key: const ValueKey('none'),
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          l.settingsDeskHint,
+                          textAlign: TextAlign.center,
+                          style: TextStyles.italic(p, size: 18, color: p.inkSoft),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
+                          textAlign: TextAlign.center,
+                          style: TextStyles.italic(p, size: 14, color: p.inkSoft),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView(key: ValueKey(open), padding: const EdgeInsets.fromLTRB(28, 8, 28, 32), children: _section(open)),
+          ),
+        ),
+      ],
     );
   }
 

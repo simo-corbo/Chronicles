@@ -1063,4 +1063,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailSubjects => 'Print the subject too';
+
+  @override
+  String get todaysPage => 'Today\'s page';
 }
