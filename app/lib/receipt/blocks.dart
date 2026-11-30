@@ -799,10 +799,9 @@ List<ReceiptPart> renderMail(EditionData data, ReceiptContext ctx) {
           ..gap(6);
       }
       for (final m in box.messages.take(max)) {
-        b
-          ..text(m.from, b.labelStyle(b.type.small + 1, weight: 600), maxLines: 1)
-          ..text(m.subject.isEmpty ? '—' : m.subject, b.bodyStyle(), maxLines: 2)
-          ..gap(6);
+        b.text(m.from, b.labelStyle(b.type.small + 1, weight: 600), maxLines: 1);
+        if (data.mailSubjects) b.text(m.subject.isEmpty ? '—' : m.subject, b.bodyStyle(), maxLines: 2);
+        b.gap(6);
       }
     }
     return b.finish(bottomGap: 4);

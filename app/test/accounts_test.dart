@@ -49,13 +49,16 @@ void main() {
         if (path.endsWith('/token')) return json(tokenReply, tokenReply.containsKey('error') ? 400 : 200);
         if (path.endsWith('/revoke')) return http.Response('', 200);
         if (path.endsWith('labels/INBOX')) return json({'messagesUnread': 2});
-        if (path.endsWith('/messages')) return json({'messages': [{'id': 'm1'}]});
+        if (path.endsWith('/messages')) return json({'messages': [{'id': 'm1'}, {'id': 'm2'}]});
         if (path.contains('/messages/')) {
+          // m1 is marked important by Gmail; m2 is plain and stays off the paper.
+          final important = path.endsWith('m1');
           return json({
+            'labelIds': ['INBOX', 'UNREAD', if (important) 'IMPORTANT'],
             'payload': {
               'headers': [
-                {'name': 'From', 'value': 'Ada <ada@example.com>'},
-                {'name': 'Subject', 'value': 'Riunione'},
+                {'name': 'From', 'value': important ? 'Ada <ada@example.com>' : 'Newsletter <news@example.com>'},
+                {'name': 'Subject', 'value': important ? 'Riunione' : 'Offerte'},
               ],
             },
           });

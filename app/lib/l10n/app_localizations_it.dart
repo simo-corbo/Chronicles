@@ -1262,4 +1262,26 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get deskApp => 'App';
+
+  @override
+  String get mailImportant => 'Mail importanti';
+
+  @override
+  String get mailRulesNote =>
+      'Si stampano le mail non lette che rispettano almeno una regola. Il numero in alto conta tutta la posta in arrivo.';
+
+  @override
+  String get mailMarked => 'Segnate da Gmail o Outlook';
+
+  @override
+  String get mailFlagged => 'Con stella o bandierina';
+
+  @override
+  String get mailHighPriority => 'Alta priorità';
+
+  @override
+  String get mailSenders => 'Mittenti scelti';
+
+  @override
+  String get mailSubjects => 'Stampa anche l\'oggetto';
 }

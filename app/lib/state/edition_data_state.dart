@@ -127,7 +127,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     () async => [
       for (final source in ref.watch(mailSourcesProvider))
         // One inbox failing (expired grant, offline) leaves the others.
-        ?await source.unread().then<MailSummary?>((m) => m, onError: (Object _) => null),
+        ?await source.unread().then<MailSummary?>((m) => extras.mailRules.apply(m), onError: (Object _) => null),
     ],
     <MailSummary>[],
   );
@@ -167,6 +167,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     wordSearch: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'wordsearch' ? WordSearch.forDay(day, language: settings.receiptLanguage) : null,
     maze: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'maze' ? Maze.forDay(day) : null,
     mail: await mail,
+    mailSubjects: extras.mailSubjects,
     tomorrowEvents: await tomorrowEvents,
     tomorrowWeather: tw,
     birthdays: await birthdays,

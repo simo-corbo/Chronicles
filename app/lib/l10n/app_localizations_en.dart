@@ -1257,4 +1257,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deskApp => 'App';
+
+  @override
+  String get mailImportant => 'Important mail';
+
+  @override
+  String get mailRulesNote =>
+      'Unread mail meeting at least one rule is printed. The count at the top is the whole inbox.';
+
+  @override
+  String get mailMarked => 'Marked by Gmail or Outlook';
+
+  @override
+  String get mailFlagged => 'Starred or flagged';
+
+  @override
+  String get mailHighPriority => 'High priority';
+
+  @override
+  String get mailSenders => 'Chosen senders';
+
+  @override
+  String get mailSubjects => 'Print the subject too';
 }

@@ -442,8 +442,10 @@ Widget _mail(EditionData data, ReceiptStrings s, PaperStyle st) {
           padding: const EdgeInsets.only(bottom: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(m.from, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.label().copyWith(fontSize: 10)),
-            const SizedBox(height: 1),
-            Text(m.subject.isEmpty ? '—' : m.subject, maxLines: 2, overflow: TextOverflow.ellipsis, style: st.body(12.5)),
+            if (data.mailSubjects) ...[
+              const SizedBox(height: 1),
+              Text(m.subject.isEmpty ? '—' : m.subject, maxLines: 2, overflow: TextOverflow.ellipsis, style: st.body(12.5)),
+            ],
           ]),
         ),
     ],

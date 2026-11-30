@@ -1,4 +1,4 @@
-import 'package:chronicles_sources/chronicles_sources.dart' show StockPick;
+import 'package:chronicles_sources/chronicles_sources.dart' show MailRules, StockPick;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/local_store.dart';
@@ -57,6 +57,11 @@ class ExtrasSettings {
     this.sudokuLevel = 'medium',
     this.rotation = const ['sudoku', 'wordsearch', 'maze'],
     this.riddleSource = 'mixed',
+    this.mailMarked = true,
+    this.mailFlagged = true,
+    this.mailHighPriority = true,
+    this.mailSenders = const [],
+    this.mailSubjects = true,
   });
 
   final List<CustomFeed> customFeeds;
@@ -103,6 +108,17 @@ class ExtrasSettings {
   /// `riddles`, `quiz` (Open Trivia DB, English) or `mixed`.
   final String riddleSource;
 
+  /// Rules for the unread mail worth printing (see MailRules); any one keeps a message.
+  final bool mailMarked;
+  final bool mailFlagged;
+  final bool mailHighPriority;
+  final List<String> mailSenders;
+
+  /// Whether subjects are printed, or only the senders (the paper stays on the desk).
+  final bool mailSubjects;
+
+  MailRules get mailRules => MailRules(marked: mailMarked, flagged: mailFlagged, highPriority: mailHighPriority, senders: mailSenders);
+
   ExtrasSettings copyWith({
     List<CustomFeed>? customFeeds,
     bool? headline,
@@ -125,6 +141,11 @@ class ExtrasSettings {
     String? sudokuLevel,
     List<String>? rotation,
     String? riddleSource,
+    bool? mailMarked,
+    bool? mailFlagged,
+    bool? mailHighPriority,
+    List<String>? mailSenders,
+    bool? mailSubjects,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -148,6 +169,11 @@ class ExtrasSettings {
         sudokuLevel: sudokuLevel ?? this.sudokuLevel,
         rotation: rotation ?? this.rotation,
         riddleSource: riddleSource ?? this.riddleSource,
+        mailMarked: mailMarked ?? this.mailMarked,
+        mailFlagged: mailFlagged ?? this.mailFlagged,
+        mailHighPriority: mailHighPriority ?? this.mailHighPriority,
+        mailSenders: mailSenders ?? this.mailSenders,
+        mailSubjects: mailSubjects ?? this.mailSubjects,
       );
 
   Map<String, Object?> toJson() => {
@@ -172,6 +198,11 @@ class ExtrasSettings {
         'sudokuLevel': sudokuLevel,
         'rotation': rotation,
         'riddleSource': riddleSource,
+        'mailMarked': mailMarked,
+        'mailFlagged': mailFlagged,
+        'mailHighPriority': mailHighPriority,
+        'mailSenders': mailSenders,
+        'mailSubjects': mailSubjects,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -201,6 +232,11 @@ class ExtrasSettings {
       sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,
       rotation: (j['rotation'] as List?)?.cast<String>() ?? d.rotation,
       riddleSource: j['riddleSource'] as String? ?? d.riddleSource,
+      mailMarked: j['mailMarked'] as bool? ?? d.mailMarked,
+      mailFlagged: j['mailFlagged'] as bool? ?? d.mailFlagged,
+      mailHighPriority: j['mailHighPriority'] as bool? ?? d.mailHighPriority,
+      mailSenders: (j['mailSenders'] as List?)?.cast<String>() ?? d.mailSenders,
+      mailSubjects: j['mailSubjects'] as bool? ?? d.mailSubjects,
     );
   }
 }

@@ -19,6 +19,7 @@ class EditionData {
     this.sudoku,
     this.previousSudoku,
     this.mail = const [],
+    this.mailSubjects = true,
     this.tomorrowEvents = const [],
     this.tomorrowWeather,
     this.birthdays = const [],
@@ -64,6 +65,9 @@ class EditionData {
 
   /// Unread mail per linked account (sender and subject only).
   final List<MailSummary> mail;
+
+  /// Subjects printed, or only senders.
+  final bool mailSubjects;
 
   /// Tomorrow: the agenda and the weather of the first place.
   final List<CalendarEvent> tomorrowEvents;
@@ -154,7 +158,7 @@ class ReceiptStrings {
       'curiosities': 'Lo sapevi che…', 'inEnglish': 'da Wikipedia, in inglese', 'riddle': 'Enigma del giorno', 'yesterdayAnswer': 'La risposta di ieri', 'wordsearch': 'Crucipuzzle', 'maze': 'Labirinto', 'theme': 'Tema', 'mazeHint': 'Dall\'ingresso in alto a sinistra all\'uscita in basso a destra.',
       'notes': 'Note', 'abstract': 'Sommario', 'figure': 'Figura', 'references': 'Riferimenti',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
-      'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
+      'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessuna mail importante da leggere.', 'mailImportant': 'importanti',
     },
     {
       0: 'Sereno', 1: 'Poco nuvoloso', 2: 'Parz. nuvoloso', 3: 'Coperto', 45: 'Nebbia', 51: 'Pioviggine', 56: 'Pioviggine gelata',
@@ -183,7 +187,7 @@ class ReceiptStrings {
       'curiosities': 'Did you know…', 'inEnglish': 'from Wikipedia', 'riddle': 'Riddle of the day', 'yesterdayAnswer': "Yesterday's answer", 'wordsearch': 'Word search', 'maze': 'Maze', 'theme': 'Theme', 'mazeHint': 'From the entrance top left to the exit bottom right.',
       'notes': 'Notes', 'abstract': 'Abstract', 'figure': 'Figure', 'references': 'References',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
-      'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
+      'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Nothing important to read.', 'mailImportant': 'important',
     },
     {
       0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 51: 'Drizzle', 56: 'Freezing drizzle',

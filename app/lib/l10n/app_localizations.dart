@@ -2377,6 +2377,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'App'**
   String get deskApp;
+
+  /// No description provided for @mailImportant.
+  ///
+  /// In it, this message translates to:
+  /// **'Mail importanti'**
+  String get mailImportant;
+
+  /// No description provided for @mailRulesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Si stampano le mail non lette che rispettano almeno una regola. Il numero in alto conta tutta la posta in arrivo.'**
+  String get mailRulesNote;
+
+  /// No description provided for @mailMarked.
+  ///
+  /// In it, this message translates to:
+  /// **'Segnate da Gmail o Outlook'**
+  String get mailMarked;
+
+  /// No description provided for @mailFlagged.
+  ///
+  /// In it, this message translates to:
+  /// **'Con stella o bandierina'**
+  String get mailFlagged;
+
+  /// No description provided for @mailHighPriority.
+  ///
+  /// In it, this message translates to:
+  /// **'Alta priorità'**
+  String get mailHighPriority;
+
+  /// No description provided for @mailSenders.
+  ///
+  /// In it, this message translates to:
+  /// **'Mittenti scelti'**
+  String get mailSenders;
+
+  /// No description provided for @mailSubjects.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampa anche l\'oggetto'**
+  String get mailSubjects;
 }
 
 class _AppLocalizationsDelegate

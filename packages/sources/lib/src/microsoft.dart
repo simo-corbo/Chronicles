@@ -91,7 +91,7 @@ class OutlookMail implements MailSource {
   String get provider => 'microsoft';
 
   @override
-  Future<MailSummary> unread({int limit = 5}) async {
+  Future<MailSummary> unread({int limit = 20}) async {
     final headers = {'Authorization': 'Bearer ${await _token()}'};
     final inbox = await fetchJson(_http, _graph.resolve(r'me/mailFolders/inbox?$select=unreadItemCount'), 'Outlook', headers: headers);
     // Default order is newest first; Graph refuses $orderby on a property not in $filter.
@@ -100,7 +100,7 @@ class OutlookMail implements MailSource {
       _graph.resolve('me/mailFolders/inbox/messages').replace(queryParameters: {
         r'$filter': 'isRead eq false',
         r'$top': '$limit',
-        r'$select': 'subject,from,receivedDateTime',
+        r'$select': 'subject,from,receivedDateTime,importance,flag,inferenceClassification',
       }),
       'Outlook',
       headers: headers,
@@ -109,8 +109,12 @@ class OutlookMail implements MailSource {
       for (final m in (list['value'] as List? ?? const []).cast<Map<String, Object?>>())
         MailMessage(
           from: (((m['from'] as Map?)?['emailAddress'] as Map?)?['name'] as String?) ?? (((m['from'] as Map?)?['emailAddress'] as Map?)?['address'] as String?) ?? '',
+          address: ((((m['from'] as Map?)?['emailAddress'] as Map?)?['address'] as String?) ?? '').toLowerCase(),
           subject: m['subject'] as String? ?? '',
           received: m['receivedDateTime'] == null ? null : DateTime.parse(m['receivedDateTime']! as String).toLocal(),
+          marked: m['inferenceClassification'] == 'focused',
+          flagged: (m['flag'] as Map?)?['flagStatus'] == 'flagged',
+          highPriority: m['importance'] == 'high',
         ),
     ];
     return MailSummary(account: account, unread: (inbox['unreadItemCount'] as num?)?.toInt() ?? messages.length, messages: messages);

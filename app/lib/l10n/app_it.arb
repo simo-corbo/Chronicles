@@ -641,5 +641,12 @@
   "deskStrikes": "Scioperi",
   "deskMarkets": "Mercati",
   "deskAccounts": "Account",
-  "deskApp": "App"
+  "deskApp": "App",
+  "mailImportant": "Mail importanti",
+  "mailRulesNote": "Si stampano le mail non lette che rispettano almeno una regola. Il numero in alto conta tutta la posta in arrivo.",
+  "mailMarked": "Segnate da Gmail o Outlook",
+  "mailFlagged": "Con stella o bandierina",
+  "mailHighPriority": "Alta priorità",
+  "mailSenders": "Mittenti scelti",
+  "mailSubjects": "Stampa anche l'oggetto"
 }

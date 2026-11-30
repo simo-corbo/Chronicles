@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mail: only important unread mail is printed, a message is kept if it meets any rule: marked by the service (Gmail Important, Outlook Focused), starred or flagged, high priority, from chosen senders or domains. Subjects can be hidden (only senders printed). Rules in Settings, under the phone.
 - Dark mode checked on every main screen: the desk and the paper stay paper-coloured objects; fixed game card captions and the selected option of the game toggle.
 - MIT licence. README screenshots from an invented sample edition (`CHRONICLES_SAMPLE`, debug only): no real news or people.
 - Agenda: the same event reaching the phone through more than one path (phone calendar synced with Google or Outlook, the account, an .ics link) is printed once: same title ignoring case and punctuation, same instant across time zones; the copies' details (room) are merged.

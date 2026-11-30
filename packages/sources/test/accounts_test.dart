@@ -127,15 +127,19 @@ void main() {
           'internalDate': '1764400000000',
           'payload': {
             'headers': [
-              {'name': 'From', 'value': 'Ada <ada@example.com>'},
+              {'name': 'From', 'value': 'Ada <Ada@Example.com>'},
               {'name': 'Subject', 'value': 'Riunione'},
+              {'name': 'X-Priority', 'value': '1 (Highest)'},
             ],
           },
+          'labelIds': ['INBOX', 'UNREAD', 'STARRED'],
         });
       });
       final mail = await Gmail(client, token, account: 'me@example.com').unread();
       expect(mail.unread, 12);
-      expect((mail.messages.single.from, mail.messages.single.subject), ('Ada', 'Riunione'));
+      final m = mail.messages.single;
+      expect((m.from, m.subject, m.address), ('Ada', 'Riunione', 'ada@example.com'));
+      expect((m.marked, m.flagged, m.highPriority), (false, true, true));
     });
   });
 
@@ -168,13 +172,26 @@ void main() {
         expect(req.url.queryParameters[r'$filter'], 'isRead eq false');
         return jsonResponse({
           'value': [
-            {'subject': 'Fattura', 'from': {'emailAddress': {'name': 'Ufficio', 'address': 'u@example.com'}}, 'receivedDateTime': '2026-11-29T07:00:00Z'},
+            {'subject': 'Fattura', 'from': {'emailAddress': {'name': 'Ufficio', 'address': 'U@example.com'}}, 'receivedDateTime': '2026-11-29T07:00:00Z', 'importance': 'normal', 'flag': {'flagStatus': 'flagged'}, 'inferenceClassification': 'focused'},
           ],
         });
       });
       final mail = await OutlookMail(client, token, account: 'me@outlook.com').unread();
       expect(mail.unread, 3);
       expect(mail.messages.single.from, 'Ufficio');
+      expect((mail.messages.single.marked, mail.messages.single.flagged, mail.messages.single.address), (true, true, 'u@example.com'));
+    });
+
+    test('mail rules: any rule keeps a message; senders by address or domain', () {
+      const plain = MailMessage(from: 'A', subject: 's', address: 'a@x.it');
+      const relatore = MailMessage(from: 'R', subject: 's', address: 'relatore@uni.it');
+      const focused = MailMessage(from: 'F', subject: 's', address: 'f@x.it', marked: true);
+      const urgent = MailMessage(from: 'U', subject: 's', address: 'u@x.it', highPriority: true);
+      const box = MailSummary(account: 'me', unread: 4, messages: [plain, relatore, focused, urgent]);
+      expect(const MailRules().apply(box).messages.map((m) => m.from), ['F', 'U']);
+      expect(const MailRules(senders: ['@UNI.it']).apply(box).messages.map((m) => m.from), ['R', 'F', 'U']);
+      expect(const MailRules(marked: false, highPriority: false, senders: ['relatore@uni.it']).apply(box).messages.map((m) => m.from), ['R']);
+      expect(const MailRules().apply(box).unread, 4, reason: 'the count is the whole inbox');
     });
   });
 }

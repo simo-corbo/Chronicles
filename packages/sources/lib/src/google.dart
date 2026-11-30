@@ -101,28 +101,34 @@ class Gmail implements MailSource {
   String get provider => 'google';
 
   @override
-  Future<MailSummary> unread({int limit = 5}) async {
+  Future<MailSummary> unread({int limit = 20}) async {
     final headers = await _auth(_token);
     final inbox = await fetchJson(_http, _base.resolve('labels/INBOX'), 'Gmail', headers: headers);
+    // gmail.metadata cannot search (no `q`): list the unread inbox, read labels and headers.
     final list = await fetchJson(_http, _base.resolve('messages?labelIds=INBOX&labelIds=UNREAD&maxResults=$limit'), 'Gmail', headers: headers);
-    final messages = <MailMessage>[];
-    for (final m in (list['messages'] as List? ?? const []).cast<Map<String, Object?>>()) {
+    final ids = [for (final m in (list['messages'] as List? ?? const []).cast<Map<String, Object?>>()) m['id']];
+    final messages = await Future.wait(ids.map((id) async {
       final full = await fetchJson(
         _http,
-        _base.resolve('messages/${m['id']}?format=metadata&metadataHeaders=From&metadataHeaders=Subject'),
+        _base.resolve('messages/$id?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Importance&metadataHeaders=X-Priority'),
         'Gmail',
         headers: headers,
       );
       final h = {
         for (final x in ((full['payload'] as Map?)?['headers'] as List? ?? const []).cast<Map<String, Object?>>()) (x['name']! as String).toLowerCase(): x['value'] as String? ?? '',
       };
+      final labels = {...(full['labelIds'] as List? ?? const []).cast<String>()};
       final ms = int.tryParse('${full['internalDate']}');
-      messages.add(MailMessage(
+      return MailMessage(
         from: senderName(h['from'] ?? ''),
+        address: senderAddress(h['from'] ?? ''),
         subject: h['subject'] ?? '',
         received: ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms),
-      ));
-    }
+        marked: labels.contains('IMPORTANT'),
+        flagged: labels.contains('STARRED'),
+        highPriority: (h['importance'] ?? '').toLowerCase() == 'high' || RegExp(r'^\s*[12]\b').hasMatch(h['x-priority'] ?? ''),
+      );
+    }));
     return MailSummary(account: account, unread: (inbox['messagesUnread'] as num?)?.toInt() ?? messages.length, messages: messages);
   }
 }

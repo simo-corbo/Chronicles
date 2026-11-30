@@ -379,5 +379,12 @@
   "deskStrikes": "Strikes",
   "deskMarkets": "Markets",
   "deskAccounts": "Accounts",
-  "deskApp": "App"
+  "deskApp": "App",
+  "mailImportant": "Important mail",
+  "mailRulesNote": "Unread mail meeting at least one rule is printed. The count at the top is the whole inbox.",
+  "mailMarked": "Marked by Gmail or Outlook",
+  "mailFlagged": "Starred or flagged",
+  "mailHighPriority": "High priority",
+  "mailSenders": "Chosen senders",
+  "mailSubjects": "Print the subject too"
 }

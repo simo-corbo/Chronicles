@@ -17,7 +17,8 @@ What is planned, roughly in order. Done items move to the [changelog](../CHANGEL
 - **Nonogram and kakuro**, with uniqueness checks.
 - **Photo verification** of solved games (on the phone).
 - **Photos and stickers**: quick prints of a dithered photo, labels.
-- **Google and Microsoft accounts**: the app side is done; needs the OAuth client ids ([ACCOUNTS.md](ACCOUNTS.md)).
+- **Google and Microsoft accounts**: the app side is done, with rules for important mail; needs the OAuth client ids ([ACCOUNTS.md](ACCOUNTS.md)). University Microsoft 365 is out of scope (its calendar arrives through the phone's Calendar).
+- **Other personal mailboxes (IMAP)**: an app password pasted once; no registration needed. POP3 is not suitable (no read or flagged state).
 - **On-device language model** (where the phone has one) as an option for the headline; rules stay the default.
 - **Notion and Obsidian** as sources.
 - **Morning reminder**: an opt-in notification at a chosen time.
