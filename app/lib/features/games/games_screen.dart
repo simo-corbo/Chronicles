@@ -1,3 +1,4 @@
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -12,7 +13,8 @@ import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
 import '../../state/print_state.dart';
 import '../print/print_screen.dart';
-import '../settings/extras_sheets.dart' show SwitchRow;
+import '../edition/edition_view.dart' show MazeView, WordSearchView;
+import '../../state/settings_state.dart';
 import 'sudoku_grid.dart';
 
 /// Games, as drawn on the "Giochi" board: today's sudoku beside its controls, the
@@ -47,16 +49,8 @@ class GamesScreen extends ConsumerWidget {
             if (v != null) ref.read(extrasProvider.notifier).update((e) => e.copyWith(game: v));
           },
         ),
-        if (ref.watch(extrasProvider).game == 'rotate')
-          for (final g in const ['sudoku', 'wordsearch', 'maze'])
-            SwitchRow(
-              label: gameName(l, g),
-              value: ref.watch(extrasProvider).rotation.contains(g),
-              onChanged: (on) => ref.read(extrasProvider.notifier).update((e) => e.copyWith(rotation: [
-                    for (final x in const ['sudoku', 'wordsearch', 'maze'])
-                      if (x == g ? on : e.rotation.contains(x)) x,
-                  ])),
-            ),
+        const _GameCards(),
+        const SizedBox(height: 8),
         if (ref.watch(extrasProvider).game == 'sudoku' || (ref.watch(extrasProvider).game == 'rotate' && ref.watch(extrasProvider).rotation.contains('sudoku')))
         SettingsRow(
           label: l.sudokuDifficulty,
@@ -321,3 +315,77 @@ String levelName(AppLocalizations l, String id) => switch (id) {
       'hard' => l.levelHard,
       _ => l.levelMedium,
     };
+
+/// Today's games drawn small: tap one to put it in the rotation (or to fix it).
+class _GameCards extends ConsumerWidget {
+  const _GameCards();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final day = ref.watch(todayProvider);
+    final language = ref.watch(editionSettingsProvider).receiptLanguage;
+    final rotating = extras.game == 'rotate';
+    bool chosen(String g) => rotating ? extras.rotation.contains(g) : extras.game == g;
+    void choose(String g) => ref.read(extrasProvider.notifier).update((e) => rotating
+        ? e.copyWith(rotation: [for (final x in const ['sudoku', 'wordsearch', 'maze']) if (x == g ? !e.rotation.contains(g) : e.rotation.contains(x)) x])
+        : e.copyWith(game: g));
+    final riddle = Riddles.forDay(day, language: language);
+    Widget preview(String g) => switch (g) {
+          'sudoku' => Container(color: Colors.white, child: SudokuGrid(puzzle: ref.watch(dailySudokuProvider).puzzle)),
+          'wordsearch' => WordSearchView(puzzle: WordSearch.forDay(day, language: language)),
+          'maze' => MazeView(maze: Maze.forDay(day)),
+          _ => const SizedBox(),
+        };
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SizedBox(
+        height: 214,
+        child: ListView(
+          scrollDirection: Axis.horizontal,
+          children: [
+            for (final g in const ['sudoku', 'wordsearch', 'maze'])
+              GestureDetector(
+                onTap: () => choose(g),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 150,
+                  margin: const EdgeInsets.only(right: 12),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFBFAF6),
+                    border: Border.all(color: chosen(g) ? p.ink : p.ruleSoft, width: chosen(g) ? 2.5 : 1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    AspectRatio(aspectRatio: 1, child: Center(child: preview(g))),
+                    const Spacer(),
+                    Row(children: [
+                      Expanded(child: Text(gameName(l, g), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 13.5).copyWith(fontWeight: FontWeight.w600))),
+                      Icon(chosen(g) ? Icons.check_circle_rounded : Icons.circle_outlined, size: 18, color: chosen(g) ? p.crimson : p.ruleSoft),
+                    ]),
+                  ]),
+                ),
+              ),
+            // The riddle of the day, the same for everybody.
+            Container(
+              width: 200,
+              margin: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(6)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.blockRiddle.toUpperCase(), style: TextStyles.kicker(p, size: 10, color: p.crimson)),
+                const SizedBox(height: 8),
+                Expanded(child: Text(riddle.question, overflow: TextOverflow.fade, style: TextStyles.title(p, size: 16, color: p.paper))),
+                Text(l.riddleTomorrow, style: TextStyles.italic(p, size: 12.5, color: p.paper.withValues(alpha: 0.7))),
+              ]),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 6),
+      Text(rotating ? l.gamesRotationHint : l.gamesFixedHint, style: TextStyles.italic(p, size: 13, color: p.inkSoft)),
+    ]);
+  }
+}

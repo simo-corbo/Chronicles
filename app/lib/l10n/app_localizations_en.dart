@@ -1100,4 +1100,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get obCoverBody =>
       'Under the day\'s headline: the weather drawn in dots, the picture of the day or a painting. Change it whenever you like.';
+
+  @override
+  String get templateNoteNewspaper =>
+      'Blackletter masthead with ears, centred headline, cover.';
+
+  @override
+  String get templateNotePaper =>
+      'Like an article: title, abstract, figure, numbered sections.';
+
+  @override
+  String get templateNoteTabloid =>
+      'Reversed masthead, shouting headlines, black bars.';
+
+  @override
+  String get templateNoteBasic => 'Just text, clean.';
+
+  @override
+  String get changeTemplate => 'Change';
+
+  @override
+  String get riddleTomorrow => 'The answer, tomorrow on paper.';
+
+  @override
+  String get gamesRotationHint =>
+      'Tap a game to add it to the rotation or take it out.';
+
+  @override
+  String get gamesFixedHint => 'Tap a game to print it every day.';
 }

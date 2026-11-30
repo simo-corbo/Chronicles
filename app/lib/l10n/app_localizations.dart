@@ -2083,6 +2083,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi.'**
   String get obCoverBody;
+
+  /// No description provided for @templateNoteNewspaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Testata gotica con le orecchie, titolo centrato, copertina.'**
+  String get templateNoteNewspaper;
+
+  /// No description provided for @templateNotePaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Come un articolo: titolo, abstract, figura e sezioni numerate.'**
+  String get templateNotePaper;
+
+  /// No description provided for @templateNoteTabloid.
+  ///
+  /// In it, this message translates to:
+  /// **'Testata in negativo, titoli urlati, barre nere.'**
+  String get templateNoteTabloid;
+
+  /// No description provided for @templateNoteBasic.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo testo, pulito.'**
+  String get templateNoteBasic;
+
+  /// No description provided for @changeTemplate.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia'**
+  String get changeTemplate;
+
+  /// No description provided for @riddleTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'La risposta, domani sulla carta.'**
+  String get riddleTomorrow;
+
+  /// No description provided for @gamesRotationHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un gioco per metterlo o toglierlo dalla rotazione.'**
+  String get gamesRotationHint;
+
+  /// No description provided for @gamesFixedHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un gioco per stamparlo ogni giorno.'**
+  String get gamesFixedHint;
 }
 
 class _AppLocalizationsDelegate

@@ -592,5 +592,13 @@
   "coverNone": "Nessuna",
   "coverNote": "Sotto il titolo del giorno. La foto viene da Wikimedia Commons, i quadri dall'Art Institute of Chicago (pubblico dominio).",
   "obCoverTitle": "Che cosa in copertina?",
-  "obCoverBody": "Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi."
+  "obCoverBody": "Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi.",
+  "templateNoteNewspaper": "Testata gotica con le orecchie, titolo centrato, copertina.",
+  "templateNotePaper": "Come un articolo: titolo, abstract, figura e sezioni numerate.",
+  "templateNoteTabloid": "Testata in negativo, titoli urlati, barre nere.",
+  "templateNoteBasic": "Solo testo, pulito.",
+  "changeTemplate": "Cambia",
+  "riddleTomorrow": "La risposta, domani sulla carta.",
+  "gamesRotationHint": "Tocca un gioco per metterlo o toglierlo dalla rotazione.",
+  "gamesFixedHint": "Tocca un gioco per stamparlo ogni giorno."
 }

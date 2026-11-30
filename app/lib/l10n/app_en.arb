@@ -330,5 +330,13 @@
   "coverNone": "None",
   "coverNote": "Under the day's headline. The photo comes from Wikimedia Commons, paintings from the Art Institute of Chicago (public domain).",
   "obCoverTitle": "What goes on the cover?",
-  "obCoverBody": "Under the day's headline: the weather drawn in dots, the picture of the day or a painting. Change it whenever you like."
+  "obCoverBody": "Under the day's headline: the weather drawn in dots, the picture of the day or a painting. Change it whenever you like.",
+  "templateNoteNewspaper": "Blackletter masthead with ears, centred headline, cover.",
+  "templateNotePaper": "Like an article: title, abstract, figure, numbered sections.",
+  "templateNoteTabloid": "Reversed masthead, shouting headlines, black bars.",
+  "templateNoteBasic": "Just text, clean.",
+  "changeTemplate": "Change",
+  "riddleTomorrow": "The answer, tomorrow on paper.",
+  "gamesRotationHint": "Tap a game to add it to the rotation or take it out.",
+  "gamesFixedHint": "Tap a game to print it every day."
 }

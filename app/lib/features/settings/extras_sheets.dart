@@ -8,6 +8,11 @@ import '../../core/ui/halftone.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../../receipt/edition_data.dart';
+import '../../receipt/template.dart';
+import '../../state/edition_data_state.dart';
+import '../../state/settings_state.dart';
+import '../edition/edition_view.dart';
 import '../../state/extras_state.dart';
 import '../../state/ics_state.dart';
 import '../../state/sources_state.dart';
@@ -397,6 +402,121 @@ class CoverSheet extends StatelessWidget {
         Text(l.coverNote, style: TextStyles.italic(p, size: 15, color: p.inkSoft)),
         const SizedBox(height: 16),
         const CoverPicker(),
+      ],
+    );
+  }
+}
+
+String templateName(AppLocalizations l, String id) => switch (id) {
+      'paper' => l.styleScientific,
+      'minimal' => l.styleMinimal,
+      'tabloid' => l.styleTabloid,
+      _ => l.styleNewspaper,
+    };
+
+String templateNote(AppLocalizations l, String id) => switch (id) {
+      'paper' => l.templateNotePaper,
+      'minimal' => l.templateNoteBasic,
+      'tabloid' => l.templateNoteTabloid,
+      _ => l.templateNoteNewspaper,
+    };
+
+/// Today's page laid out with [template], small: the top of the page in a frame.
+class TemplateThumbnail extends ConsumerWidget {
+  const TemplateThumbnail({super.key, required this.template, this.height = 300, this.selected = false});
+  final ReceiptTemplate template;
+  final double height;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final settings = ref.watch(editionSettingsProvider);
+    final data = ref.watch(editionDataProvider).value ?? EditionData(date: DateTime.now(), title: settings.title, headline: true);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: height,
+      decoration: BoxDecoration(
+        border: Border.all(color: selected ? p.ink : p.ruleSoft, width: selected ? 2.5 : 1),
+        boxShadow: const [BoxShadow(color: Color(0x2217150F), blurRadius: 24, spreadRadius: -10, offset: Offset(0, 14))],
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Colors.white, Colors.transparent], stops: [0, 0.82, 1]).createShader(r),
+        child: FittedBox(
+          fit: BoxFit.fitWidth,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 340,
+            height: 340 * height / 230,
+            child: EditionPage(
+              data: data,
+              strings: ReceiptStrings.of(settings.receiptLanguage),
+              blocks: const ['masthead', 'weather', 'agenda', 'news'],
+              template: template,
+              preview: true,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The templates side by side, each on today's page; tap to use one.
+class TemplateSheet extends ConsumerStatefulWidget {
+  const TemplateSheet({super.key});
+
+  @override
+  ConsumerState<TemplateSheet> createState() => _TemplateSheetState();
+}
+
+class _TemplateSheetState extends ConsumerState<TemplateSheet> {
+  late final _pages = PageController(viewportFraction: 0.78, initialPage: Templates.all.indexWhere((t) => t.id == ref.read(extrasProvider).receiptStyle).clamp(0, Templates.all.length - 1));
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final current = ref.watch(extrasProvider).receiptStyle;
+    return ListView(
+      controller: PrimaryScrollController.of(context),
+      padding: const EdgeInsets.fromLTRB(0, 16, 0, 24),
+      children: [
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: PageHeader(title: l.receiptStyle, onClose: () => Navigator.of(context).pop())),
+        const SizedBox(height: 18),
+        SizedBox(
+          height: 470,
+          child: PageView(
+            controller: _pages,
+            children: [
+              for (final t in Templates.all)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: GestureDetector(
+                    onTap: () => ref.read(extrasProvider.notifier).update((e) => e.copyWith(receiptStyle: t.id)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      TemplateThumbnail(template: t, height: 360, selected: current == t.id),
+                      const SizedBox(height: 12),
+                      Row(children: [
+                        Expanded(child: Text(templateName(l, t.id), style: TextStyles.title(p, size: 20))),
+                        if (current == t.id) Icon(Icons.check_circle_rounded, color: p.crimson, size: 20),
+                      ]),
+                      const SizedBox(height: 2),
+                      Text(templateNote(l, t.id), maxLines: 2, style: TextStyles.body(p, size: 13, color: p.inkSoft)),
+                    ]),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

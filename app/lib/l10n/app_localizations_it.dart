@@ -1105,4 +1105,32 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get obCoverBody =>
       'Sotto il titolo del giorno: il meteo disegnato a puntini, la foto del giorno o un quadro. Si cambia quando vuoi.';
+
+  @override
+  String get templateNoteNewspaper =>
+      'Testata gotica con le orecchie, titolo centrato, copertina.';
+
+  @override
+  String get templateNotePaper =>
+      'Come un articolo: titolo, abstract, figura e sezioni numerate.';
+
+  @override
+  String get templateNoteTabloid =>
+      'Testata in negativo, titoli urlati, barre nere.';
+
+  @override
+  String get templateNoteBasic => 'Solo testo, pulito.';
+
+  @override
+  String get changeTemplate => 'Cambia';
+
+  @override
+  String get riddleTomorrow => 'La risposta, domani sulla carta.';
+
+  @override
+  String get gamesRotationHint =>
+      'Tocca un gioco per metterlo o toglierlo dalla rotazione.';
+
+  @override
+  String get gamesFixedHint => 'Tocca un gioco per stamparlo ogni giorno.';
 }

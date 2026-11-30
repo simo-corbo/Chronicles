@@ -68,12 +68,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = ref.read(editionSettingsProvider.notifier);
     final weather = ref.watch(editionDataProvider).value?.weather.firstOrNull;
     String lang(String code) => code == 'en' ? l.english : l.italian;
-    String styleName(String id) => switch (id) {
-          'paper' => l.styleScientific,
-          'minimal' => l.styleMinimal,
-          'tabloid' => l.styleTabloid,
-          _ => l.styleNewspaper,
-        };
 
     Future<void> editText(String title, String initial, void Function(String) apply, {String? hint, bool allowEmpty = false}) async {
       final v = await showSheet<String>(context, TextEditSheet(title: title, initial: initial, hint: hint));
@@ -135,20 +129,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 SettingsGroup(number: 1, title: l.settingsEdition, children: [
                   SettingsRow(label: l.masthead, value: settings.title, onTap: () => editText(l.masthead, settings.title, (v) => s.update((e) => e.copyWith(title: v)))),
                   SettingsRow(label: l.yourName, value: settings.reader, onTap: () => editText(l.yourName, settings.reader, (v) => s.update((e) => e.copyWith(reader: v)))),
-                  SettingsRow(
-                    label: l.receiptStyle,
-                    value: styleName(extras.receiptStyle),
-                    onTap: () async {
-                      final v = await showSheet<String>(
-                        context,
-                        ChoiceSheet(
-                          title: l.receiptStyle,
-                          choices: [for (final t in Templates.all) (t.id, styleName(t.id))],
-                          selected: extras.receiptStyle,
+                  // The template in use, drawn on today's page.
+                  GestureDetector(
+                    onTap: () => showSheet<void>(context, const TemplateSheet()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        SizedBox(width: 150, child: TemplateThumbnail(template: Templates.byId(extras.receiptStyle), height: 200)),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(l.receiptStyle.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.inkSoft)),
+                            const SizedBox(height: 6),
+                            Text(templateName(l, extras.receiptStyle), style: TextStyles.title(p, size: 22)),
+                            const SizedBox(height: 4),
+                            Text(templateNote(l, extras.receiptStyle), style: TextStyles.body(p, size: 13, color: p.inkSoft)),
+                            const SizedBox(height: 10),
+                            Text(l.changeTemplate, style: TextStyles.body(p, size: 14).copyWith(fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
+                          ]),
                         ),
-                      );
-                      if (v != null) x.update((e) => e.copyWith(receiptStyle: v));
-                    },
+                      ]),
+                    ),
                   ),
                   SettingsRow(label: l.customTemplate, comingSoon: true),
                   SettingsRow(label: l.blocks, value: l.blocksCount(layout.printable(ref.watch(catalogueProvider)).length), onTap: () => showSheet<void>(context, const EditionScreen())),

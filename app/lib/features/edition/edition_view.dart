@@ -105,9 +105,16 @@ class EditionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final page = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      for (final (i, id) in blocks.indexed) ?blockSection(id, data, strings, PaperStyle(template, number: i)),
-    ]);
+    // Sections are numbered as they appear: blocks with nothing today take no number.
+    final sections = <Widget>[];
+    var n = 0;
+    for (final id in blocks) {
+      final section = blockSection(id, data, strings, PaperStyle(template, number: n + 1));
+      if (section == null) continue;
+      sections.add(section);
+      if (id != 'masthead' && id != 'footer') n++;
+    }
+    final page = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections);
     if (preview) {
       return ColoredBox(
         color: Paper.sheet,
@@ -241,8 +248,8 @@ Widget _tabloid(EditionData data, ReceiptStrings s, PaperStyle st) {
     ),
     const SizedBox(height: 5),
     Row(children: [
-      Text(_dateText(s, d).toUpperCase(), style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1.2, color: Paper.ink)),
-      const Spacer(),
+      Flexible(child: Text(_dateText(s, d).toUpperCase(), maxLines: 1, overflow: TextOverflow.clip, style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1.2, color: Paper.ink))),
+      const SizedBox(width: 8),
       Text('${s['number']} ${d.difference(DateTime(d.year)).inDays + 1}', style: const TextStyle(fontFamily: Fonts.label, fontSize: 10, letterSpacing: 1.2, color: Paper.ink)),
     ]),
     const SizedBox(height: 4),
@@ -274,9 +281,9 @@ Widget _gazette(EditionData data, ReceiptStrings s, PaperStyle st) {
   final number = d.difference(DateTime(d.year)).inDays + 1;
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Row(children: [
-      Text('${s['year']} I · ${s['number']} $number'.toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
-      const Spacer(),
-      Text(s['morning'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9)),
+      Flexible(child: Text('${s['year']} I · ${s['number']} $number'.toUpperCase(), maxLines: 1, overflow: TextOverflow.clip, style: st.label(Paper.soft).copyWith(fontSize: 9))),
+      const SizedBox(width: 8),
+      Flexible(child: Text(s['morning'].toUpperCase(), maxLines: 1, overflow: TextOverflow.clip, textAlign: TextAlign.right, style: st.label(Paper.soft).copyWith(fontSize: 9))),
     ]),
     FittedBox(fit: BoxFit.scaleDown, child: Text(data.title, style: const TextStyle(fontFamily: Fonts.masthead, fontSize: 40, height: 1.15, color: Paper.ink))),
     Container(height: 3, color: Paper.ink),

@@ -49,6 +49,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Blocchi'), 200);
+    await tester.ensureVisible(find.text('Blocchi'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Blocchi'));
     await tester.pumpAndSettle();
     expect(find.byType(EditionScreen), findsOneWidget);
@@ -114,6 +116,17 @@ void main() {
     await tester.tap(find.text('Vai al giornale'));
     await tester.pumpAndSettle();
     expect(find.text('Stampa il giornale'), findsOneWidget);
+  });
+
+  testWidgets('games show today\'s puzzles as cards', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Giochi').last);
+    await tester.pumpAndSettle();
+    for (final name in ['Sudoku', 'Parole nascoste', 'Labirinto']) {
+      expect(find.text(name), findsWidgets, reason: name);
+    }
   });
 
   testWidgets('works in English too', (tester) async {

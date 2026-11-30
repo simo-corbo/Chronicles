@@ -45,8 +45,11 @@ Future<RenderedEdition> renderEdition({
     final def = catalogue[slot.blockId]!;
     final render = renderers[slot.blockId];
     if (render == null) continue;
-    final numbered = def.id == 'masthead' || def.id == 'footer' ? ctx : ctx.numbered(++section);
-    blocks.add(BlockVariants(id: def.id, priority: def.priority, droppable: def.droppable, variants: render(data, numbered)));
+    final fixed = def.id == 'masthead' || def.id == 'footer';
+    final variants = render(data, fixed ? ctx : ctx.numbered(section + 1));
+    // Blocks with nothing today take no section number.
+    if (!fixed && variants.isNotEmpty) section++;
+    blocks.add(BlockVariants(id: def.id, priority: def.priority, droppable: def.droppable, variants: variants));
   }
   final maxHeight = (layout.maxLengthMm * profile.dotsPerMm).round();
   final composition = compose<ReceiptPart>(blocks, maxHeight, (p) => p.height);
