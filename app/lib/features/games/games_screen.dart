@@ -231,7 +231,7 @@ class _Choice extends StatelessWidget {
                 alignment: Alignment.center,
                 color: selected ? p.cobalt : null,
                 child: Text(label.toUpperCase(),
-                    textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: selected ? Colors.white : p.cobalt).copyWith(letterSpacing: 0.4), maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
+                    textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 10, color: selected ? p.paper : p.cobalt).copyWith(letterSpacing: 0.4), maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
               ),
             ),
           ),
@@ -373,7 +373,7 @@ class _GameCards extends ConsumerWidget {
                     AspectRatio(aspectRatio: 1, child: Center(child: preview(g))),
                     const Spacer(),
                     Row(children: [
-                      Expanded(child: Text(gameName(l, g), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 13.5).copyWith(fontWeight: FontWeight.w600))),
+                      Expanded(child: Text(gameName(l, g), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyles.body(p, size: 13.5, color: const Color(0xFF17150F)).copyWith(fontWeight: FontWeight.w600))),
                       Icon(chosen(g) ? Icons.check_circle_rounded : Icons.circle_outlined, size: 18, color: chosen(g) ? p.crimson : p.ruleSoft),
                     ]),
                   ]),
