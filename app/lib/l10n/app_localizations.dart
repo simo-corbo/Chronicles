@@ -1561,6 +1561,246 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Impegni e promemoria vengono letti sul telefono solo per comporre l\'edizione e non lo lasciano mai. Un accesso negato si cambia dalle Impostazioni di sistema.'**
   String get accessNote;
+
+  /// No description provided for @blockCountdowns.
+  ///
+  /// In it, this message translates to:
+  /// **'Conti alla rovescia'**
+  String get blockCountdowns;
+
+  /// No description provided for @blockBins.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifiuti'**
+  String get blockBins;
+
+  /// No description provided for @blockStrikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi'**
+  String get blockStrikes;
+
+  /// No description provided for @blockRates.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambi'**
+  String get blockRates;
+
+  /// No description provided for @detailCountdowns.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni che mancano alle date scelte'**
+  String get detailCountdowns;
+
+  /// No description provided for @detailBins.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa portare fuori la sera'**
+  String get detailBins;
+
+  /// No description provided for @detailStrikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Nazionali e della regione scelta, prossimi 3 giorni'**
+  String get detailStrikes;
+
+  /// No description provided for @detailRates.
+  ///
+  /// In it, this message translates to:
+  /// **'Tassi BCE del giorno'**
+  String get detailRates;
+
+  /// No description provided for @icsCalendars.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari da link'**
+  String get icsCalendars;
+
+  /// No description provided for @icsNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get icsNone;
+
+  /// No description provided for @icsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Calendari da link'**
+  String get icsTitle;
+
+  /// No description provided for @icsNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Un link .ics dà accesso in sola lettura a un calendario: Google Calendar → Impostazioni del calendario → «Indirizzo segreto in formato iCal»; Outlook → Calendario → Condividi → Pubblica. Il link resta nel portachiavi del telefono.'**
+  String get icsNote;
+
+  /// No description provided for @icsAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi calendario'**
+  String get icsAdd;
+
+  /// No description provided for @icsName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get icsName;
+
+  /// No description provided for @icsLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Link .ics'**
+  String get icsLink;
+
+  /// No description provided for @icsInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'Il link non risponde con un calendario.'**
+  String get icsInvalid;
+
+  /// No description provided for @airQuality.
+  ///
+  /// In it, this message translates to:
+  /// **'Qualità dell\'aria e pollini'**
+  String get airQuality;
+
+  /// No description provided for @moonPhase.
+  ///
+  /// In it, this message translates to:
+  /// **'Fase lunare'**
+  String get moonPhase;
+
+  /// No description provided for @nameDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Santi del giorno'**
+  String get nameDay;
+
+  /// No description provided for @wikiMostRead.
+  ///
+  /// In it, this message translates to:
+  /// **'Le più lette'**
+  String get wikiMostRead;
+
+  /// No description provided for @wikiNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Nelle notizie (solo inglese)'**
+  String get wikiNews;
+
+  /// No description provided for @wikiPicture.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto del giorno'**
+  String get wikiPicture;
+
+  /// No description provided for @settingsMore.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get settingsMore;
+
+  /// No description provided for @countdowns.
+  ///
+  /// In it, this message translates to:
+  /// **'Conti alla rovescia'**
+  String get countdowns;
+
+  /// No description provided for @countdownAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi data'**
+  String get countdownAdd;
+
+  /// No description provided for @countdownTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa'**
+  String get countdownTitle;
+
+  /// No description provided for @bins.
+  ///
+  /// In it, this message translates to:
+  /// **'Rifiuti'**
+  String get bins;
+
+  /// No description provided for @binsNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giorno di raccolta: l\'edizione del giorno prima ricorda cosa portare fuori la sera.'**
+  String get binsNote;
+
+  /// No description provided for @binsAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi raccolta'**
+  String get binsAdd;
+
+  /// No description provided for @binsLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa (es. plastica)'**
+  String get binsLabel;
+
+  /// No description provided for @rates.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambi'**
+  String get rates;
+
+  /// No description provided for @ratesBase.
+  ///
+  /// In it, this message translates to:
+  /// **'Valuta di base'**
+  String get ratesBase;
+
+  /// No description provided for @ratesSymbols.
+  ///
+  /// In it, this message translates to:
+  /// **'Valute'**
+  String get ratesSymbols;
+
+  /// No description provided for @strikeRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Regione per gli scioperi'**
+  String get strikeRegion;
+
+  /// No description provided for @strikeRegionNational.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo nazionali'**
+  String get strikeRegionNational;
+
+  /// No description provided for @customFeeds.
+  ///
+  /// In it, this message translates to:
+  /// **'Feed personali'**
+  String get customFeeds;
+
+  /// No description provided for @feedAdd.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi feed'**
+  String get feedAdd;
+
+  /// No description provided for @feedLink.
+  ///
+  /// In it, this message translates to:
+  /// **'Indirizzo del feed RSS'**
+  String get feedLink;
+
+  /// No description provided for @feedInvalid.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'indirizzo non risponde con un feed RSS.'**
+  String get feedInvalid;
+
+  /// No description provided for @none.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuno'**
+  String get none;
 }
 
 class _AppLocalizationsDelegate

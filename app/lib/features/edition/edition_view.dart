@@ -2,6 +2,7 @@ import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../receipt/blocks.dart' show airAndMoonLines;
 import '../../receipt/edition_data.dart';
 import '../../receipt/weather_icons.dart';
 import '../games/sudoku_grid.dart';
@@ -34,7 +35,11 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s) => switch (i
       'birthdays' => data.birthdays.isEmpty ? null : _birthdays(data, s),
       'tomorrow' => data.tomorrowWeather == null && data.tomorrowEvents.isEmpty ? null : _tomorrow(data, s),
       'news' => data.news.every((x) => x.items.isEmpty) ? null : _news(data, s),
-      'wikipedia' => data.featured == null && data.onThisDay.isEmpty ? null : _wikipedia(data, s),
+      'wikipedia' => data.featured == null && data.onThisDay.isEmpty && data.mostRead.isEmpty && data.picture == null ? null : _wikipedia(data, s),
+      'countdowns' => data.countdowns.isEmpty ? null : _countdowns(data, s),
+      'bins' => data.bins.isEmpty ? null : _bins(data, s),
+      'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s),
+      'strikes' => data.strikes.isEmpty ? null : _strikes(data, s),
       'game' => data.sudoku == null ? null : _game(data, s),
       'mail' => data.mail.isEmpty ? null : _mail(data, s),
       'footer' => data.sources.isEmpty ? null : _footer(data, s),
@@ -100,6 +105,11 @@ Widget _masthead(EditionData data, ReceiptStrings s) {
     Container(height: 1, color: Paper.ink),
     const SizedBox(height: 5),
     Text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), textAlign: TextAlign.center, style: Paper.label().copyWith(fontSize: 9.5)),
+    if (data.holidays.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Text(data.holidays.join(' · '), textAlign: TextAlign.center, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+      ),
   ]);
 }
 
@@ -137,6 +147,12 @@ Widget _weather(EditionData data, ReceiptStrings s) {
             ),
           ),
       ]),
+    ],
+    if (airAndMoonLines(data, s).isNotEmpty) ...[
+      const SizedBox(height: 8),
+      Container(height: 1, color: Paper.rule),
+      const SizedBox(height: 5),
+      for (final line in airAndMoonLines(data, s)) Text(line, style: Paper.body(11.5).copyWith(color: Paper.soft)),
     ],
   ]);
 }
@@ -265,6 +281,17 @@ Widget _news(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: C
 
 Widget _wikipedia(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(s['wikipedia']),
+      if (data.picture != null) ...[
+        // Grey, like the dots on the paper.
+        ColorFiltered(
+          colorFilter: const ColorFilter.matrix([0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0.299, 0.587, 0.114, 0, 0, 0, 0, 0, 1, 0]),
+          child: Image.memory(data.picture!.bytes, fit: BoxFit.fitWidth, gaplessPlayback: true),
+        ),
+        const SizedBox(height: 4),
+        if (data.picture!.caption.isNotEmpty) Text(data.picture!.caption, maxLines: 3, overflow: TextOverflow.ellipsis, style: Paper.body(11.5)),
+        Text(data.picture!.credit, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(10).copyWith(color: Paper.soft)),
+        const SizedBox(height: 10),
+      ],
       if (data.featured != null) ...[
         Text(s['featured'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
         const SizedBox(height: 3),
@@ -285,6 +312,74 @@ Widget _wikipedia(EditionData data, ReceiptStrings s) => Column(crossAxisAlignme
             ]),
           ),
       ],
+      if (data.inTheNews.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(s['inTheNews'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        const SizedBox(height: 3),
+        for (final n in data.inTheNews) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('· $n', style: Paper.body(12))),
+      ],
+      if (data.mostRead.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        Text(s['mostRead'].toUpperCase(), style: Paper.label(Paper.soft).copyWith(fontSize: 9)),
+        const SizedBox(height: 3),
+        Text(data.mostRead.join(' · '), style: Paper.body(12)),
+      ],
+    ]);
+
+Widget _countdowns(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['countdowns']),
+      for (final (title, days) in data.countdowns.take(4))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(children: [
+            SizedBox(
+              width: 84,
+              child: Text(days == 0 ? s['todayIsTheDay'].toUpperCase() : '$days ${days == 1 ? s['day1'] : s['days']}', style: Paper.body(13).copyWith(fontWeight: FontWeight.w700)),
+            ),
+            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(13))),
+          ]),
+        ),
+    ]);
+
+Widget _bins(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['bins']),
+      Text('${s['binsTonight']}: ${data.bins.join(', ')}', style: Paper.head(15)),
+    ]);
+
+Widget _rates(EditionData data, ReceiptStrings s) {
+  final r = data.rates!;
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}'),
+    for (final x in r.rates)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Row(children: [
+          Text('${r.base}/${x.currency}', style: Paper.body(13).copyWith(fontWeight: FontWeight.w600)),
+          const Spacer(),
+          Text(
+            '${x.value.toStringAsFixed(x.value >= 100 ? 2 : 4)} ${x.previous == null || (x.value - x.previous!).abs() < 0.00005 ? '=' : (x.value > x.previous! ? '▲' : '▼')}',
+            style: Paper.body(13).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ]),
+      ),
+  ]);
+}
+
+Widget _strikes(EditionData data, ReceiptStrings s) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(s['strikes']),
+      for (final x in data.strikes.take(5))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 52, child: Text('${s.days[x.start.weekday - 1].substring(0, 3)} ${x.start.day}', style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w700))),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${x.sector} · ${x.national ? x.relevance : x.region}', style: Paper.body(12.5).copyWith(fontWeight: FontWeight.w600)),
+                Text(x.mode.toLowerCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(11).copyWith(color: Paper.soft)),
+              ]),
+            ),
+          ]),
+        ),
     ]);
 
 Widget _game(EditionData data, ReceiptStrings s) {

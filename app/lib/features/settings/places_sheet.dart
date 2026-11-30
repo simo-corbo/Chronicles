@@ -8,7 +8,9 @@ import '../../core/theme/theme.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/extras_state.dart';
 import '../../state/settings_state.dart';
+import 'extras_sheets.dart';
 import '../../state/sources_state.dart';
 
 /// Weather places: the current list (swipe to remove) and a city search.
@@ -136,9 +138,13 @@ class NewsSheet extends ConsumerWidget {
             ]),
           ),
         ]),
+        const CustomFeedsGroup(),
         for (final (i, (title, ids)) in settings.newsSections.indexed)
           SettingsGroup(title: title, children: [
-            for (final o in Outlets.all)
+            for (final o in [
+              ...Outlets.all,
+              for (final f in ref.watch(extrasProvider).customFeeds) Outlet(id: f.id, name: f.name, feed: Uri.parse(f.url), language: '·', section: ''),
+            ])
               SettingsRow(
                 label: o.name,
                 value: o.language.toUpperCase(),

@@ -15,10 +15,43 @@ class HistoricalEvent {
   final String text;
 }
 
+/// Wikimedia Commons picture of the day, with the credit its licence requires.
+class PictureOfTheDay {
+  const PictureOfTheDay({required this.image, required this.description, required this.artist, required this.license});
+  final Uri image;
+  final String description;
+  final String artist;
+  final String license;
+}
+
+/// The rest of the daily feed: most read articles, "in the news" (English only),
+/// picture of the day.
+class WikipediaExtras {
+  const WikipediaExtras({this.mostRead = const [], this.inTheNews = const [], this.picture});
+  final List<String> mostRead;
+  final List<String> inTheNews;
+  final PictureOfTheDay? picture;
+}
+
 abstract interface class WikipediaSource {
   Future<FeaturedArticle?> featured(String language, DateTime day);
   Future<List<HistoricalEvent>> onThisDay(String language, DateTime day, {int count = 2});
+  Future<WikipediaExtras> extras(String language, DateTime day, {int mostRead = 5});
+
+  /// Feasts and observances of the day; in Italian these include the saints.
+  Future<List<String>> holidays(String language, DateTime day);
 }
+
+/// Plain text from the feed's HTML snippets.
+String stripHtml(String html) => html
+    .replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '')
+    .replaceAll(RegExp(r'<[^>]+>'), '')
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
 
 /// Wikimedia feed API: featured article of the day and "on this day".
 class WikimediaFeed implements WikipediaSource {
@@ -65,6 +98,46 @@ class WikimediaFeed implements WikipediaSource {
     final seed = isoDate(day);
     events.sort((a, b) => stableHash('$seed${a.text}').compareTo(stableHash('$seed${b.text}')));
     return events.take(count).toList()..sort((a, b) => a.year.compareTo(b.year));
+  }
+
+  /// Most read yesterday (people and topics, not the main page or special pages).
+  @override
+  Future<WikipediaExtras> extras(String language, DateTime day, {int mostRead = 5}) async {
+    final uri = Uri.parse('https://api.wikimedia.org/feed/v1/wikipedia/$language/featured/${day.year}/${_two(day.month)}/${_two(day.day)}');
+    final Map<String, Object?> json;
+    try {
+      json = await fetchJson(client, uri, 'wikipedia');
+    } on SourceException catch (e) {
+      if (e.reason == 'HTTP 404') return const WikipediaExtras();
+      rethrow;
+    }
+    final read = ((json['mostread'] as Map?)?['articles'] as List? ?? const []).cast<Map<String, Object?>>();
+    final news = (json['news'] as List? ?? const []).cast<Map<String, Object?>>();
+    final image = json['image'] as Map<String, Object?>?;
+    final source = (image?['thumbnail'] as Map?)?['source'] as String?;
+    String text(Object? m) => stripHtml(((m as Map?)?['text'] ?? '') as String);
+    return WikipediaExtras(
+      mostRead: [
+        for (final a in read)
+          if (a['namespace'] is! Map || (a['namespace'] as Map)['id'] == 0) (a['normalizedtitle'] ?? a['title'] ?? '') as String,
+      ].where((t) => t.isNotEmpty).take(mostRead).toList(),
+      inTheNews: [for (final n in news.take(3)) stripHtml(n['story'] as String? ?? '')],
+      picture: source == null
+          ? null
+          : PictureOfTheDay(
+              image: Uri.parse(source),
+              description: text(image!['description']),
+              artist: text(image['artist']),
+              license: ((image['license'] as Map?)?['type'] ?? '') as String,
+            ),
+    );
+  }
+
+  @override
+  Future<List<String>> holidays(String language, DateTime day) async {
+    final uri = Uri.parse('https://api.wikimedia.org/feed/v1/wikipedia/$language/onthisday/holidays/${_two(day.month)}/${_two(day.day)}');
+    final json = await fetchJson(client, uri, 'wikipedia');
+    return [for (final h in (json['holidays'] as List? ?? const []).cast<Map<String, Object?>>()) if (h['text'] is String) stripHtml(h['text']! as String)];
   }
 
   static String _capitalise(String s) => s[0].toUpperCase() + s.substring(1);

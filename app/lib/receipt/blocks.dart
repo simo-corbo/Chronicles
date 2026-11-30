@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 
 import '../core/theme/tokens.dart';
 import 'edition_data.dart';
+import 'picture.dart';
 import 'receipt_builder.dart';
 import 'weather_icons.dart';
 
@@ -28,6 +29,10 @@ const Map<String, BlockRenderer> blockRenderers = {
   'agenda': renderAgenda,
   'reminders': renderReminders,
   'birthdays': renderBirthdays,
+  'countdowns': renderCountdowns,
+  'bins': renderBins,
+  'rates': renderRates,
+  'strikes': renderStrikes,
   'tomorrow': renderTomorrow,
   'news': renderNews,
   'wikipedia': renderWikipedia,
@@ -69,7 +74,26 @@ List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) {
     ..gap(6)
     ..text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), b.labelStyle(b.type.label, tracking: 0.22),
         align: TextAlign.center);
+  if (data.holidays.isNotEmpty) {
+    b
+      ..gap(3)
+      ..text(data.holidays.join(' · '), b.bodyStyle(b.type.small + 1), align: TextAlign.center, maxLines: 2);
+  }
   return [b.finish(bottomGap: 8)];
+}
+
+/// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
+List<String> airAndMoonLines(EditionData data, ReceiptStrings s) {
+  final air = data.air;
+  final first = [
+    if (air?.aqiLevel != null) '${s['air']} ${s['aqi.${air!.aqiLevel}']} (${air.europeanAqi})',
+    if (data.moon) s['moon.${moonPhaseName(moonPhase(data.date.add(const Duration(hours: 21))))}'],
+  ];
+  final pollen = air?.notablePollen ?? const [];
+  return [
+    if (first.isNotEmpty) first.join(' · '),
+    if (pollen.isNotEmpty) '${s['pollen']}: ${[for (final (k, l) in pollen) '${s['pollen.$k']} ${s['level.$l']}'].join(', ')}',
+  ];
 }
 
 List<ReceiptPart> renderWeather(EditionData data, ReceiptContext ctx) {
@@ -113,6 +137,18 @@ List<ReceiptPart> renderWeather(EditionData data, ReceiptContext ctx) {
         }
       }
       b.gap(8);
+    }
+    final notes = airAndMoonLines(data, s);
+    if (notes.isNotEmpty) {
+      b
+        ..rule(1)
+        ..gap(4);
+      for (final line in notes) {
+        b
+          ..text(line, b.bodyStyle(b.type.small + 1), maxLines: 2)
+          ..gap(2);
+      }
+      b.gap(4);
     }
     return b.finish(bottomGap: 2);
   }
@@ -222,6 +258,69 @@ List<ReceiptPart> renderTomorrow(EditionData data, ReceiptContext ctx) {
   return [variant(4), if (events.length > 1) variant(1), if (w != null && events.isNotEmpty) variant(0)];
 }
 
+/// "Mancano 12 giorni · Vacanze".
+List<ReceiptPart> renderCountdowns(EditionData data, ReceiptContext ctx) {
+  if (data.countdowns.isEmpty) return const [];
+  final s = ctx.strings;
+  ReceiptPart variant(int max) {
+    final b = ReceiptBuilder(ctx.width)..section(s['countdowns']);
+    for (final (title, days) in data.countdowns.take(max)) {
+      final left = days == 0 ? s['todayIsTheDay'].toUpperCase() : '$days ${days == 1 ? s['day1'] : s['days']}';
+      b
+        ..columns(left, b.bodyStyle(b.type.body, 700), 96, title, b.bodyStyle(), maxLines: 1)
+        ..gap(4);
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(4), if (data.countdowns.length > 1) variant(1)];
+}
+
+/// "Stasera fuori: plastica, carta".
+List<ReceiptPart> renderBins(EditionData data, ReceiptContext ctx) {
+  if (data.bins.isEmpty) return const [];
+  final s = ctx.strings;
+  final b = ReceiptBuilder(ctx.width)..section(s['bins']);
+  b
+    ..text('${s['binsTonight']}: ${data.bins.join(', ')}', b.headlineStyle(b.type.body), maxLines: 2)
+    ..gap(2);
+  return [b.finish(bottomGap: 4)];
+}
+
+/// Reference rates with the change from the previous working day.
+List<ReceiptPart> renderRates(EditionData data, ReceiptContext ctx) {
+  final r = data.rates;
+  if (r == null || r.rates.isEmpty) return const [];
+  final s = ctx.strings;
+  final b = ReceiptBuilder(ctx.width)..section(s['rates'], right: '${s['ratesSource']} ${r.date.day}/${r.date.month}');
+  for (final x in r.rates) {
+    final p = x.previous;
+    final arrow = p == null || (x.value - p).abs() < 0.00005 ? '=' : (x.value > p ? '▲' : '▼');
+    b
+      ..row('${r.base}/${x.currency}', b.bodyStyle(b.type.body, 600), '${x.value.toStringAsFixed(x.value >= 100 ? 2 : 4)} $arrow', b.bodyStyle(b.type.body, 700))
+      ..gap(3);
+  }
+  return [b.finish(bottomGap: 4)];
+}
+
+/// Strikes in the next days: national ones and those of the chosen region.
+List<ReceiptPart> renderStrikes(EditionData data, ReceiptContext ctx) {
+  if (data.strikes.isEmpty) return const [];
+  final s = ctx.strings;
+  ReceiptPart variant(int max, {required bool detail}) {
+    final b = ReceiptBuilder(ctx.width)..section(s['strikes']);
+    for (final x in data.strikes.take(max)) {
+      final day = '${s.days[x.start.weekday - 1].substring(0, 3)} ${x.start.day}';
+      b.columns(day, b.bodyStyle(b.type.body, 700), 74, '${x.sector} · ${x.national ? x.relevance : x.region}', b.bodyStyle(b.type.body, 600), maxLines: 1,
+          note: detail ? x.mode.toLowerCase() : null, noteStyle: b.bodyStyle(b.type.small));
+      b.gap(4);
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(5, detail: true), if (data.strikes.length > 2) variant(2, detail: false)];
+}
+
 List<ReceiptPart> renderNews(EditionData data, ReceiptContext ctx) {
   final total = data.news.fold<int>(0, (n, s) => n + s.items.length);
   if (total == 0) return const [];
@@ -258,11 +357,21 @@ List<ReceiptPart> renderNews(EditionData data, ReceiptContext ctx) {
 
 List<ReceiptPart> renderWikipedia(EditionData data, ReceiptContext ctx) {
   final f = data.featured, events = data.onThisDay;
-  if (f == null && events.isEmpty) return const [];
+  if (f == null && events.isEmpty && data.mostRead.isEmpty && data.picture == null) return const [];
   final s = ctx.strings;
 
-  ReceiptPart variant({required int extractLines, required bool featured}) {
+  ReceiptPart variant({required int extractLines, required bool featured, bool picture = false, bool extras = true}) {
     final b = ReceiptBuilder(ctx.width)..section(s['wikipedia']);
+    final pic = data.picture;
+    if (picture && pic != null) {
+      final w = b.type.contentWidth.round();
+      b.y += drawPicture(b.canvas, pic, b.type.margin.roundToDouble(), b.y.roundToDouble(), w);
+      b.gap(3);
+      if (pic.caption.isNotEmpty) b.text(pic.caption, b.bodyStyle(b.type.small + 1), maxLines: 3);
+      b
+        ..text(pic.credit, b.bodyStyle(b.type.small), maxLines: 1)
+        ..gap(8);
+    }
     if (featured && f != null) {
       b
         ..text(s['featured'].toUpperCase(), b.labelStyle(b.type.small, weight: 600))
@@ -284,13 +393,32 @@ List<ReceiptPart> renderWikipedia(EditionData data, ReceiptContext ctx) {
           ..gap(3);
       }
     }
+    if (extras && data.inTheNews.isNotEmpty) {
+      b
+        ..gap(5)
+        ..text(s['inTheNews'].toUpperCase(), b.labelStyle(b.type.small, weight: 600))
+        ..gap(3);
+      for (final n in data.inTheNews) {
+        b
+          ..text('· $n', b.bodyStyle(b.type.small + 2), maxLines: 3)
+          ..gap(3);
+      }
+    }
+    if (extras && data.mostRead.isNotEmpty) {
+      b
+        ..gap(5)
+        ..text(s['mostRead'].toUpperCase(), b.labelStyle(b.type.small, weight: 600))
+        ..gap(3)
+        ..text(data.mostRead.join(' · '), b.bodyStyle(b.type.small + 2), maxLines: 3);
+    }
     return b.finish(bottomGap: 4);
   }
 
   return [
+    if (f != null && data.picture != null) variant(extractLines: 7, featured: true, picture: true),
     if (f != null) variant(extractLines: 7, featured: true),
-    if (f != null) variant(extractLines: 3, featured: true),
-    if (events.isNotEmpty) variant(extractLines: 0, featured: false),
+    if (f != null) variant(extractLines: 3, featured: true, extras: false),
+    if (events.isNotEmpty) variant(extractLines: 0, featured: false, extras: false),
   ];
 }
 

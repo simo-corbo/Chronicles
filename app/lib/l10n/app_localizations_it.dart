@@ -835,4 +835,127 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get accessNote =>
       'Impegni e promemoria vengono letti sul telefono solo per comporre l\'edizione e non lo lasciano mai. Un accesso negato si cambia dalle Impostazioni di sistema.';
+
+  @override
+  String get blockCountdowns => 'Conti alla rovescia';
+
+  @override
+  String get blockBins => 'Rifiuti';
+
+  @override
+  String get blockStrikes => 'Scioperi';
+
+  @override
+  String get blockRates => 'Cambi';
+
+  @override
+  String get detailCountdowns => 'Giorni che mancano alle date scelte';
+
+  @override
+  String get detailBins => 'Cosa portare fuori la sera';
+
+  @override
+  String get detailStrikes =>
+      'Nazionali e della regione scelta, prossimi 3 giorni';
+
+  @override
+  String get detailRates => 'Tassi BCE del giorno';
+
+  @override
+  String get icsCalendars => 'Calendari da link';
+
+  @override
+  String get icsNone => 'Nessuno';
+
+  @override
+  String get icsTitle => 'Calendari da link';
+
+  @override
+  String get icsNote =>
+      'Un link .ics dà accesso in sola lettura a un calendario: Google Calendar → Impostazioni del calendario → «Indirizzo segreto in formato iCal»; Outlook → Calendario → Condividi → Pubblica. Il link resta nel portachiavi del telefono.';
+
+  @override
+  String get icsAdd => 'Aggiungi calendario';
+
+  @override
+  String get icsName => 'Nome';
+
+  @override
+  String get icsLink => 'Link .ics';
+
+  @override
+  String get icsInvalid => 'Il link non risponde con un calendario.';
+
+  @override
+  String get airQuality => 'Qualità dell\'aria e pollini';
+
+  @override
+  String get moonPhase => 'Fase lunare';
+
+  @override
+  String get nameDay => 'Santi del giorno';
+
+  @override
+  String get wikiMostRead => 'Le più lette';
+
+  @override
+  String get wikiNews => 'Nelle notizie (solo inglese)';
+
+  @override
+  String get wikiPicture => 'Foto del giorno';
+
+  @override
+  String get settingsMore => 'Altro';
+
+  @override
+  String get countdowns => 'Conti alla rovescia';
+
+  @override
+  String get countdownAdd => 'Aggiungi data';
+
+  @override
+  String get countdownTitle => 'Cosa';
+
+  @override
+  String get bins => 'Rifiuti';
+
+  @override
+  String get binsNote =>
+      'Il giorno di raccolta: l\'edizione del giorno prima ricorda cosa portare fuori la sera.';
+
+  @override
+  String get binsAdd => 'Aggiungi raccolta';
+
+  @override
+  String get binsLabel => 'Cosa (es. plastica)';
+
+  @override
+  String get rates => 'Cambi';
+
+  @override
+  String get ratesBase => 'Valuta di base';
+
+  @override
+  String get ratesSymbols => 'Valute';
+
+  @override
+  String get strikeRegion => 'Regione per gli scioperi';
+
+  @override
+  String get strikeRegionNational => 'Solo nazionali';
+
+  @override
+  String get customFeeds => 'Feed personali';
+
+  @override
+  String get feedAdd => 'Aggiungi feed';
+
+  @override
+  String get feedLink => 'Indirizzo del feed RSS';
+
+  @override
+  String get feedInvalid => 'L\'indirizzo non risponde con un feed RSS.';
+
+  @override
+  String get none => 'Nessuno';
 }

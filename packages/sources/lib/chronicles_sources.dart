@@ -5,9 +5,11 @@ library;
 
 export 'src/agenda.dart';
 export 'src/discord.dart';
+export 'src/extras.dart';
 export 'src/geocoding.dart';
 export 'src/google.dart';
 export 'src/http.dart' show SourceException;
+export 'src/ics.dart';
 export 'src/mail.dart';
 export 'src/microsoft.dart';
 export 'src/news.dart';

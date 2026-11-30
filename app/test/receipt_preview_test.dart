@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:chronicles/receipt/edition_data.dart';
 import 'package:chronicles/receipt/edition_renderer.dart';
+import 'package:chronicles/receipt/picture.dart';
 import 'package:chronicles/receipt/raster.dart';
 import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:chronicles_games/chronicles_games.dart';
@@ -68,6 +69,15 @@ void main() {
         sudoku: Sudoku.forDay(day),
         previousSudoku: Sudoku.forDay(day.subtract(const Duration(days: 3))),
         birthdays: const ['Anna Bianchi', 'Luca'],
+        holidays: const ["Sant'Andrea apostolo"],
+        air: const AirQuality(europeanAqi: 32, pollen: {'grass': 60}),
+        moon: true,
+        mostRead: const ['Coppa Davis', 'Marc Márquez', 'Gianni De Gennaro'],
+        picture: await decodePicture((await rootBundle.load('assets/newspaper/turn_12.webp')).buffer.asUint8List(), caption: 'Pioppo nero al tramonto', credit: 'Jane Doe · CC BY-SA 4.0 · Wikimedia Commons'),
+        countdowns: const [('Vacanze di Natale', 20), ('Compleanno di Marta', 1)],
+        bins: const ['plastica', 'carta'],
+        rates: Rates(base: 'EUR', date: DateTime(2026, 11, 27), rates: const [Rate('USD', 1.0957, 1.0931), Rate('GBP', 0.83504, 0.8361), Rate('CHF', 0.9157, 0.9157)]),
+        strikes: [Strike(start: DateTime(2026, 12, 4), end: DateTime(2026, 12, 4), sector: 'Generale', relevance: 'Nazionale', region: 'Italia', mode: 'INTERA GIORNATA', category: '')],
         tomorrowWeather: const DayWeather(
           place: Place('Milano', 45.46, 9.19),
           code: 3,
@@ -87,7 +97,7 @@ void main() {
       );
       final edition = await renderEdition(
         data: data,
-        layout: EditionLayout(slots: EditionLayout.defaults(Blocks.catalogue).slots, maxLengthMm: 900),
+        layout: EditionLayout(slots: [for (final x in EditionLayout.defaults(Blocks.catalogue).slots) x.copyWith(enabled: true)], maxLengthMm: 2000),
         catalogue: Blocks.catalogue,
         profile: Profiles.generic58,
         strings: ReceiptStrings.it,

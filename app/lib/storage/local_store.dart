@@ -21,7 +21,12 @@ abstract final class StoreKeys {
 
   /// Linked accounts (address and name only; tokens are in the Keychain).
   static const accounts = 'accounts';
-  static const all = {layout, settings, games, printers, onboarding, accounts};
+  /// Smaller modules (countdowns, bins, rates, extra Wikipedia parts, custom feeds...).
+  static const extras = 'extras';
+
+  /// Names of the calendars added by link (the links are in the Keychain).
+  static const ics = 'ics';
+  static const all = {layout, settings, games, printers, onboarding, accounts, extras, ics};
 }
 
 class MemoryStore implements LocalStore {

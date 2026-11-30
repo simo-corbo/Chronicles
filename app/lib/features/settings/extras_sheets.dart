@@ -1,0 +1,298 @@
+import 'package:chronicles_sources/chronicles_sources.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+
+import '../../core/theme/theme.dart';
+import '../../core/ui/settings_widgets.dart';
+import '../../core/ui/widgets.dart';
+import '../../l10n/app_localizations.dart';
+import '../../state/extras_state.dart';
+import '../../state/ics_state.dart';
+import '../../state/sources_state.dart';
+
+/// A switch row for the settings lists.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({super.key, required this.label, required this.value, required this.onChanged});
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SettingsRow(
+        label: label,
+        trailing: Switch.adaptive(value: value, activeTrackColor: ChroniclesTheme.of(context).cobalt, onChanged: onChanged),
+      );
+}
+
+InputDecoration _field(BuildContext context, String hint) {
+  final p = ChroniclesTheme.of(context);
+  return InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: p.tint.withValues(alpha: 0.6),
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+  );
+}
+
+/// Name + address form shared by calendars and feeds. [submit] throws to show [error].
+class _NameLinkForm extends StatefulWidget {
+  const _NameLinkForm({required this.nameHint, required this.linkHint, required this.error, required this.submit});
+  final String nameHint;
+  final String linkHint;
+  final String error;
+  final Future<void> Function(String name, String link) submit;
+
+  @override
+  State<_NameLinkForm> createState() => _NameLinkFormState();
+}
+
+class _NameLinkFormState extends State<_NameLinkForm> {
+  final _name = TextEditingController(), _link = TextEditingController();
+  var _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _link.dispose();
+    super.dispose();
+  }
+
+  Future<void> _go() async {
+    if (_name.text.trim().isEmpty || _link.text.trim().isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.submit(_name.text.trim(), _link.text.trim());
+      _name.clear();
+      _link.clear();
+      if (mounted) FocusScope.of(context).unfocus();
+    } on Object {
+      _error = widget.error;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      TextField(controller: _name, textCapitalization: TextCapitalization.sentences, decoration: _field(context, widget.nameHint)),
+      const SizedBox(height: 8),
+      TextField(controller: _link, keyboardType: TextInputType.url, autocorrect: false, decoration: _field(context, widget.linkHint)),
+      if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyles.body(p, size: 13, color: p.crimson))),
+      const SizedBox(height: 10),
+      FilledButton(onPressed: _busy ? null : _go, child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l.add)),
+    ]);
+  }
+}
+
+class IcsSheet extends ConsumerWidget {
+  const IcsSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final calendars = ref.watch(icsCalendarsProvider);
+    final notifier = ref.read(icsCalendarsProvider.notifier);
+    return ListView(
+      controller: PrimaryScrollController.of(context),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: [
+        PageHeader(title: l.icsTitle, onClose: () => Navigator.of(context).pop()),
+        const SizedBox(height: 16),
+        if (calendars.isNotEmpty)
+          SettingsGroup(title: '', children: [
+            for (final c in calendars)
+              SettingsRow(label: c.name, trailing: IconButton(icon: const Icon(Icons.remove_circle_outline_rounded), onPressed: () => notifier.remove(c.id))),
+          ]),
+        SettingsGroup(title: l.icsAdd, footer: l.icsNote, children: [
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: _NameLinkForm(nameHint: l.icsName, linkHint: l.icsLink, error: l.icsInvalid, submit: notifier.add),
+          ),
+        ]),
+      ],
+    );
+  }
+}
+
+/// Custom RSS feeds: added here, then picked per section like the built-in outlets.
+class CustomFeedsGroup extends ConsumerWidget {
+  const CustomFeedsGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final notifier = ref.read(extrasProvider.notifier);
+    Future<void> add(String name, String link) async {
+      final url = Uri.parse(link.startsWith('http') ? link : 'https://$link');
+      final res = await ref.read(httpClientProvider).get(url).timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) throw const SourceException('feed', 'http');
+      parseFeed(res.body, name, maxAge: const Duration(days: 3650)); // throws when it is not a feed
+      final id = 'custom-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
+      notifier.update((s) => s.copyWith(customFeeds: [...s.customFeeds, CustomFeed(id: id, name: name, url: url.toString())]));
+    }
+
+    return SettingsGroup(title: l.customFeeds, children: [
+      for (final f in extras.customFeeds)
+        SettingsRow(
+          label: f.name,
+          value: Uri.parse(f.url).host,
+          trailing: IconButton(
+            icon: const Icon(Icons.remove_circle_outline_rounded),
+            onPressed: () => notifier.update((s) => s.copyWith(customFeeds: [for (final x in s.customFeeds) if (x.id != f.id) x])),
+          ),
+        ),
+      Padding(padding: const EdgeInsets.all(14), child: _NameLinkForm(nameHint: l.icsName, linkHint: l.feedLink, error: l.feedInvalid, submit: add)),
+    ]);
+  }
+}
+
+class CountdownsSheet extends ConsumerStatefulWidget {
+  const CountdownsSheet({super.key});
+
+  @override
+  ConsumerState<CountdownsSheet> createState() => _CountdownsSheetState();
+}
+
+class _CountdownsSheetState extends ConsumerState<CountdownsSheet> {
+  final _title = TextEditingController();
+  DateTime? _date;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final extras = ref.watch(extrasProvider);
+    final notifier = ref.read(extrasProvider.notifier);
+    final fmt = DateFormat('d MMM y', locale);
+    return ListView(
+      controller: PrimaryScrollController.of(context),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: [
+        PageHeader(title: l.countdowns, onClose: () => Navigator.of(context).pop()),
+        const SizedBox(height: 16),
+        if (extras.countdowns.isNotEmpty)
+          SettingsGroup(title: '', children: [
+            for (final c in extras.countdowns)
+              SettingsRow(
+                label: c.title,
+                value: fmt.format(c.date),
+                trailing: IconButton(
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                  onPressed: () => notifier.update((s) => s.copyWith(countdowns: [for (final x in s.countdowns) if (x != c) x])),
+                ),
+              ),
+          ]),
+        SettingsGroup(title: l.countdownAdd, children: [
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              TextField(controller: _title, textCapitalization: TextCapitalization.sentences, decoration: _field(context, l.countdownTitle)),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final d = await showDatePicker(context: context, firstDate: now, lastDate: DateTime(now.year + 5), initialDate: _date ?? now.add(const Duration(days: 7)));
+                  if (d != null) setState(() => _date = d);
+                },
+                child: Text(_date == null ? l.countdownAdd : fmt.format(_date!)),
+              ),
+              const SizedBox(height: 10),
+              FilledButton(
+                onPressed: () {
+                  if (_title.text.trim().isEmpty || _date == null) return;
+                  notifier.update((s) => s.copyWith(countdowns: [...s.countdowns, Countdown(title: _title.text.trim(), date: _date!)]));
+                  _title.clear();
+                  setState(() => _date = null);
+                },
+                child: Text(l.add),
+              ),
+            ]),
+          ),
+        ]),
+      ],
+    );
+  }
+}
+
+class BinsSheet extends ConsumerStatefulWidget {
+  const BinsSheet({super.key});
+
+  @override
+  ConsumerState<BinsSheet> createState() => _BinsSheetState();
+}
+
+class _BinsSheetState extends ConsumerState<BinsSheet> {
+  final _label = TextEditingController();
+  var _weekday = 1;
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final extras = ref.watch(extrasProvider);
+    final notifier = ref.read(extrasProvider.notifier);
+    // 2024-01-01 was a Monday.
+    String day(int w) => capitalised(DateFormat('EEEE', locale).format(DateTime(2024, 1, w)));
+    return ListView(
+      controller: PrimaryScrollController.of(context),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: [
+        PageHeader(title: l.bins, onClose: () => Navigator.of(context).pop()),
+        const SizedBox(height: 16),
+        if (extras.bins.isNotEmpty)
+          SettingsGroup(title: '', children: [
+            for (final b in [...extras.bins]..sort((a, b) => a.weekday.compareTo(b.weekday)))
+              SettingsRow(
+                label: day(b.weekday),
+                value: b.label,
+                trailing: IconButton(
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                  onPressed: () => notifier.update((s) => s.copyWith(bins: [for (final x in s.bins) if (x != b) x])),
+                ),
+              ),
+          ]),
+        SettingsGroup(title: l.binsAdd, footer: l.binsNote, children: [
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (var w = 1; w <= 7; w++) ChoiceChip(label: Text(day(w).substring(0, 3)), selected: _weekday == w, onSelected: (_) => setState(() => _weekday = w)),
+              ]),
+              const SizedBox(height: 8),
+              TextField(controller: _label, textCapitalization: TextCapitalization.sentences, decoration: _field(context, l.binsLabel)),
+              const SizedBox(height: 10),
+              FilledButton(
+                onPressed: () {
+                  if (_label.text.trim().isEmpty) return;
+                  notifier.update((s) => s.copyWith(bins: [...s.bins, BinRule(weekday: _weekday, label: _label.text.trim())]));
+                  _label.clear();
+                },
+                child: Text(l.add),
+              ),
+            ]),
+          ),
+        ]),
+      ],
+    );
+  }
+}

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New, all without accounts or keys, fetched by the phone directly:
+  - calendars by .ics link (Google "secret address", Outlook "publish", school/team calendars): recurring events, exceptions and moved occurrences; links kept in the Keychain;
+  - Wikipedia: most read yesterday, "in the news" (English), picture of the day dithered for thermal paper with its credit;
+  - weather: European air quality and pollen (Open-Meteo/CAMS), moon phase (computed);
+  - masthead: saints of the day (Wikipedia holidays feed);
+  - blocks: Mancano (countdowns), Rifiuti (bins to put out tonight), Cambi (ECB rates via Frankfurter, with the day's direction), Scioperi (MIT feed: national plus a chosen region, next 3 days);
+  - news: custom RSS feeds, picked per section like the built-in outlets.
 - app: phone calendar loads as soon as access is granted (the edition now follows the agenda sources instead of reading them once); iOS resets its event store after the grant. Settings → Agenda shows calendar and reminders access (allow, allowed, or open the system settings when refused); access is re-checked when the app comes back to the foreground.
 - receipt: Compleanni block (today's events from the birthday calendars, reduced to names; calendars chosen in settings) and Domani block (weather of the first place and tomorrow's first events). Both on the page preview and in the editor.
 - Google and Microsoft accounts: OAuth with PKCE straight from the phone, tokens in the Keychain, revoked on unlink. Calendars merge into the agenda; new Posta block (unread count, sender and subject only). Settings rows, optional setup step, expired grants shown as "Da ricollegare". Setup: `docs/ACCOUNTS.md`.

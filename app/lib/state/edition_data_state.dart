@@ -3,7 +3,9 @@ import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../receipt/edition_data.dart';
+import '../receipt/picture.dart';
 import 'accounts_state.dart';
+import 'extras_state.dart';
 import 'edition_state.dart';
 import 'games_state.dart';
 import 'settings_state.dart';
@@ -15,6 +17,10 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final settings = ref.watch(editionSettingsProvider);
   final enabled = {for (final s in ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider))) s.blockId};
   final day = ref.watch(todayProvider);
+  final extras = ref.watch(extrasProvider);
+  Outlet? outlet(String id) =>
+      Outlets.byId(id) ??
+      [for (final f in extras.customFeeds) if (f.id == id) Outlet(id: f.id, name: f.name, feed: Uri.parse(f.url), language: '', section: '')].firstOrNull;
   // Watched, not read: granting calendar access (or linking an account) reloads the edition.
   final agendaSources = ref.watch(agendaSourcesProvider.future);
   final reminderSources = ref.watch(reminderSourcesProvider.future);
@@ -39,7 +45,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     enabled.contains(Blocks.news.id),
     () => ref.read(newsSourceProvider).sections([
       for (final (title, ids) in settings.newsSections)
-        SectionRequest(title, [for (final id in ids) ?Outlets.byId(id)], count: settings.newsPerSection),
+        SectionRequest(title, [for (final id in ids) ?outlet(id)], count: settings.newsPerSection),
     ]),
     <NewsSection>[],
   );
@@ -82,6 +88,39 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <String>[],
   );
 
+  final firstPlace = settings.places.firstOrNull;
+  final wikiExtras = safe(
+    wantWiki && (extras.wikiMostRead || extras.wikiNews || extras.wikiPicture),
+    () => wiki.extras(settings.onThisDayLanguage, start),
+    const WikipediaExtras(),
+  );
+  final holidays = safe(
+    enabled.contains(Blocks.masthead.id) && extras.nameDay,
+    () async {
+      final lang = settings.receiptLanguage;
+      final all = await wiki.holidays(lang, start);
+      // In Italian the saints of the day ("onomastico"); elsewhere the first observances.
+      final saints = RegExp(r"^(San|Santa|Santo|Sant'|Sant’|Santi|Beato|Beata|Beati)\b|^Sant['’]");
+      return (lang == 'it' ? all.where(saints.hasMatch) : all.where((h) => !h.contains(' – '))).take(2).toList();
+    },
+    <String>[],
+  );
+  final air = safe<AirQuality?>(
+    enabled.contains(Blocks.weather.id) && extras.airQuality && firstPlace != null,
+    () => ref.read(airSourceProvider).day(firstPlace!, start),
+    null,
+  );
+  final rates = safe<Rates?>(
+    enabled.contains(Blocks.rates.id) && extras.currencies.isNotEmpty,
+    () => ref.read(ratesSourceProvider).latest(extras.currencyBase, extras.currencies),
+    null,
+  );
+  final strikes = safe(
+    enabled.contains(Blocks.strikes.id),
+    () => ref.read(strikesSourceProvider).between(start, start.add(const Duration(days: 2)), region: extras.strikeRegion),
+    <Strike>[],
+  );
+
   final mail = safe(
     enabled.contains(Blocks.mail.id),
     () async => [
@@ -93,6 +132,16 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   );
 
   final tw = await tomorrowWeather;
+  final we = await wikiExtras;
+  final pic = we.picture;
+  final picture = !extras.wikiPicture || pic == null
+      ? null
+      : await safe<PrintPicture?>(true, () async {
+          final res = await ref.read(httpClientProvider).get(pic.image, headers: {'User-Agent': 'Chronicles/1.0 (personal thermal printout)'});
+          if (res.statusCode != 200) return null;
+          final credit = [if (pic.artist.isNotEmpty) pic.artist, if (pic.license.isNotEmpty) pic.license, 'Wikimedia Commons'].join(' · ');
+          return decodePicture(res.bodyBytes, caption: pic.description, credit: credit);
+        }, null);
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   return EditionData(
     date: day,
@@ -110,10 +159,23 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     tomorrowEvents: await tomorrowEvents,
     tomorrowWeather: tw,
     birthdays: await birthdays,
+    holidays: await holidays,
+    mostRead: extras.wikiMostRead ? we.mostRead : const [],
+    inTheNews: extras.wikiNews ? we.inTheNews : const [],
+    picture: picture,
+    air: await air,
+    moon: enabled.contains(Blocks.weather.id) && extras.moon,
+    countdowns: enabled.contains(Blocks.countdowns.id) ? countdownsFor(extras.countdowns, day) : const [],
+    bins: enabled.contains(Blocks.bins.id) ? binsTonight(extras.bins, day) : const [],
+    rates: await rates,
+    strikes: await strikes,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},
-      if (f != null || o.isNotEmpty) 'Wikipedia',
+      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await holidays).isNotEmpty) 'Wikipedia',
+      if (await air != null) 'CAMS',
+      if (await rates != null) 'BCE',
+      if ((await strikes).isNotEmpty) 'MIT',
     ],
   );
 });

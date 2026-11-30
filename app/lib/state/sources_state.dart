@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../platform/device_agenda.dart';
 import 'accounts_state.dart';
+import 'ics_state.dart';
 import 'settings_state.dart';
 
 /// One HTTP client for all sources; tests override it with a mock.
@@ -17,6 +18,9 @@ final weatherSourceProvider = Provider<WeatherSource>((ref) => OpenMeteoWeather(
 final newsSourceProvider = Provider<NewsSource>((ref) => RssNews(ref.watch(httpClientProvider)));
 final geocodingProvider = Provider<GeocodingSource>((ref) => OpenMeteoGeocoding(ref.watch(httpClientProvider)));
 final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed(ref.watch(httpClientProvider)));
+final airSourceProvider = Provider<OpenMeteoAir>((ref) => OpenMeteoAir(ref.watch(httpClientProvider)));
+final ratesSourceProvider = Provider<FrankfurterRates>((ref) => FrankfurterRates(ref.watch(httpClientProvider)));
+final strikesSourceProvider = Provider<MitStrikes>((ref) => MitStrikes(ref.watch(httpClientProvider)));
 
 final deviceAgendaProvider = Provider<DeviceAgenda>((_) => const DeviceAgenda());
 
@@ -67,10 +71,11 @@ Future<void> requestDeviceAccess(WidgetRef ref) async {
   ref.invalidate(deviceAccessStatusProvider);
 }
 
-/// Every calendar source, unfiltered: the phone plus the linked Google and Microsoft accounts.
+/// Every calendar source, unfiltered: the phone, the linked Google and Microsoft accounts,
+/// the calendars added by link.
 final calendarSourcesProvider = FutureProvider<List<AgendaSource>>((ref) async {
   final access = await ref.watch(deviceAccessProvider.future);
-  return [if (access.calendar) ref.watch(deviceAgendaProvider), ...ref.watch(accountAgendasProvider)];
+  return [if (access.calendar) ref.watch(deviceAgendaProvider), ...ref.watch(accountAgendasProvider), ...await ref.watch(icsAgendasProvider.future)];
 });
 
 /// Agenda providers in use, without birthday and holiday calendars. The same event seen

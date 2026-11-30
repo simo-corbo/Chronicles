@@ -1,6 +1,8 @@
 import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 
+import 'picture.dart';
+
 /// Everything one edition prints, already fetched. Pure data: the renderer turns it
 /// into paper, the assembler fills it from the sources. Missing pieces are empty.
 class EditionData {
@@ -20,6 +22,16 @@ class EditionData {
     this.tomorrowEvents = const [],
     this.tomorrowWeather,
     this.birthdays = const [],
+    this.holidays = const [],
+    this.mostRead = const [],
+    this.inTheNews = const [],
+    this.picture,
+    this.air,
+    this.moon = false,
+    this.countdowns = const [],
+    this.bins = const [],
+    this.rates,
+    this.strikes = const [],
     this.sources = const [],
   });
 
@@ -50,6 +62,26 @@ class EditionData {
 
   /// Names of today's birthdays.
   final List<String> birthdays;
+
+  /// Saints or observances of the day, under the masthead date.
+  final List<String> holidays;
+
+  /// Wikipedia: most read yesterday, "in the news", picture of the day.
+  final List<String> mostRead;
+  final List<String> inTheNews;
+  final PrintPicture? picture;
+
+  /// Air quality and pollen for the first place; whether to print the moon phase.
+  final AirQuality? air;
+  final bool moon;
+
+  /// (title, days left).
+  final List<(String, int)> countdowns;
+
+  /// Bins to put out this evening.
+  final List<String> bins;
+  final Rates? rates;
+  final List<Strike> strikes;
 
   /// Credits printed in the footer.
   final List<String> sources;
@@ -82,6 +114,13 @@ class ReceiptStrings {
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'air': 'Aria', 'aqi.good': 'buona', 'aqi.fair': 'discreta', 'aqi.moderate': 'mediocre', 'aqi.poor': 'scadente', 'aqi.veryPoor': 'pessima',
+      'aqi.extremelyPoor': 'pessima', 'pollen': 'Pollini', 'pollen.grass': 'graminacee', 'pollen.birch': 'betulla', 'pollen.alder': 'ontano',
+      'pollen.olive': 'olivo', 'pollen.mugwort': 'artemisia', 'pollen.ragweed': 'ambrosia', 'level.moderate': 'medi', 'level.high': 'alti',
+      'moon.new': 'Luna nuova', 'moon.waxingCrescent': 'Luna crescente', 'moon.firstQuarter': 'Primo quarto', 'moon.waxingGibbous': 'Luna crescente',
+      'moon.full': 'Luna piena', 'moon.waningGibbous': 'Luna calante', 'moon.lastQuarter': 'Ultimo quarto', 'moon.waningCrescent': 'Luna calante',
+      'mostRead': 'Le più lette ieri', 'inTheNews': 'Nelle notizie', 'picture': 'Foto del giorno', 'countdowns': 'Mancano', 'day1': 'giorno', 'days': 'giorni',
+      'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'strikes': 'Scioperi',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
       'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessun messaggio da leggere.',
     },
@@ -102,6 +141,13 @@ class ReceiptStrings {
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'air': 'Air', 'aqi.good': 'good', 'aqi.fair': 'fair', 'aqi.moderate': 'moderate', 'aqi.poor': 'poor', 'aqi.veryPoor': 'very poor',
+      'aqi.extremelyPoor': 'extremely poor', 'pollen': 'Pollen', 'pollen.grass': 'grass', 'pollen.birch': 'birch', 'pollen.alder': 'alder',
+      'pollen.olive': 'olive', 'pollen.mugwort': 'mugwort', 'pollen.ragweed': 'ragweed', 'level.moderate': 'moderate', 'level.high': 'high',
+      'moon.new': 'New moon', 'moon.waxingCrescent': 'Waxing crescent', 'moon.firstQuarter': 'First quarter', 'moon.waxingGibbous': 'Waxing gibbous',
+      'moon.full': 'Full moon', 'moon.waningGibbous': 'Waning gibbous', 'moon.lastQuarter': 'Last quarter', 'moon.waningCrescent': 'Waning crescent',
+      'mostRead': 'Most read yesterday', 'inTheNews': 'In the news', 'picture': 'Picture of the day', 'countdowns': 'Countdown', 'day1': 'day', 'days': 'days',
+      'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'strikes': 'Strikes',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
       'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Inbox zero.',
     },

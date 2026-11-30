@@ -8,6 +8,8 @@ import '../../l10n/app_localizations.dart';
 import '../../accounts/accounts.dart';
 import '../../state/accounts_state.dart';
 import '../../state/edition_state.dart';
+import '../../state/extras_state.dart';
+import '../../state/ics_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
@@ -16,6 +18,7 @@ import '../../platform/device_agenda.dart';
 import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
 import 'account_sheet.dart';
+import 'extras_sheets.dart';
 import 'places_sheet.dart';
 import 'printers_sheet.dart';
 
@@ -34,6 +37,9 @@ class SettingsScreen extends ConsumerWidget {
     final layout = ref.watch(editionLayoutProvider);
     final printers = ref.watch(printersProvider);
     final access = ref.watch(deviceAccessStatusProvider).value;
+    final extras = ref.watch(extrasProvider);
+    final x = ref.read(extrasProvider.notifier);
+    final ics = ref.watch(icsCalendarsProvider);
     final s = ref.read(editionSettingsProvider.notifier);
     String lang(String code) => code == 'en' ? l.english : l.italian;
 
@@ -72,6 +78,7 @@ class SettingsScreen extends ConsumerWidget {
               if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
             },
           ),
+          SwitchRow(label: l.nameDay, value: extras.nameDay, onChanged: (v) => x.update((e) => e.copyWith(nameDay: v))),
           SettingsRow(
             label: l.receiptLanguage,
             value: lang(settings.receiptLanguage),
@@ -80,11 +87,13 @@ class SettingsScreen extends ConsumerWidget {
         ]),
         SettingsGroup(title: l.settingsWeather, children: [
           SettingsRow(label: l.places, value: settings.places.map((p) => p.name).join(', '), onTap: () => showSheet<void>(context, const PlacesSheet())),
+          SwitchRow(label: l.airQuality, value: extras.airQuality, onChanged: (v) => x.update((e) => e.copyWith(airQuality: v))),
+          SwitchRow(label: l.moonPhase, value: extras.moon, onChanged: (v) => x.update((e) => e.copyWith(moon: v))),
         ]),
         SettingsGroup(title: l.settingsNews, children: [
           SettingsRow(
             label: l.outlets,
-            value: '${{for (final (_, ids) in settings.newsSections) ...ids}.length}',
+            value: '${{for (final (_, ids) in settings.newsSections) ...ids}.length}${extras.customFeeds.isEmpty ? '' : ' · ${extras.customFeeds.length} ${l.customFeeds.toLowerCase()}'}',
             onTap: () => showSheet<void>(context, const NewsSheet()),
           ),
         ]),
@@ -92,6 +101,11 @@ class SettingsScreen extends ConsumerWidget {
           for (final (reminders, label) in [(false, l.accessCalendar), (true, l.accessReminders)])
             if (access != null && (reminders ? access.reminders : access.calendar) != DeviceAccess.unsupported)
               _AccessRow(label: label, status: reminders ? access.reminders : access.calendar),
+          SettingsRow(
+            label: l.icsCalendars,
+            value: ics.isEmpty ? l.icsNone : ics.map((c) => c.name).join(', '),
+            onTap: () => showSheet<void>(context, const IcsSheet()),
+          ),
           SettingsRow(
             label: l.reminderList,
             value: settings.reminderList,
@@ -129,6 +143,32 @@ class SettingsScreen extends ConsumerWidget {
             value: lang(settings.onThisDayLanguage),
             onTap: () => pickLanguage(l.onThisDayLanguage, settings.onThisDayLanguage, (v) => s.update((x) => x.copyWith(onThisDayLanguage: v))),
           ),
+          SwitchRow(label: l.wikiMostRead, value: extras.wikiMostRead, onChanged: (v) => x.update((e) => e.copyWith(wikiMostRead: v))),
+          SwitchRow(label: l.wikiNews, value: extras.wikiNews, onChanged: (v) => x.update((e) => e.copyWith(wikiNews: v))),
+          SwitchRow(label: l.wikiPicture, value: extras.wikiPicture, onChanged: (v) => x.update((e) => e.copyWith(wikiPicture: v))),
+        ]),
+        SettingsGroup(title: l.settingsMore, children: [
+          SettingsRow(
+            label: l.countdowns,
+            value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}',
+            onTap: () => showSheet<void>(context, const CountdownsSheet()),
+          ),
+          SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
+          SettingsRow(
+            label: l.rates,
+            value: '${extras.currencyBase} → ${extras.currencies.join(', ')}',
+            onTap: () => editText(
+              l.ratesSymbols,
+              extras.currencies.join(', '),
+              (v) => x.update((e) => e.copyWith(currencies: [for (final c in v.toUpperCase().split(RegExp(r'[,\s]+'))) if (c.length == 3) c])),
+              hint: 'USD, GBP, CHF',
+            ),
+          ),
+          SettingsRow(
+            label: l.strikeRegion,
+            value: extras.strikeRegion.isEmpty ? l.strikeRegionNational : extras.strikeRegion,
+            onTap: () => editText(l.strikeRegion, extras.strikeRegion, (v) => x.update((e) => e.copyWith(strikeRegion: v)), hint: 'Lombardia'),
+          ),
         ]),
         SettingsGroup(title: l.settingsAccounts, footer: l.accountsNote, children: const [
           AccountRow(AccountKind.google),
@@ -161,6 +201,7 @@ class SettingsScreen extends ConsumerWidget {
               );
               if (ok != true) return;
               await ref.read(accountsProvider.notifier).unlinkAll();
+              await ref.read(icsCalendarsProvider.notifier).removeAll();
               final store = ref.read(storeProvider);
               for (final key in StoreKeys.all) {
                 await store.remove(key);
@@ -170,7 +211,9 @@ class SettingsScreen extends ConsumerWidget {
                 ..invalidate(editionLayoutProvider)
                 ..invalidate(printersProvider)
                 ..invalidate(onboardingDoneProvider)
-                ..invalidate(accountsProvider);
+                ..invalidate(accountsProvider)
+                ..invalidate(extrasProvider)
+                ..invalidate(icsCalendarsProvider);
             },
           ),
         ]),

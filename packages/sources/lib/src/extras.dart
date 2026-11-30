@@ -1,0 +1,215 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:http/http.dart' as http;
+import 'package:xml/xml.dart';
+
+import 'http.dart';
+import 'weather.dart';
+
+// ---------------------------------------------------------------------------------
+// Air quality and pollen (Open-Meteo, CAMS Europe; free, no key).
+
+class AirQuality {
+  const AirQuality({required this.europeanAqi, required this.pollen});
+
+  /// Daily maximum of the European AQI (0–20 good … 100+ extremely poor).
+  final int? europeanAqi;
+
+  /// Pollen type → daily maximum, grains/m³; only types present that day.
+  final Map<String, double> pollen;
+
+  /// `good`, `fair`, `moderate`, `poor`, `veryPoor`, `extremelyPoor`.
+  String? get aqiLevel => switch (europeanAqi) {
+        null => null,
+        <= 20 => 'good',
+        <= 40 => 'fair',
+        <= 60 => 'moderate',
+        <= 80 => 'poor',
+        <= 100 => 'veryPoor',
+        _ => 'extremelyPoor',
+      };
+
+  /// Pollen worth printing (moderate or more), highest first: `grass` → `high`.
+  List<(String, String)> get notablePollen {
+    // Rough thresholds per type, grains/m³ (moderate, high).
+    const thresholds = {'grass': (20, 50), 'birch': (30, 100), 'alder': (30, 100), 'olive': (30, 100), 'mugwort': (10, 30), 'ragweed': (10, 30)};
+    final out = <(String, String, double)>[];
+    for (final MapEntry(:key, :value) in pollen.entries) {
+      final (moderate, high) = thresholds[key] ?? (30, 100);
+      if (value >= high) {
+        out.add((key, 'high', value));
+      } else if (value >= moderate) {
+        out.add((key, 'moderate', value));
+      }
+    }
+    out.sort((a, b) => b.$3.compareTo(a.$3));
+    return [for (final (k, l, _) in out) (k, l)];
+  }
+}
+
+class OpenMeteoAir {
+  OpenMeteoAir(this.client);
+  final http.Client client;
+  static const _pollen = ['alder', 'birch', 'grass', 'mugwort', 'olive', 'ragweed'];
+
+  Future<AirQuality> day(Place place, DateTime date) async {
+    final d = isoDate(date);
+    final uri = Uri.https('air-quality-api.open-meteo.com', '/v1/air-quality', {
+      'latitude': place.latitude.toStringAsFixed(2),
+      'longitude': place.longitude.toStringAsFixed(2),
+      'hourly': ['european_aqi', for (final p in _pollen) '${p}_pollen'].join(','),
+      'timezone': 'auto',
+      'start_date': d,
+      'end_date': d,
+    });
+    final json = await fetchJson(client, uri, 'air');
+    final h = json['hourly'] as Map<String, Object?>? ?? const {};
+    double? max(String key) {
+      final values = [for (final v in (h[key] as List? ?? const [])) if (v is num) v.toDouble()];
+      return values.isEmpty ? null : values.reduce(math.max);
+    }
+
+    return AirQuality(
+      europeanAqi: max('european_aqi')?.round(),
+      pollen: {for (final p in _pollen) if ((max('${p}_pollen') ?? 0) > 0) p: max('${p}_pollen')!},
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------
+// Moon phase, computed (no network).
+
+/// Phase 0..1 (0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter) at [t].
+double moonPhase(DateTime t) {
+  const synodic = 29.530588853;
+  final reference = DateTime.utc(2000, 1, 6, 18, 14); // a new moon
+  final days = t.toUtc().difference(reference).inMinutes / 1440;
+  final p = (days / synodic) % 1;
+  return p < 0 ? p + 1 : p;
+}
+
+/// `new`, `waxingCrescent`, `firstQuarter`, `waxingGibbous`, `full`, `waningGibbous`,
+/// `lastQuarter`, `waningCrescent`.
+String moonPhaseName(double phase) {
+  const names = ['new', 'waxingCrescent', 'firstQuarter', 'waxingGibbous', 'full', 'waningGibbous', 'lastQuarter', 'waningCrescent'];
+  return names[((phase * 8) + 0.5).floor() % 8];
+}
+
+// ---------------------------------------------------------------------------------
+// Exchange rates (Frankfurter, European Central Bank reference rates; free, no key).
+
+class Rate {
+  const Rate(this.currency, this.value, this.previous);
+  final String currency;
+  final double value;
+
+  /// The previous working day's rate, for the arrow.
+  final double? previous;
+}
+
+class Rates {
+  const Rates({required this.base, required this.date, required this.rates});
+  final String base;
+
+  /// The ECB publishes on working days: the date of the latest rates.
+  final DateTime date;
+  final List<Rate> rates;
+}
+
+class FrankfurterRates {
+  FrankfurterRates(this.client);
+  final http.Client client;
+
+  Future<Rates> latest(String base, List<String> symbols) async {
+    Future<Map<String, Object?>> at(String path) =>
+        fetchJson(client, Uri.https('api.frankfurter.dev', '/v1/$path', {'base': base, 'symbols': symbols.join(',')}), 'rates');
+    final now = await at('latest');
+    final date = DateTime.parse(now['date']! as String);
+    // Asking for the day before returns the closest earlier working day.
+    final before = await at(isoDate(date.subtract(const Duration(days: 1))));
+    final cur = (now['rates'] as Map).cast<String, num>(), prev = (before['rates'] as Map? ?? const {}).cast<String, num>();
+    return Rates(base: base, date: date, rates: [
+      for (final s in symbols)
+        if (cur[s] != null) Rate(s, cur[s]!.toDouble(), prev[s]?.toDouble()),
+    ]);
+  }
+}
+
+// ---------------------------------------------------------------------------------
+// Strikes in Italy (Ministero delle Infrastrutture e dei Trasporti, public RSS).
+
+class Strike {
+  const Strike({required this.start, required this.end, required this.sector, required this.relevance, required this.region, required this.mode, required this.category});
+  final DateTime start;
+  final DateTime end;
+
+  /// `Generale`, `Ferroviario`, `Aereo`, `Trasporto pubblico locale`...
+  final String sector;
+
+  /// `Nazionale`, `Regionale`, `Provinciale`, `Locale`.
+  final String relevance;
+  final String region;
+
+  /// How long, as published: "INTERA GIORNATA", "DALLE 9.00 ALLE 17.00"...
+  final String mode;
+  final String category;
+
+  bool get national => relevance.toLowerCase().startsWith('naz');
+}
+
+class MitStrikes {
+  MitStrikes(this.client);
+  final http.Client client;
+  static final feed = Uri.parse('https://scioperi.mit.gov.it/mit2/public/scioperi/rss');
+
+  /// Strikes starting from [from] to [to] (inclusive days): national ones, plus those
+  /// of [region] when given.
+  Future<List<Strike>> between(DateTime from, DateTime to, {String region = ''}) async {
+    final res = await fetch(client, feed, 'strikes');
+    return parseStrikes(utf8.decode(res.bodyBytes, allowMalformed: true)).where((s) {
+      final day = DateTime(s.start.year, s.start.month, s.start.day);
+      final inRange = !day.isBefore(DateTime(from.year, from.month, from.day)) && !day.isAfter(DateTime(to.year, to.month, to.day));
+      final where = s.national || (region.isNotEmpty && s.region.toLowerCase().contains(region.toLowerCase()));
+      return inRange && where;
+    }).toList();
+  }
+}
+
+List<Strike> parseStrikes(String xml) {
+  final XmlDocument doc;
+  try {
+    doc = XmlDocument.parse(xml);
+  } on XmlException {
+    throw const SourceException('strikes', 'invalid feed');
+  }
+  DateTime? date(String? v) {
+    final m = RegExp(r'(\d{2})/(\d{2})/(\d{4})').firstMatch(v ?? '');
+    return m == null ? null : DateTime(int.parse(m.group(3)!), int.parse(m.group(2)!), int.parse(m.group(1)!));
+  }
+
+  final out = <Strike>[];
+  for (final item in doc.findAllElements('item')) {
+    final desc = item.getElement('description')?.innerText ?? '';
+    final fields = <String, String>{};
+    final lines = desc.split(RegExp(r'<br\s*/?>'));
+    for (final line in lines) {
+      final i = line.indexOf(':');
+      if (i > 0) fields[line.substring(0, i).trim().toLowerCase()] = line.substring(i + 1).trim();
+    }
+    final title = item.getElement('title')?.innerText ?? '';
+    final start = date(title);
+    if (start == null) continue;
+    String clean(String? s) => (s ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+    out.add(Strike(
+      start: start,
+      end: date(fields['data fine']) ?? start,
+      sector: clean(fields['settore']),
+      relevance: clean(fields['rilevanza']),
+      region: clean(fields['regione']),
+      mode: clean(fields['modalità'] ?? fields['modalita']),
+      category: clean(fields['categoria interessata']),
+    ));
+  }
+  return out..sort((a, b) => a.start.compareTo(b.start));
+}

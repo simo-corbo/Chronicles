@@ -833,4 +833,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accessNote =>
       'Events and reminders are read on the phone only to lay out the edition and never leave it. A refused access is changed in the system Settings.';
+
+  @override
+  String get blockCountdowns => 'Countdowns';
+
+  @override
+  String get blockBins => 'Bins';
+
+  @override
+  String get blockStrikes => 'Strikes';
+
+  @override
+  String get blockRates => 'Exchange rates';
+
+  @override
+  String get detailCountdowns => 'Days left to the chosen dates';
+
+  @override
+  String get detailBins => 'What to put out in the evening';
+
+  @override
+  String get detailStrikes => 'National and the chosen region, next 3 days';
+
+  @override
+  String get detailRates => 'ECB reference rates';
+
+  @override
+  String get icsCalendars => 'Calendars by link';
+
+  @override
+  String get icsNone => 'None';
+
+  @override
+  String get icsTitle => 'Calendars by link';
+
+  @override
+  String get icsNote =>
+      'An .ics link gives read-only access to a calendar: Google Calendar → calendar settings → \"Secret address in iCal format\"; Outlook → Calendar → Share → Publish. The link stays in the phone\'s Keychain.';
+
+  @override
+  String get icsAdd => 'Add calendar';
+
+  @override
+  String get icsName => 'Name';
+
+  @override
+  String get icsLink => '.ics link';
+
+  @override
+  String get icsInvalid => 'The link does not answer with a calendar.';
+
+  @override
+  String get airQuality => 'Air quality and pollen';
+
+  @override
+  String get moonPhase => 'Moon phase';
+
+  @override
+  String get nameDay => 'Saints of the day';
+
+  @override
+  String get wikiMostRead => 'Most read';
+
+  @override
+  String get wikiNews => 'In the news (English only)';
+
+  @override
+  String get wikiPicture => 'Picture of the day';
+
+  @override
+  String get settingsMore => 'More';
+
+  @override
+  String get countdowns => 'Countdowns';
+
+  @override
+  String get countdownAdd => 'Add date';
+
+  @override
+  String get countdownTitle => 'What';
+
+  @override
+  String get bins => 'Bins';
+
+  @override
+  String get binsNote =>
+      'Collection day: the edition of the day before says what to put out in the evening.';
+
+  @override
+  String get binsAdd => 'Add collection';
+
+  @override
+  String get binsLabel => 'What (e.g. plastic)';
+
+  @override
+  String get rates => 'Exchange rates';
+
+  @override
+  String get ratesBase => 'Base currency';
+
+  @override
+  String get ratesSymbols => 'Currencies';
+
+  @override
+  String get strikeRegion => 'Region for strikes';
+
+  @override
+  String get strikeRegionNational => 'National only';
+
+  @override
+  String get customFeeds => 'Custom feeds';
+
+  @override
+  String get feedAdd => 'Add feed';
+
+  @override
+  String get feedLink => 'RSS feed address';
+
+  @override
+  String get feedInvalid => 'The address does not answer with an RSS feed.';
+
+  @override
+  String get none => 'None';
 }

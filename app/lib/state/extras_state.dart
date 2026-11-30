@@ -1,0 +1,157 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../storage/local_store.dart';
+
+/// A news feed added by the user (any RSS/Atom address).
+class CustomFeed {
+  const CustomFeed({required this.id, required this.name, required this.url});
+  final String id;
+  final String name;
+  final String url;
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'url': url};
+  factory CustomFeed.fromJson(Map<String, Object?> j) => CustomFeed(id: j['id']! as String, name: j['name']! as String, url: j['url']! as String);
+}
+
+/// "12 giorni alle vacanze".
+class Countdown {
+  const Countdown({required this.title, required this.date});
+  final String title;
+  final DateTime date;
+  Map<String, Object?> toJson() => {'title': title, 'date': date.toIso8601String()};
+  factory Countdown.fromJson(Map<String, Object?> j) => Countdown(title: j['title']! as String, date: DateTime.parse(j['date']! as String));
+}
+
+/// A bin collected on [weekday] (1 = Monday): the edition of the day before says to
+/// put it out in the evening.
+class BinRule {
+  const BinRule({required this.weekday, required this.label});
+  final int weekday;
+  final String label;
+  Map<String, Object?> toJson() => {'weekday': weekday, 'label': label};
+  factory BinRule.fromJson(Map<String, Object?> j) => BinRule(weekday: j['weekday']! as int, label: j['label']! as String);
+}
+
+/// Settings of the smaller modules: extra Wikipedia parts, air and moon, name days,
+/// countdowns, bins, exchange rates, strikes, custom feeds. Saved on the phone only.
+class ExtrasSettings {
+  const ExtrasSettings({
+    this.customFeeds = const [],
+    this.wikiMostRead = true,
+    this.wikiNews = true,
+    this.wikiPicture = false,
+    this.airQuality = true,
+    this.moon = true,
+    this.nameDay = true,
+    this.countdowns = const [],
+    this.bins = const [],
+    this.currencyBase = 'EUR',
+    this.currencies = const ['USD', 'GBP', 'CHF'],
+    this.strikeRegion = '',
+  });
+
+  final List<CustomFeed> customFeeds;
+  final bool wikiMostRead;
+  final bool wikiNews;
+  final bool wikiPicture;
+  final bool airQuality;
+  final bool moon;
+  final bool nameDay;
+  final List<Countdown> countdowns;
+  final List<BinRule> bins;
+  final String currencyBase;
+  final List<String> currencies;
+
+  /// Strikes of this region are printed with the national ones; empty = national only.
+  final String strikeRegion;
+
+  ExtrasSettings copyWith({
+    List<CustomFeed>? customFeeds,
+    bool? wikiMostRead,
+    bool? wikiNews,
+    bool? wikiPicture,
+    bool? airQuality,
+    bool? moon,
+    bool? nameDay,
+    List<Countdown>? countdowns,
+    List<BinRule>? bins,
+    String? currencyBase,
+    List<String>? currencies,
+    String? strikeRegion,
+  }) =>
+      ExtrasSettings(
+        customFeeds: customFeeds ?? this.customFeeds,
+        wikiMostRead: wikiMostRead ?? this.wikiMostRead,
+        wikiNews: wikiNews ?? this.wikiNews,
+        wikiPicture: wikiPicture ?? this.wikiPicture,
+        airQuality: airQuality ?? this.airQuality,
+        moon: moon ?? this.moon,
+        nameDay: nameDay ?? this.nameDay,
+        countdowns: countdowns ?? this.countdowns,
+        bins: bins ?? this.bins,
+        currencyBase: currencyBase ?? this.currencyBase,
+        currencies: currencies ?? this.currencies,
+        strikeRegion: strikeRegion ?? this.strikeRegion,
+      );
+
+  Map<String, Object?> toJson() => {
+        'customFeeds': [for (final f in customFeeds) f.toJson()],
+        'wikiMostRead': wikiMostRead,
+        'wikiNews': wikiNews,
+        'wikiPicture': wikiPicture,
+        'airQuality': airQuality,
+        'moon': moon,
+        'nameDay': nameDay,
+        'countdowns': [for (final c in countdowns) c.toJson()],
+        'bins': [for (final b in bins) b.toJson()],
+        'currencyBase': currencyBase,
+        'currencies': currencies,
+        'strikeRegion': strikeRegion,
+      };
+
+  factory ExtrasSettings.fromJson(Map<String, Object?> j) {
+    const d = ExtrasSettings();
+    List<Map<String, Object?>> maps(String key) => [for (final x in (j[key] as List? ?? const [])) (x as Map).cast<String, Object?>()];
+    return ExtrasSettings(
+      customFeeds: [for (final m in maps('customFeeds')) CustomFeed.fromJson(m)],
+      wikiMostRead: j['wikiMostRead'] as bool? ?? d.wikiMostRead,
+      wikiNews: j['wikiNews'] as bool? ?? d.wikiNews,
+      wikiPicture: j['wikiPicture'] as bool? ?? d.wikiPicture,
+      airQuality: j['airQuality'] as bool? ?? d.airQuality,
+      moon: j['moon'] as bool? ?? d.moon,
+      nameDay: j['nameDay'] as bool? ?? d.nameDay,
+      countdowns: [for (final m in maps('countdowns')) Countdown.fromJson(m)],
+      bins: [for (final m in maps('bins')) BinRule.fromJson(m)],
+      currencyBase: j['currencyBase'] as String? ?? d.currencyBase,
+      currencies: (j['currencies'] as List?)?.cast<String>() ?? d.currencies,
+      strikeRegion: j['strikeRegion'] as String? ?? d.strikeRegion,
+    );
+  }
+}
+
+final extrasProvider = NotifierProvider<ExtrasNotifier, ExtrasSettings>(ExtrasNotifier.new);
+
+class ExtrasNotifier extends Notifier<ExtrasSettings> {
+  @override
+  ExtrasSettings build() {
+    persist<ExtrasSettings>(ref, StoreKeys.extras, (s) => s.toJson(), listenSelf);
+    return restore(ref, StoreKeys.extras, decode: ExtrasSettings.fromJson, fallback: () => const ExtrasSettings());
+  }
+
+  void update(ExtrasSettings Function(ExtrasSettings) change) => state = change(state);
+}
+
+/// Countdowns still ahead (or today), soonest first: (title, days left).
+List<(String, int)> countdownsFor(List<Countdown> all, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  final out = [
+    for (final c in all)
+      if (!DateTime(c.date.year, c.date.month, c.date.day).isBefore(day)) (c.title, DateTime(c.date.year, c.date.month, c.date.day).difference(day).inDays),
+  ];
+  return out..sort((a, b) => a.$2.compareTo(b.$2));
+}
+
+/// Bins to put out this evening: those collected tomorrow.
+List<String> binsTonight(List<BinRule> rules, DateTime today) {
+  final tomorrow = today.add(const Duration(days: 1)).weekday;
+  return [for (final r in rules) if (r.weekday == tomorrow) r.label];
+}
