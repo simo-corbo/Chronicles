@@ -77,7 +77,7 @@ cd app && flutter run
 
 Debug-only shortcuts for screenshots: `--dart-define=CHRONICLES_START=home|print|reader|settings|games|write-sample|ob<N>` and `--dart-define=CHRONICLES_LOCALE=it`. `tools/screenshots.sh <simulator-udid>` regenerates the images above.
 
-On your own iPhone with a free Apple ID: `tools/iphone.sh`, see [docs/IPHONE.md](docs/IPHONE.md).
+On your own iPhone with a free Apple ID: `tools/iphone.sh`, see [docs/IPHONE.md](docs/IPHONE.md). On Android: `tools/android.sh` builds the APK (and installs it on a connected phone); the APK can be shared as it is.
 
 Optional: Google and Microsoft sign-in need your own OAuth client ids, see [docs/ACCOUNTS.md](docs/ACCOUNTS.md).
 

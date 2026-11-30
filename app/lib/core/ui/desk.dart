@@ -34,7 +34,7 @@ class Desk extends StatelessWidget {
   /// A slight perspective, as if looking at the desk from a chair.
   final bool tilt;
 
-  static const scene = Size(720, 900);
+  static const scene = Size(720, 980);
 
   /// The upper part of the desk, the classic view (window to paper).
   static const top = Rect.fromLTWH(0, 0, 720, 540);
@@ -47,10 +47,10 @@ class Desk extends StatelessWidget {
     DeskItem.printer: Rect.fromLTWH(46, 250, 226, 236),
     DeskItem.paper: Rect.fromLTWH(306, 222, 210, 278),
     DeskItem.notebook: Rect.fromLTWH(546, 290, 148, 200),
-    DeskItem.coffee: Rect.fromLTWH(590, 776, 86, 86),
-    DeskItem.radio: Rect.fromLTWH(40, 618, 250, 150),
-    DeskItem.ticket: Rect.fromLTWH(326, 636, 196, 104),
-    DeskItem.chart: Rect.fromLTWH(560, 576, 136, 136),
+    DeskItem.coffee: Rect.fromLTWH(590, 850, 86, 86),
+    DeskItem.radio: Rect.fromLTWH(40, 700, 250, 150),
+    DeskItem.ticket: Rect.fromLTWH(326, 718, 196, 104),
+    DeskItem.chart: Rect.fromLTWH(560, 660, 136, 136),
   };
 
   @override

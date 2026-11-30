@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,7 +134,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    final deskHeight = open == null ? box.maxHeight - 44 - MediaQuery.paddingOf(context).bottom : (box.maxHeight * 0.36).clamp(160.0, 250.0);
+                    final deskHeight = open == null ? math.max(0.0, box.maxHeight - 44 - MediaQuery.paddingOf(context).bottom) : (box.maxHeight * 0.36).clamp(160.0, 250.0);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -401,24 +403,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       DeskItem.ticket => [_Note(l.obStrikesBody), const StrikePicker()],
       DeskItem.chart => [_Note(l.ratesNote), const RatesPicker(), const SizedBox(height: 26), _Note(l.stocksNote), const StocksPicker()],
       DeskItem.phone => [
-          const AccountRow(AccountKind.google),
-          const AccountRow(AccountKind.microsoft),
-          const SettingsRow(label: 'Discord', comingSoon: true),
-          _Note(l.accountsNote),
-          const SizedBox(height: 18),
-          Text(l.mailImportant.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
-          _Note(l.mailRulesNote),
-          SwitchRow(label: l.mailMarked, value: extras.mailMarked, onChanged: (v) => x.update((e) => e.copyWith(mailMarked: v))),
-          SwitchRow(label: l.mailFlagged, value: extras.mailFlagged, onChanged: (v) => x.update((e) => e.copyWith(mailFlagged: v))),
-          SwitchRow(label: l.mailHighPriority, value: extras.mailHighPriority, onChanged: (v) => x.update((e) => e.copyWith(mailHighPriority: v))),
-          SettingsRow(
-            label: l.mailSenders,
-            value: extras.mailSenders.isEmpty ? l.none : extras.mailSenders.join(', '),
-            onTap: () => editText(l.mailSenders, extras.mailSenders.join(', '),
-                (v) => x.update((e) => e.copyWith(mailSenders: [for (final a in v.split(RegExp(r'[,\s]+'))) if (a.contains('@')) a.trim().toLowerCase()])), hint: 'relatore@uni.it, @uni.it', allowEmpty: true),
+        const AccountRow(AccountKind.google),
+        const AccountRow(AccountKind.microsoft),
+        const SettingsRow(label: 'Discord', comingSoon: true),
+        _Note(l.accountsNote),
+        const SizedBox(height: 18),
+        Text(l.mailImportant.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+        _Note(l.mailRulesNote),
+        SwitchRow(
+          label: l.mailMarked,
+          value: extras.mailMarked,
+          onChanged: (v) => x.update((e) => e.copyWith(mailMarked: v)),
+        ),
+        SwitchRow(
+          label: l.mailFlagged,
+          value: extras.mailFlagged,
+          onChanged: (v) => x.update((e) => e.copyWith(mailFlagged: v)),
+        ),
+        SwitchRow(
+          label: l.mailHighPriority,
+          value: extras.mailHighPriority,
+          onChanged: (v) => x.update((e) => e.copyWith(mailHighPriority: v)),
+        ),
+        SettingsRow(
+          label: l.mailSenders,
+          value: extras.mailSenders.isEmpty ? l.none : extras.mailSenders.join(', '),
+          onTap: () => editText(
+            l.mailSenders,
+            extras.mailSenders.join(', '),
+            (v) => x.update(
+              (e) => e.copyWith(
+                mailSenders: [
+                  for (final a in v.split(RegExp(r'[,\s]+')))
+                    if (a.contains('@')) a.trim().toLowerCase(),
+                ],
+              ),
+            ),
+            hint: 'relatore@uni.it, @uni.it',
+            allowEmpty: true,
           ),
-          SwitchRow(label: l.mailSubjects, value: extras.mailSubjects, onChanged: (v) => x.update((e) => e.copyWith(mailSubjects: v))),
-        ],
+        ),
+        SwitchRow(
+          label: l.mailSubjects,
+          value: extras.mailSubjects,
+          onChanged: (v) => x.update((e) => e.copyWith(mailSubjects: v)),
+        ),
+      ],
       DeskItem.coffee => [
         SettingsRow(
           label: l.redoSetup,

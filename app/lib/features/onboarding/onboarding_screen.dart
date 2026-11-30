@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/foundation.dart';
@@ -56,21 +57,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   List<_Step> get _steps => [
-        for (final s in _Step.values)
-          if (s != _Step.accounts || AccountKind.values.any((k) => ref.read(accountConfigProvider(k)) != null)) s,
-      ];
+    for (final s in _Step.values)
+      if (s != _Step.accounts || AccountKind.values.any((k) => ref.read(accountConfigProvider(k)) != null)) s,
+  ];
 
   static DeskItem? _focus(_Step s) => switch (s) {
-        _Step.welcome || _Step.ready => null,
-        _Step.name || _Step.cover => DeskItem.paper,
-        _Step.agenda => DeskItem.calendar,
-        _Step.accounts => DeskItem.phone,
-        _Step.weather => DeskItem.window,
-        _Step.news => DeskItem.radio,
-        _Step.strikes => DeskItem.ticket,
-        _Step.rates => DeskItem.chart,
-        _Step.printer => DeskItem.printer,
-      };
+    _Step.welcome || _Step.ready => null,
+    _Step.name || _Step.cover => DeskItem.paper,
+    _Step.agenda => DeskItem.calendar,
+    _Step.accounts => DeskItem.phone,
+    _Step.weather => DeskItem.window,
+    _Step.news => DeskItem.radio,
+    _Step.strikes => DeskItem.ticket,
+    _Step.rates => DeskItem.chart,
+    _Step.printer => DeskItem.printer,
+  };
 
   void _next() {
     FocusScope.of(context).unfocus();
@@ -123,117 +124,141 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         backgroundColor: p.paper,
         resizeToAvoidBottomInset: true,
         body: SafeArea(
-          child: Column(children: [
-            SizedBox(
-              height: 52,
-              child: Row(children: [
-                SizedBox(
-                  width: 56,
-                  child: AnimatedOpacity(
-                    opacity: _index == 0 ? 0 : 1,
-                    duration: const Duration(milliseconds: 250),
-                    child: IconButton(
-                      onPressed: _index == 0 ? null : _back,
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                      icon: Icon(Icons.arrow_back_rounded, color: p.ink),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    for (var i = 0; i < steps.length; i++)
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOutCubic,
-                        width: i == _index ? 22 : 6,
-                        height: 6,
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        decoration: BoxDecoration(color: i <= _index ? p.ink : p.ruleSoft, borderRadius: BorderRadius.circular(3)),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 52,
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 56,
+                      child: AnimatedOpacity(
+                        opacity: _index == 0 ? 0 : 1,
+                        duration: const Duration(milliseconds: 250),
+                        child: IconButton(
+                          onPressed: _index == 0 ? null : _back,
+                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                          icon: Icon(Icons.arrow_back_rounded, color: p.ink),
+                        ),
                       ),
-                  ]),
+                    ),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < steps.length; i++)
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOutCubic,
+                              width: i == _index ? 22 : 6,
+                              height: 6,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(color: i <= _index ? p.ink : p.ruleSoft, borderRadius: BorderRadius.circular(3)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        '${_index + 1}/${steps.length}',
+                        textAlign: TextAlign.center,
+                        style: TextStyles.kicker(p, size: 11, color: p.inkSoft),
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(
-                  width: 56,
-                  child: Text('${_index + 1}/${steps.length}', textAlign: TextAlign.center, style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
+              ),
+              // The desk; smaller while typing.
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                height: keyboard ? 150 : (MediaQuery.sizeOf(context).height * 0.36).clamp(220, 380),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Desk(
+                  focus: _focus(step),
+                  masthead: step == _Step.name ? (_name.text.trim().isEmpty ? 'Chronicles' : "${_name.text.trim()}'s Chronicles") : settings.title,
+                  day: DateTime.now().day,
+                  weatherCode: weather?.code ?? 2,
+                  done: step == _Step.ready ? {..._done} : const {},
+                  overview: step == _Step.ready ? null : Desk.top,
                 ),
-              ]),
-            ),
-            // The desk; smaller while typing.
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              height: keyboard ? 150 : (MediaQuery.sizeOf(context).height * 0.36).clamp(220, 380),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Desk(
-                focus: _focus(step),
-                masthead: step == _Step.name ? (_name.text.trim().isEmpty ? 'Chronicles' : "${_name.text.trim()}'s Chronicles") : settings.title,
-                day: DateTime.now().day,
-                weatherCode: weather?.code ?? 2,
-                done: step == _Step.ready ? {..._done} : const {},
-                overview: step == _Step.ready ? null : Desk.top,
               ),
-            ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 380),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, a) {
-                  final incoming = child.key == ValueKey(step);
-                  final dir = (_forward ? 1.0 : -1.0) * (incoming ? 1 : -1);
-                  return FadeTransition(
-                    opacity: a,
-                    child: SlideTransition(position: Tween(begin: Offset(0.12 * dir, 0), end: Offset.zero).animate(a), child: child),
-                  );
-                },
-                child: KeyedSubtree(key: ValueKey(step), child: _panel(step, l)),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 380),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, a) {
+                    final incoming = child.key == ValueKey(step);
+                    final dir = (_forward ? 1.0 : -1.0) * (incoming ? 1 : -1);
+                    return FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(
+                        position: Tween(begin: Offset(0.12 * dir, 0), end: Offset.zero).animate(a),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: KeyedSubtree(key: ValueKey(step), child: _panel(step, l)),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _panel(_Step step, AppLocalizations l) => switch (step) {
-        _Step.welcome => _Panel(kicker: l.obKickerWelcome, title: l.obWelcomeTitle, body: l.obWelcomeBody, primary: l.obStart, onPrimary: _next),
-        _Step.name => _Panel(
-            kicker: l.obKickerMasthead,
-            title: l.obNameTitle,
-            body: l.obNameBody,
-            primary: l.obNext,
-            onPrimary: _next,
-            onBack: _back,
-            child: TextField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              cursorColor: ChroniclesTheme.of(context).crimson,
-              onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => _next(),
-              style: TextStyles.title(ChroniclesTheme.of(context), size: 22),
-              decoration: InputDecoration(
-                hintText: l.obNameHint,
-                isDense: true,
-                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: ChroniclesTheme.of(context).ink, width: 1.5)),
-                focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: ChroniclesTheme.of(context).ink, width: 2.5)),
-              ),
-            ),
-          ),
-        _Step.cover => _Panel(kicker: l.coverLabel, title: l.obCoverTitle, body: l.obCoverBody, primary: l.obNext, onPrimary: _next, child: const CoverPicker(compact: true)),
-        _Step.agenda => _AgendaPanel(onNext: _next, onBack: _back),
-        _Step.accounts => _AccountsPanel(onNext: _next, onBack: _back),
-        _Step.weather => _WeatherPanel(onNext: _next, onBack: _back),
-        _Step.news => _Panel(kicker: l.obKickerNews, title: l.obNewsTitle, body: l.obNewsBody, primary: l.obNext, onPrimary: _next, child: const OutletPicker()),
-        _Step.strikes => _Panel(kicker: l.obKickerStrikes, title: l.obStrikesTitle, body: l.obStrikesBody, primary: l.obNext, onPrimary: _next, child: const StrikePicker()),
-        _Step.rates => _Panel(kicker: l.obKickerRates, title: l.obRatesTitle, body: l.obRatesBody, primary: l.obNext, onPrimary: _next, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const RatesPicker(),
-              const SizedBox(height: 22),
-              Text(l.blockStocks.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), size: 11, color: ChroniclesTheme.of(context).crimson)),
-              const StocksPicker(),
-            ])),
-        _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
-        _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
-      };
+    _Step.welcome => _Panel(kicker: l.obKickerWelcome, title: l.obWelcomeTitle, body: l.obWelcomeBody, primary: l.obStart, onPrimary: _next),
+    _Step.name => _Panel(
+      kicker: l.obKickerMasthead,
+      title: l.obNameTitle,
+      body: l.obNameBody,
+      primary: l.obNext,
+      onPrimary: _next,
+      onBack: _back,
+      child: TextField(
+        controller: _name,
+        textCapitalization: TextCapitalization.words,
+        cursorColor: ChroniclesTheme.of(context).crimson,
+        onChanged: (_) => setState(() {}),
+        onSubmitted: (_) => _next(),
+        style: TextStyles.title(ChroniclesTheme.of(context), size: 22),
+        decoration: InputDecoration(
+          hintText: l.obNameHint,
+          isDense: true,
+          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: ChroniclesTheme.of(context).ink, width: 1.5)),
+          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: ChroniclesTheme.of(context).ink, width: 2.5)),
+        ),
+      ),
+    ),
+    _Step.cover => _Panel(kicker: l.coverLabel, title: l.obCoverTitle, body: l.obCoverBody, primary: l.obNext, onPrimary: _next, child: const CoverPicker(compact: true)),
+    _Step.agenda => _AgendaPanel(onNext: _next, onBack: _back),
+    _Step.accounts => _AccountsPanel(onNext: _next, onBack: _back),
+    _Step.weather => _WeatherPanel(onNext: _next, onBack: _back),
+    _Step.news => _Panel(kicker: l.obKickerNews, title: l.obNewsTitle, body: l.obNewsBody, primary: l.obNext, onPrimary: _next, child: const OutletPicker()),
+    _Step.strikes => _Panel(kicker: l.obKickerStrikes, title: l.obStrikesTitle, body: l.obStrikesBody, primary: l.obNext, onPrimary: _next, child: const StrikePicker()),
+    _Step.rates => _Panel(
+      kicker: l.obKickerRates,
+      title: l.obRatesTitle,
+      body: l.obRatesBody,
+      primary: l.obNext,
+      onPrimary: _next,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const RatesPicker(),
+          const SizedBox(height: 22),
+          Text(l.blockStocks.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), size: 11, color: ChroniclesTheme.of(context).crimson)),
+          const StocksPicker(),
+        ],
+      ),
+    ),
+    _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
+    _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
+  };
 }
 
 /// Words and commands of a step: kicker, serif title, body, an optional control, the
@@ -265,36 +290,49 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
-    return LayoutBuilder(builder: (context, box) {
-      return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(26, 18, 26, 16),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight - 34),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Container(width: 18, height: 2, color: p.crimson),
-              const SizedBox(width: 8),
-              Text(kicker.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
-            ]),
-            const SizedBox(height: 10),
-            Text(title, style: TextStyles.headline(p, size: 32)),
-            const SizedBox(height: 10),
-            Text(body, style: TextStyles.body(p, size: 15.5, color: p.inkSoft).copyWith(height: 1.5)),
-            if (child != null) ...[const SizedBox(height: 18), child!],
-            const SizedBox(height: 22),
-            FilledButton(
-              style: accent ? FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white) : null,
-              onPressed: onPrimary,
-              child: Text(primary),
+    return LayoutBuilder(
+      builder: (context, box) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(26, 18, 26, 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: math.max(0, box.maxHeight - 34)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(width: 18, height: 2, color: p.crimson),
+                    const SizedBox(width: 8),
+                    Text(kicker.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(title, style: TextStyles.headline(p, size: 32)),
+                const SizedBox(height: 10),
+                Text(body, style: TextStyles.body(p, size: 15.5, color: p.inkSoft).copyWith(height: 1.5)),
+                if (child != null) ...[const SizedBox(height: 18), child!],
+                const SizedBox(height: 22),
+                FilledButton(
+                  style: accent ? FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white) : null,
+                  onPressed: onPrimary,
+                  child: Text(primary),
+                ),
+                SizedBox(
+                  height: 46,
+                  child: secondary == null
+                      ? null
+                      : TextButton(
+                          onPressed: onSecondary,
+                          style: TextButton.styleFrom(foregroundColor: p.inkSoft),
+                          child: Text(secondary!),
+                        ),
+                ),
+              ],
             ),
-            SizedBox(
-              height: 46,
-              child: secondary == null ? null : TextButton(onPressed: onSecondary, style: TextButton.styleFrom(foregroundColor: p.inkSoft), child: Text(secondary!)),
-            ),
-          ]),
-        ),
-      );
-    });
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -340,17 +378,20 @@ class _AccountsPanel extends ConsumerWidget {
       body: l.obAccountsBody,
       primary: linked.isEmpty ? l.obSkip : l.obNext,
       onPrimary: onNext,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final kind in AccountKind.values)
-          if (ref.watch(accountConfigProvider(kind)) != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: OutlinedButton(
-                onPressed: linked[kind] != null ? null : () => linkAccount(context, ref, kind),
-                child: Text(linked[kind] != null ? l.obLinked(linked[kind]!.email) : l.obContinueWith(kind.label)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final kind in AccountKind.values)
+            if (ref.watch(accountConfigProvider(kind)) != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: OutlinedButton(
+                  onPressed: linked[kind] != null ? null : () => linkAccount(context, ref, kind),
+                  child: Text(linked[kind] != null ? l.obLinked(linked[kind]!.email) : l.obContinueWith(kind.label)),
+                ),
               ),
-            ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -399,38 +440,41 @@ class _WeatherPanelState extends ConsumerState<_WeatherPanel> {
       body: l.obWeatherBody,
       primary: l.obNext,
       onPrimary: widget.onNext,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(
-          controller: _query,
-          onChanged: _search,
-          cursorColor: p.crimson,
-          style: TextStyles.body(p, size: 16),
-          decoration: InputDecoration(
-            prefixIcon: Icon(Icons.search_rounded, color: p.inkSoft),
-            hintText: l.searchCity,
-            isDense: true,
-            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 1.5)),
-            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 2.5)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _query,
+            onChanged: _search,
+            cursorColor: p.crimson,
+            style: TextStyles.body(p, size: 16),
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.search_rounded, color: p.inkSoft),
+              hintText: l.searchCity,
+              isDense: true,
+              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 1.5)),
+              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 2.5)),
+            ),
           ),
-        ),
-        for (final m in _results)
-          SettingsRow(
-            label: m.place.name,
-            value: m.description,
-            onTap: () {
-              ref.read(editionSettingsProvider.notifier).update((s) => s.copyWith(places: [m.place]));
-              // The strikes step proposes the area of the city, unless one is already set.
-              final area = italianArea(m);
-              final current = ref.read(extrasProvider);
-              if (area != null && current.strikeRegions.isEmpty && current.strikeProvinces.isEmpty) {
-                ref.read(extrasProvider.notifier).update((e) => area.$2.isEmpty ? e.copyWith(strikeRegions: [area.$1]) : e.copyWith(strikeProvinces: [area.$2]));
-              }
-              _query.clear();
-              FocusScope.of(context).unfocus();
-              setState(() => _results = const []);
-            },
-          ),
-      ]),
+          for (final m in _results)
+            SettingsRow(
+              label: m.place.name,
+              value: m.description,
+              onTap: () {
+                ref.read(editionSettingsProvider.notifier).update((s) => s.copyWith(places: [m.place]));
+                // The strikes step proposes the area of the city, unless one is already set.
+                final area = italianArea(m);
+                final current = ref.read(extrasProvider);
+                if (area != null && current.strikeRegions.isEmpty && current.strikeProvinces.isEmpty) {
+                  ref.read(extrasProvider.notifier).update((e) => area.$2.isEmpty ? e.copyWith(strikeRegions: [area.$1]) : e.copyWith(strikeProvinces: [area.$2]));
+                }
+                _query.clear();
+                FocusScope.of(context).unfocus();
+                setState(() => _results = const []);
+              },
+            ),
+        ],
+      ),
     );
   }
 }

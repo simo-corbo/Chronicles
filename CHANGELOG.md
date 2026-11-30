@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android checked on an emulator (Android 17): every main screen, calendar permission and events, Bluetooth permission and printer search, release APK (`tools/android.sh`). Fixes: negative sizes during the first layout, lower row of the desk peeking into the setup's view on narrower screens, paper-coloured launch screen.
+- Google and Microsoft client ids out of git: `app/accounts.json` (from `accounts.example.json`), passed at build time by the install scripts.
 - Mail: only important unread mail is printed, a message is kept if it meets any rule: marked by the service (Gmail Important, Outlook Focused), starred or flagged, high priority, from chosen senders or domains. Subjects can be hidden (only senders printed). Rules in Settings, under the phone.
 - Dark mode checked on every main screen: the desk and the paper stay paper-coloured objects; fixed game card captions and the selected option of the game toggle.
 - MIT licence. README screenshots from an invented sample edition (`CHRONICLES_SAMPLE`, debug only): no real news or people.
