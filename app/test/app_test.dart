@@ -48,10 +48,14 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Blocchi'), 200);
-    await tester.ensureVisible(find.text('Blocchi'));
+    for (var i = 0; i < 60 && find.text('Ordina e scegli i blocchi').evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.scrollUntilVisible(find.text('Ordina e scegli i blocchi'), 200);
+    await tester.ensureVisible(find.text('Ordina e scegli i blocchi'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Blocchi'));
+    await tester.tap(find.text('Ordina e scegli i blocchi'));
     await tester.pumpAndSettle();
     expect(find.byType(EditionScreen), findsOneWidget);
 

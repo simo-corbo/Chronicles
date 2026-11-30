@@ -1128,4 +1128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesFixedHint => 'Tap a game to print it every day.';
+
+  @override
+  String get reorderBlocks => 'Order and choose the blocks';
 }

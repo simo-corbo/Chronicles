@@ -2131,6 +2131,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tocca un gioco per stamparlo ogni giorno.'**
   String get gamesFixedHint;
+
+  /// No description provided for @reorderBlocks.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordina e scegli i blocchi'**
+  String get reorderBlocks;
 }
 
 class _AppLocalizationsDelegate

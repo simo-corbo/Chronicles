@@ -13,6 +13,8 @@ import '../../receipt/template.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/settings_state.dart';
 import '../edition/edition_view.dart';
+import '../../state/print_state.dart';
+import '../../core/ui/names.dart';
 import '../../state/extras_state.dart';
 import '../../state/ics_state.dart';
 import '../../state/sources_state.dart';
@@ -518,6 +520,70 @@ class _TemplateSheetState extends ConsumerState<TemplateSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The edition as a strip of receipt: each block a band as long as it prints, with its
+/// name beside it. Opens the editor.
+class ReceiptStrip extends ConsumerWidget {
+  const ReceiptStrip({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final rendered = ref.watch(renderedEditionProvider).value;
+    // Still being laid out: a quiet placeholder (no spinner).
+    if (rendered == null) return SizedBox(height: 60, child: Align(alignment: Alignment.centerLeft, child: Text('…', style: TextStyles.title(p, size: 22, color: p.inkSoft))));
+    final total = rendered.blocks.fold<int>(0, (n, b) => n + b.height);
+    const height = 230.0;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // The strip.
+          Container(
+            width: 54,
+            height: height,
+            decoration: const BoxDecoration(color: Color(0xFFFBFAF6), boxShadow: [BoxShadow(color: Color(0x2217150F), blurRadius: 14, spreadRadius: -6, offset: Offset(0, 8))]),
+            child: Column(children: [
+              for (final (i, b) in rendered.blocks.indexed)
+                Container(
+                  height: (height * b.height / total).clamp(2.0, height),
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.ink.withValues(alpha: 0.35), width: 0.8))),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Container(margin: const EdgeInsets.only(top: 3), height: 3, width: i == 0 ? 42 : 26, color: p.ink),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l.blocks.toUpperCase(), style: TextStyles.kicker(p, size: 10.5, color: p.inkSoft)),
+              const SizedBox(height: 6),
+              Text('${l.mm(rendered.lengthMm.round())} · ${l.blocksCount(rendered.blocks.length)}', style: TextStyles.title(p, size: 20)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final b in rendered.blocks)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(border: Border.all(color: p.ruleSoft), borderRadius: BorderRadius.circular(20)),
+                    child: Text(l.blockName(b.id), style: TextStyles.body(p, size: 12)),
+                  ),
+              ]),
+              const SizedBox(height: 10),
+              Text(l.reorderBlocks, style: TextStyles.body(p, size: 14).copyWith(fontWeight: FontWeight.w600, decoration: TextDecoration.underline)),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
 }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fixes: "Rifai la configurazione iniziale" now restarts the setup; sudoku difficulty only shown when the sudoku can be printed; the page on the phone follows the chosen template (masthead, fonts, section headers, numbering); sections numbered as they appear.
+- Cover under the headline, chosen in settings and in the setup: weather in dots, Wikimedia Commons picture of the day, a public-domain painting (Art Institute of Chicago, CC0), none. Printed dithered, shown in grey on the page and on the home paper.
+- Visual previews: template picker with today's page laid out by each template; the template in use and the edition as a receipt strip in settings; cover tiles; game cards with today's sudoku, word search, maze and riddle.
 - Redesign, "inchiostro termico": paper, ink and one vermilion; Source Serif titles; rules instead of tinted cards; halftone illustrations generated from the day's weather. The pre-rendered 3D (printer and newspaper frames) and the motion sensor are gone.
 - Home: today's paper in its plastic wrapper, one command. Printing tears the wrapper off, feeds the paper into a slot in sync with the real progress (a haptic tick per cm), dims the screen and ends on "Buona lettura". Reading on the phone is secondary (reader page).
 - Setup and settings share a drawn desk: the camera moves to the object of each setup step (paper, calendar, phone, window, printer); in settings each object leads to its section. Back navigation in the setup. Credits in settings.

@@ -600,5 +600,6 @@
   "changeTemplate": "Cambia",
   "riddleTomorrow": "La risposta, domani sulla carta.",
   "gamesRotationHint": "Tocca un gioco per metterlo o toglierlo dalla rotazione.",
-  "gamesFixedHint": "Tocca un gioco per stamparlo ogni giorno."
+  "gamesFixedHint": "Tocca un gioco per stamparlo ogni giorno.",
+  "reorderBlocks": "Ordina e scegli i blocchi"
 }

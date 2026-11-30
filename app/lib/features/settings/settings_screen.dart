@@ -152,7 +152,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   SettingsRow(label: l.customTemplate, comingSoon: true),
-                  SettingsRow(label: l.blocks, value: l.blocksCount(layout.printable(ref.watch(catalogueProvider)).length), onTap: () => showSheet<void>(context, const EditionScreen())),
+                  ReceiptStrip(onTap: () => showSheet<void>(context, const EditionScreen())),
                   SwitchRow(label: l.dayHeadline, value: extras.headline, onChanged: (v) => x.update((e) => e.copyWith(headline: v))),
                   SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
                   SettingsRow(

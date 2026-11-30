@@ -1133,4 +1133,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gamesFixedHint => 'Tocca un gioco per stamparlo ogni giorno.';
+
+  @override
+  String get reorderBlocks => 'Ordina e scegli i blocchi';
 }
