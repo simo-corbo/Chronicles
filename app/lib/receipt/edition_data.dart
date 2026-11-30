@@ -22,7 +22,6 @@ class EditionData {
     this.tomorrowEvents = const [],
     this.tomorrowWeather,
     this.birthdays = const [],
-    this.holidays = const [],
     this.mostRead = const [],
     this.inTheNews = const [],
     this.picture,
@@ -62,9 +61,6 @@ class EditionData {
 
   /// Names of today's birthdays.
   final List<String> birthdays;
-
-  /// Saints or observances of the day, under the masthead date.
-  final List<String> holidays;
 
   /// Wikipedia: most read yesterday, "in the news", picture of the day.
   final List<String> mostRead;

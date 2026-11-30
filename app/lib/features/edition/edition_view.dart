@@ -105,11 +105,6 @@ Widget _masthead(EditionData data, ReceiptStrings s) {
     Container(height: 1, color: Paper.ink),
     const SizedBox(height: 5),
     Text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), textAlign: TextAlign.center, style: Paper.label().copyWith(fontSize: 9.5)),
-    if (data.holidays.isNotEmpty)
-      Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: Text(data.holidays.join(' · '), textAlign: TextAlign.center, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
-      ),
   ]);
 }
 

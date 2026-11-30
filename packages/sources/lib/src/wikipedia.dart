@@ -38,8 +38,6 @@ abstract interface class WikipediaSource {
   Future<List<HistoricalEvent>> onThisDay(String language, DateTime day, {int count = 2});
   Future<WikipediaExtras> extras(String language, DateTime day, {int mostRead = 5});
 
-  /// Feasts and observances of the day; in Italian these include the saints.
-  Future<List<String>> holidays(String language, DateTime day);
 }
 
 /// Plain text from the feed's HTML snippets.
@@ -131,13 +129,6 @@ class WikimediaFeed implements WikipediaSource {
               license: ((image['license'] as Map?)?['type'] ?? '') as String,
             ),
     );
-  }
-
-  @override
-  Future<List<String>> holidays(String language, DateTime day) async {
-    final uri = Uri.parse('https://api.wikimedia.org/feed/v1/wikipedia/$language/onthisday/holidays/${_two(day.month)}/${_two(day.day)}');
-    final json = await fetchJson(client, uri, 'wikipedia');
-    return [for (final h in (json['holidays'] as List? ?? const []).cast<Map<String, Object?>>()) if (h['text'] is String) stripHtml(h['text']! as String)];
   }
 
   static String _capitalise(String s) => s[0].toUpperCase() + s.substring(1);

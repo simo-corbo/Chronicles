@@ -125,11 +125,8 @@ void main() {
     expect(s.first.mode, 'INTERA GIORNATA');
   });
 
-  test('wikipedia extras: most read, news without HTML, picture with credit; holidays', () async {
+  test('wikipedia extras: most read, news without HTML, picture with credit', () async {
     final wiki = WikimediaFeed(MockClient((req) async {
-      if (req.url.path.contains('holidays')) {
-        return jsonResponse({'holidays': [{'text': "Sant'Andrea apostolo"}, {'text': 'Festa <b>nazionale</b>'}]});
-      }
       return jsonResponse({
         'mostread': {
           'articles': [
@@ -150,6 +147,5 @@ void main() {
     expect(x.mostRead, ['Coppa Davis']);
     expect(x.inTheNews.single, 'The National Party wins.');
     expect((x.picture!.artist, x.picture!.license), ('Jane Doe', 'CC BY-SA 4.0'));
-    expect(await wiki.holidays('it', DateTime(2026, 11, 30)), ["Sant'Andrea apostolo", 'Festa nazionale']);
   });
 }

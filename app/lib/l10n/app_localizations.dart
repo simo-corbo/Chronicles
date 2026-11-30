@@ -1670,12 +1670,6 @@ abstract class AppLocalizations {
   /// **'Fase lunare'**
   String get moonPhase;
 
-  /// No description provided for @nameDay.
-  ///
-  /// In it, this message translates to:
-  /// **'Santi del giorno'**
-  String get nameDay;
-
   /// No description provided for @wikiMostRead.
   ///
   /// In it, this message translates to:

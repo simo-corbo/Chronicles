@@ -890,9 +890,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moonPhase => 'Moon phase';
 
   @override
-  String get nameDay => 'Saints of the day';
-
-  @override
   String get wikiMostRead => 'Most read';
 
   @override

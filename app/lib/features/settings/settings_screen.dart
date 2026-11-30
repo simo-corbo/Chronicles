@@ -78,7 +78,6 @@ class SettingsScreen extends ConsumerWidget {
               if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
             },
           ),
-          SwitchRow(label: l.nameDay, value: extras.nameDay, onChanged: (v) => x.update((e) => e.copyWith(nameDay: v))),
           SettingsRow(
             label: l.receiptLanguage,
             value: lang(settings.receiptLanguage),

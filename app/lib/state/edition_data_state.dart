@@ -94,17 +94,6 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     () => wiki.extras(settings.onThisDayLanguage, start),
     const WikipediaExtras(),
   );
-  final holidays = safe(
-    enabled.contains(Blocks.masthead.id) && extras.nameDay,
-    () async {
-      final lang = settings.receiptLanguage;
-      final all = await wiki.holidays(lang, start);
-      // In Italian the saints of the day ("onomastico"); elsewhere the first observances.
-      final saints = RegExp(r"^(San|Santa|Santo|Sant'|Sant’|Santi|Beato|Beata|Beati)\b|^Sant['’]");
-      return (lang == 'it' ? all.where(saints.hasMatch) : all.where((h) => !h.contains(' – '))).take(2).toList();
-    },
-    <String>[],
-  );
   final air = safe<AirQuality?>(
     enabled.contains(Blocks.weather.id) && extras.airQuality && firstPlace != null,
     () => ref.read(airSourceProvider).day(firstPlace!, start),
@@ -159,7 +148,6 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     tomorrowEvents: await tomorrowEvents,
     tomorrowWeather: tw,
     birthdays: await birthdays,
-    holidays: await holidays,
     mostRead: extras.wikiMostRead ? we.mostRead : const [],
     inTheNews: extras.wikiNews ? we.inTheNews : const [],
     picture: picture,
@@ -172,7 +160,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       ...{for (final s in n) for (final i in s.items) i.source},
-      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await holidays).isNotEmpty) 'Wikipedia',
+      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty) 'Wikipedia',
       if (await air != null) 'CAMS',
       if (await rates != null) 'BCE',
       if ((await strikes).isNotEmpty) 'MIT',

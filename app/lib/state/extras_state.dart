@@ -31,7 +31,7 @@ class BinRule {
   factory BinRule.fromJson(Map<String, Object?> j) => BinRule(weekday: j['weekday']! as int, label: j['label']! as String);
 }
 
-/// Settings of the smaller modules: extra Wikipedia parts, air and moon, name days,
+/// Settings of the smaller modules: extra Wikipedia parts, air and moon,
 /// countdowns, bins, exchange rates, strikes, custom feeds. Saved on the phone only.
 class ExtrasSettings {
   const ExtrasSettings({
@@ -41,7 +41,6 @@ class ExtrasSettings {
     this.wikiPicture = false,
     this.airQuality = true,
     this.moon = true,
-    this.nameDay = true,
     this.countdowns = const [],
     this.bins = const [],
     this.currencyBase = 'EUR',
@@ -55,7 +54,6 @@ class ExtrasSettings {
   final bool wikiPicture;
   final bool airQuality;
   final bool moon;
-  final bool nameDay;
   final List<Countdown> countdowns;
   final List<BinRule> bins;
   final String currencyBase;
@@ -71,7 +69,6 @@ class ExtrasSettings {
     bool? wikiPicture,
     bool? airQuality,
     bool? moon,
-    bool? nameDay,
     List<Countdown>? countdowns,
     List<BinRule>? bins,
     String? currencyBase,
@@ -85,7 +82,6 @@ class ExtrasSettings {
         wikiPicture: wikiPicture ?? this.wikiPicture,
         airQuality: airQuality ?? this.airQuality,
         moon: moon ?? this.moon,
-        nameDay: nameDay ?? this.nameDay,
         countdowns: countdowns ?? this.countdowns,
         bins: bins ?? this.bins,
         currencyBase: currencyBase ?? this.currencyBase,
@@ -100,7 +96,6 @@ class ExtrasSettings {
         'wikiPicture': wikiPicture,
         'airQuality': airQuality,
         'moon': moon,
-        'nameDay': nameDay,
         'countdowns': [for (final c in countdowns) c.toJson()],
         'bins': [for (final b in bins) b.toJson()],
         'currencyBase': currencyBase,
@@ -118,7 +113,6 @@ class ExtrasSettings {
       wikiPicture: j['wikiPicture'] as bool? ?? d.wikiPicture,
       airQuality: j['airQuality'] as bool? ?? d.airQuality,
       moon: j['moon'] as bool? ?? d.moon,
-      nameDay: j['nameDay'] as bool? ?? d.nameDay,
       countdowns: [for (final m in maps('countdowns')) Countdown.fromJson(m)],
       bins: [for (final m in maps('bins')) BinRule.fromJson(m)],
       currencyBase: j['currencyBase'] as String? ?? d.currencyBase,

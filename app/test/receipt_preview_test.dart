@@ -69,7 +69,6 @@ void main() {
         sudoku: Sudoku.forDay(day),
         previousSudoku: Sudoku.forDay(day.subtract(const Duration(days: 3))),
         birthdays: const ['Anna Bianchi', 'Luca'],
-        holidays: const ["Sant'Andrea apostolo"],
         air: const AirQuality(europeanAqi: 32, pollen: {'grass': 60}),
         moon: true,
         mostRead: const ['Coppa Davis', 'Marc Márquez', 'Gianni De Gennaro'],

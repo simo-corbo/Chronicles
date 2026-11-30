@@ -74,11 +74,6 @@ List<ReceiptPart> renderMasthead(EditionData data, ReceiptContext ctx) {
     ..gap(6)
     ..text('${s.days[d.weekday - 1]} ${d.day} ${s.months[d.month - 1]} ${d.year}'.toUpperCase(), b.labelStyle(b.type.label, tracking: 0.22),
         align: TextAlign.center);
-  if (data.holidays.isNotEmpty) {
-    b
-      ..gap(3)
-      ..text(data.holidays.join(' · '), b.bodyStyle(b.type.small + 1), align: TextAlign.center, maxLines: 2);
-  }
   return [b.finish(bottomGap: 8)];
 }
 

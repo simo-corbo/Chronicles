@@ -6,7 +6,6 @@
   - calendars by .ics link (Google "secret address", Outlook "publish", school/team calendars): recurring events, exceptions and moved occurrences; links kept in the Keychain;
   - Wikipedia: most read yesterday, "in the news" (English), picture of the day dithered for thermal paper with its credit;
   - weather: European air quality and pollen (Open-Meteo/CAMS), moon phase (computed);
-  - masthead: saints of the day (Wikipedia holidays feed);
   - blocks: Mancano (countdowns), Rifiuti (bins to put out tonight), Cambi (ECB rates via Frankfurter, with the day's direction), Scioperi (MIT feed: national plus a chosen region, next 3 days);
   - news: custom RSS feeds, picked per section like the built-in outlets.
 - app: phone calendar loads as soon as access is granted (the edition now follows the agenda sources instead of reading them once); iOS resets its event store after the grant. Settings → Agenda shows calendar and reminders access (allow, allowed, or open the system settings when refused); access is re-checked when the app comes back to the foreground.

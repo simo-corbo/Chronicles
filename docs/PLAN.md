@@ -13,7 +13,7 @@ Scope is frozen in [CHECKPOINT.md](CHECKPOINT.md). This file tracks order and st
 - Home with the 3D newspaper (open by drag, vector preview of the edition, folds while printing); 3D printer in the print sheet; sheets, 2.5D transitions, modern theme.
 - First-run setup (name, calendar/reminders, accounts, weather, printer).
 - Tomorrow and birthdays blocks.
-- ICS calendars, Wikipedia extras and picture, air/pollen/moon, saints, countdowns, bins, rates, strikes, custom feeds.
+- ICS calendars, Wikipedia extras and picture, air/pollen/moon, countdowns, bins, rates, strikes, custom feeds.
 - Google and Microsoft sign-in (PKCE, tokens in the Keychain), their calendars in the agenda, Posta block.
 - Settings; Bluetooth LE and TCP transports with printers saved on the device (tested with fakes and a local socket; not yet with a real printer).
 - Phone calendar and reminders (native, read-only). Verified with tests and a simulator build; not yet with real events on a device.
