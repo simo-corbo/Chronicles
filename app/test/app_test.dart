@@ -131,7 +131,7 @@ void main() {
     await tapVisible('Avanti');
     await tapVisible('JPY');
     final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    expect(container.read(extrasProvider).strikeProvince, 'Bergamo');
+    expect(container.read(extrasProvider).strikeProvinces, ['Bergamo']);
     expect(container.read(extrasProvider).currencies, contains('JPY'));
     expect(container.read(editionLayoutProvider.notifier).isEnabled('strikes'), isTrue);
     expect(container.read(editionLayoutProvider.notifier).isEnabled('rates'), isTrue);

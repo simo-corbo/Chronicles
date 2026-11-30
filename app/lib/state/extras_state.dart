@@ -1,3 +1,4 @@
+import 'package:chronicles_sources/chronicles_sources.dart' show StockPick;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/local_store.dart';
@@ -48,8 +49,9 @@ class ExtrasSettings {
     this.bins = const [],
     this.currencyBase = 'EUR',
     this.currencies = const ['USD', 'GBP', 'CHF'],
-    this.strikeRegion = '',
-    this.strikeProvince = '',
+    this.stocks = const [StockPick('FTSEMIB.MI', 'FTSE MIB'), StockPick('^GSPC', 'S&P 500')],
+    this.strikeRegions = const [],
+    this.strikeProvinces = const [],
     this.receiptStyle = 'newspaper',
     this.game = 'rotate',
     this.sudokuLevel = 'medium',
@@ -78,11 +80,13 @@ class ExtrasSettings {
   final String currencyBase;
   final List<String> currencies;
 
-  /// Strikes of this region are printed with the national ones; empty = national only.
-  final String strikeRegion;
+  /// Securities and indices followed in the Borsa block.
+  final List<StockPick> stocks;
 
-  /// Strikes of this province ("Milano") are printed too.
-  final String strikeProvince;
+  /// Strikes of these regions and provinces are printed with the national ones;
+  /// both empty = national only.
+  final List<String> strikeRegions;
+  final List<String> strikeProvinces;
 
   /// `newspaper`, `paper` (scientific article), `minimal`.
   final String receiptStyle;
@@ -113,8 +117,9 @@ class ExtrasSettings {
     List<BinRule>? bins,
     String? currencyBase,
     List<String>? currencies,
-    String? strikeRegion,
-    String? strikeProvince,
+    List<StockPick>? stocks,
+    List<String>? strikeRegions,
+    List<String>? strikeProvinces,
     String? receiptStyle,
     String? game,
     String? sudokuLevel,
@@ -135,8 +140,9 @@ class ExtrasSettings {
         bins: bins ?? this.bins,
         currencyBase: currencyBase ?? this.currencyBase,
         currencies: currencies ?? this.currencies,
-        strikeRegion: strikeRegion ?? this.strikeRegion,
-        strikeProvince: strikeProvince ?? this.strikeProvince,
+        stocks: stocks ?? this.stocks,
+        strikeRegions: strikeRegions ?? this.strikeRegions,
+        strikeProvinces: strikeProvinces ?? this.strikeProvinces,
         receiptStyle: receiptStyle ?? this.receiptStyle,
         game: game ?? this.game,
         sudokuLevel: sudokuLevel ?? this.sudokuLevel,
@@ -158,8 +164,9 @@ class ExtrasSettings {
         'bins': [for (final b in bins) b.toJson()],
         'currencyBase': currencyBase,
         'currencies': currencies,
-        'strikeRegion': strikeRegion,
-        'strikeProvince': strikeProvince,
+        'stocks': [for (final s in stocks) s.toJson()],
+        'strikeRegions': strikeRegions,
+        'strikeProvinces': strikeProvinces,
         'receiptStyle': receiptStyle,
         'game': game,
         'sudokuLevel': sudokuLevel,
@@ -184,8 +191,11 @@ class ExtrasSettings {
       bins: [for (final m in maps('bins')) BinRule.fromJson(m)],
       currencyBase: j['currencyBase'] as String? ?? d.currencyBase,
       currencies: (j['currencies'] as List?)?.cast<String>() ?? d.currencies,
-      strikeRegion: j['strikeRegion'] as String? ?? d.strikeRegion,
-      strikeProvince: j['strikeProvince'] as String? ?? d.strikeProvince,
+      stocks: j['stocks'] == null ? d.stocks : [for (final m in maps('stocks')) StockPick.fromJson(m)],
+      // Earlier versions saved one region and one province.
+      strikeRegions: (j['strikeRegions'] as List?)?.cast<String>() ??
+          (j['strikeProvince'] is String && (j['strikeProvince']! as String).isNotEmpty ? const [] : [if (j['strikeRegion'] case final String r when r.isNotEmpty) r]),
+      strikeProvinces: (j['strikeProvinces'] as List?)?.cast<String>() ?? [if (j['strikeProvince'] case final String p when p.isNotEmpty) p],
       receiptStyle: j['receiptStyle'] as String? ?? d.receiptStyle,
       game: j['game'] as String? ?? d.game,
       sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,

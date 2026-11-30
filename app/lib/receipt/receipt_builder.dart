@@ -124,6 +124,30 @@ class ReceiptBuilder {
     y += h;
   }
 
+  /// A name, a small line chart of [series] and a right-aligned value (the Borsa block).
+  void sparkRow(String name, TextStyle ns, List<double> series, String right, TextStyle rs) {
+    final r = _layout(right, rs, type.contentWidth * 0.45);
+    final chartWidth = type.contentWidth * 0.2;
+    final chartRight = width - type.margin - r.width - 10;
+    final l = _layout(name, ns, chartRight - chartWidth - 8 - type.margin, maxLines: 1);
+    final h = l.height > r.height ? l.height : r.height;
+    paintText(l, Offset(type.margin, y + (h - l.height)));
+    paintText(r, Offset(width - type.margin - r.width, y + (h - r.height)));
+    if (series.length >= 2) {
+      final lo = series.reduce((a, b) => a < b ? a : b), hi = series.reduce((a, b) => a > b ? a : b);
+      final span = hi - lo == 0 ? 1.0 : hi - lo;
+      final top = y + h * 0.18, height = h * 0.64, left = chartRight - chartWidth;
+      Offset at(int i) => Offset(left + chartWidth * i / (series.length - 1), top + height * (1 - (series[i] - lo) / span));
+      final path = Path()..moveTo(at(0).dx, at(0).dy);
+      for (var i = 1; i < series.length; i++) {
+        path.lineTo(at(i).dx, at(i).dy);
+      }
+      _canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6 * width / 384..color = const Color(0xFF000000)..strokeJoin = StrokeJoin.round);
+      _canvas.drawCircle(at(series.length - 1), 2.4 * width / 384, Paint()..color = const Color(0xFF000000));
+    }
+    y += h;
+  }
+
   /// A label in a fixed-width left column, and wrapped text beside it (agenda, rows).
   void columns(String left, TextStyle ls, double leftWidth, String right, TextStyle rs, {int? maxLines, String? note, TextStyle? noteStyle}) {
     final l = _layout(left, ls, leftWidth);

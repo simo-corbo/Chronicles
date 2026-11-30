@@ -33,8 +33,9 @@ Built for a small office (and for anyone with a 58 or 80 mm thermal printer). Fl
 | Agenda, reminders, birthdays, tomorrow | the phone's calendar (EventKit / CalendarContract), `.ics` links | Google and Microsoft accounts ready, see below |
 | News | RSS: built-in outlets and your own feeds | |
 | Wikipedia | Wikimedia feed | featured article, on this day, most read, picture of the day (dithered for thermal paper) |
-| Strikes (Italy) | Ministero delle Infrastrutture e dei Trasporti, public RSS | national plus a region and a province |
+| Strikes (Italy) | Ministero delle Infrastrutture e dei Trasporti, public RSS | national plus any regions and provinces |
 | Exchange rates | ECB reference rates via [Frankfurter](https://frankfurter.dev) | |
+| Markets | Yahoo Finance public chart endpoint (not an official API) | chosen securities and indices: last close, change, the month as a line; only the symbol is sent |
 | Countdowns, bins, handwritten notes | set in the app | notes are blank ruled lines, to write on with a pen |
 | Games | generated on the phone from the date | sudoku (3 levels), word search, maze, in turn or fixed |
 | Riddle of the day | riddles written for the app, and a quiz from the [Open Trivia Database](https://opentdb.com) (CC BY-SA 4.0, bundled) | the same for everybody, answer in the next edition |

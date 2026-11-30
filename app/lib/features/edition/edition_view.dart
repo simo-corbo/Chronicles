@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/ui/halftone.dart';
-import '../../receipt/blocks.dart' show airAndMoonLines;
+import '../../receipt/blocks.dart' show airAndMoonLines, quoteChange, quotePrice;
 import '../../receipt/edition_data.dart';
 import '../../receipt/headline.dart';
 import '../../receipt/template.dart';
@@ -78,6 +78,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
       'curiosities' => data.didYouKnow.isEmpty ? null : _curiosities(data, s, st),
       'bins' => data.bins.isEmpty ? null : _bins(data, s, st),
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s, st),
+      'stocks' => data.quotes.isEmpty ? null : _stocks(data, s, st),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s, st),
       'game' => data.wordSearch != null ? _wordSearch(data, s, st) : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
       'mail' => data.mail.isEmpty ? null : _mail(data, s, st),
@@ -582,6 +583,47 @@ Widget _rates(EditionData data, ReceiptStrings s, PaperStyle st) {
         ]),
       ),
   ]);
+}
+
+Widget _stocks(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final last = data.quotes.map((q) => q.time).reduce((a, b) => a.isAfter(b) ? a : b);
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(st, s['stocks'], right: '${s['stocksClose']} ${last.day}/${last.month}'),
+    for (final q in data.quotes)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Row(children: [
+          Expanded(child: Text(q.pick.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: st.body(13).copyWith(fontWeight: FontWeight.w600))),
+          SizedBox(width: 56, height: 14, child: CustomPaint(painter: Sparkline(q.closes, Paper.ink))),
+          const SizedBox(width: 10),
+          Text('${quotePrice(q.price, s.code)}  ${quoteChange(q, s.code)}', style: st.body(13).copyWith(fontWeight: FontWeight.w700)),
+        ]),
+      ),
+  ]);
+}
+
+/// A month of closes as a thin line, ending on a dot.
+class Sparkline extends CustomPainter {
+  const Sparkline(this.series, this.color);
+  final List<double> series;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (series.length < 2) return;
+    final lo = series.reduce((a, b) => a < b ? a : b), hi = series.reduce((a, b) => a > b ? a : b);
+    final span = hi - lo == 0 ? 1.0 : hi - lo;
+    Offset at(int i) => Offset(size.width * i / (series.length - 1), size.height * (1 - (series[i] - lo) / span));
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < series.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = color..strokeJoin = StrokeJoin.round);
+    canvas.drawCircle(at(series.length - 1), 2, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(Sparkline old) => old.series != series || old.color != color;
 }
 
 Widget _strikes(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

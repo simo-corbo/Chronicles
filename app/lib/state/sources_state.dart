@@ -20,6 +20,7 @@ final geocodingProvider = Provider<GeocodingSource>((ref) => OpenMeteoGeocoding(
 final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed(ref.watch(httpClientProvider)));
 final airSourceProvider = Provider<OpenMeteoAir>((ref) => OpenMeteoAir(ref.watch(httpClientProvider)));
 final ratesSourceProvider = Provider<FrankfurterRates>((ref) => FrankfurterRates(ref.watch(httpClientProvider)));
+final quotesSourceProvider = Provider<QuotesSource>((ref) => YahooQuotes(ref.watch(httpClientProvider)));
 final strikesSourceProvider = Provider<MitStrikes>((ref) => MitStrikes(ref.watch(httpClientProvider)));
 final paintingsSourceProvider = Provider<ArtInstitutePaintings>((ref) => ArtInstitutePaintings(ref.watch(httpClientProvider)));
 

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:chronicles/printing/address.dart';
+import 'package:chronicles/receipt/blocks.dart' show quoteChange, quotePrice;
 import 'package:chronicles/receipt/edition_data.dart';
 import 'package:chronicles/receipt/edition_renderer.dart';
 import 'package:chronicles/state/print_state.dart';
@@ -74,6 +75,29 @@ void main() {
     expect(short.bitmap.height, lessThan(full.bitmap.height));
     expect(short.reductions, isNotEmpty);
     expect(short.reductions.first.blockId, anyOf('game', 'wikipedia', 'news'), reason: 'low-value blocks go first');
+  });
+
+  testWidgets('markets: name, line of the month, close and change', (tester) async {
+    final layout = EditionLayout.defaults(Blocks.catalogue);
+    final slots = [for (final x in layout.slots) x.blockId == 'stocks' ? x.copyWith(enabled: true) : x];
+    Future<RenderedEdition> withLayout(EditionData d) => renderEdition(
+          data: d,
+          layout: EditionLayout(slots: slots, maxLengthMm: 600),
+          catalogue: Blocks.catalogue,
+          profile: Profiles.generic58,
+          strings: ReceiptStrings.it,
+          now: DateTime(2026, 11, 29, 8, 30),
+        );
+    final q = Quote(pick: const StockPick('ENEL.MI', 'Enel'), currency: 'EUR', price: 9.672, previous: 9.5, closes: const [9.1, 9.3, 9.2, 9.5, 9.672], time: day);
+    final base = sample(day);
+    final none = (await tester.runAsync(() => withLayout(base)))!;
+    final some = (await tester.runAsync(() => withLayout(EditionData(date: base.date, title: base.title, weather: base.weather, quotes: [q]))))!;
+    expect(some.blocks.map((b) => b.id), contains('stocks'));
+    expect(none.blocks.map((b) => b.id), isNot(contains('stocks')));
+    expect(quotePrice(9.672, 'it'), '9,67');
+    expect(quotePrice(43215.3, 'it'), '43.215');
+    expect(quotePrice(43215.3, 'en'), '43,215');
+    expect(quoteChange(q, 'it'), '▲ 1,81%');
   });
 
   testWidgets('blocks without data are skipped, never empty boxes', (tester) async {

@@ -56,6 +56,7 @@ class EditionScreen extends ConsumerWidget {
           'bins' => l.detailBins,
           'strikes' => l.detailStrikes,
           'rates' => l.detailRates,
+          'stocks' => l.detailStocks,
           'tomorrow' => l.detailTomorrow,
           'birthdays' => l.detailBirthdays,
           'discord' => l.detailDiscord,

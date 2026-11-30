@@ -224,7 +224,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _Step.weather => _WeatherPanel(onNext: _next, onBack: _back),
         _Step.news => _Panel(kicker: l.obKickerNews, title: l.obNewsTitle, body: l.obNewsBody, primary: l.obNext, onPrimary: _next, child: const OutletPicker()),
         _Step.strikes => _Panel(kicker: l.obKickerStrikes, title: l.obStrikesTitle, body: l.obStrikesBody, primary: l.obNext, onPrimary: _next, child: const StrikePicker()),
-        _Step.rates => _Panel(kicker: l.obKickerRates, title: l.obRatesTitle, body: l.obRatesBody, primary: l.obNext, onPrimary: _next, child: const RatesPicker()),
+        _Step.rates => _Panel(kicker: l.obKickerRates, title: l.obRatesTitle, body: l.obRatesBody, primary: l.obNext, onPrimary: _next, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const RatesPicker(),
+              const SizedBox(height: 22),
+              Text(l.blockStocks.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), size: 11, color: ChroniclesTheme.of(context).crimson)),
+              const StocksPicker(),
+            ])),
         _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
         _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
       };
@@ -415,8 +420,9 @@ class _WeatherPanelState extends ConsumerState<_WeatherPanel> {
               ref.read(editionSettingsProvider.notifier).update((s) => s.copyWith(places: [m.place]));
               // The strikes step proposes the area of the city, unless one is already set.
               final area = italianArea(m);
-              if (area != null && ref.read(extrasProvider).strikeRegion.isEmpty) {
-                ref.read(extrasProvider.notifier).update((e) => e.copyWith(strikeRegion: area.$1, strikeProvince: area.$2));
+              final current = ref.read(extrasProvider);
+              if (area != null && current.strikeRegions.isEmpty && current.strikeProvinces.isEmpty) {
+                ref.read(extrasProvider.notifier).update((e) => area.$2.isEmpty ? e.copyWith(strikeRegions: [area.$1]) : e.copyWith(strikeProvinces: [area.$2]));
               }
               _query.clear();
               FocusScope.of(context).unfocus();

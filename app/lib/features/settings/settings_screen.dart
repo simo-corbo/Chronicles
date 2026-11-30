@@ -241,6 +241,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   SettingsRow(label: l.countdowns, value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}', onTap: () => showSheet<void>(context, const CountdownsSheet())),
                   SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
                   SettingsRow(label: l.rates, value: '${extras.currencyBase} → ${extras.currencies.join(', ')}', onTap: () => showSheet<void>(context, const RatesSheet())),
+                  SettingsRow(label: l.blockStocks, value: extras.stocks.isEmpty ? l.none : extras.stocks.map((s) => s.name).join(', '), onTap: () => showSheet<void>(context, const StocksSheet())),
                   SettingsRow(label: l.strikes, value: strikeArea(l, extras), onTap: () => showSheet<void>(context, const StrikesSheet())),
                 ]),
               ),

@@ -1,6 +1,7 @@
 import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/painting.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../core/theme/tokens.dart';
 import '../core/ui/halftone.dart';
@@ -48,6 +49,7 @@ const Map<String, BlockRenderer> blockRenderers = {
   'curiosities': renderCuriosities,
   'bins': renderBins,
   'rates': renderRates,
+  'stocks': renderStocks,
   'strikes': renderStrikes,
   'tomorrow': renderTomorrow,
   'news': renderNews,
@@ -520,6 +522,32 @@ List<ReceiptPart> renderRates(EditionData data, ReceiptContext ctx) {
     b
       ..row('${r.base}/${x.currency}', b.bodyStyle(b.type.body, 600), '${x.value.toStringAsFixed(x.value >= 100 ? 2 : 4)} $arrow', b.bodyStyle(b.type.body, 700))
       ..gap(3);
+  }
+  return [b.finish(bottomGap: 4)];
+}
+
+/// A price as markets print it: grouped, two decimals under 1000 (four under 1).
+String quotePrice(double v, String language) =>
+    NumberFormat.decimalPatternDigits(locale: language, decimalDigits: v >= 1000 ? 0 : (v < 1 ? 4 : 2)).format(v);
+
+/// "▲ 1,25%", "▼ 0,40%", "= 0,00%".
+String quoteChange(Quote q, String language) {
+  final c = q.changePercent;
+  if (c == null) return '';
+  final arrow = c.abs() < 0.005 ? '=' : (c > 0 ? '▲' : '▼');
+  return '$arrow ${NumberFormat.decimalPatternDigits(locale: language, decimalDigits: 2).format(c.abs())}%';
+}
+
+/// Last close of the chosen securities, the change and the month as a line.
+List<ReceiptPart> renderStocks(EditionData data, ReceiptContext ctx) {
+  if (data.quotes.isEmpty) return const [];
+  final s = ctx.strings;
+  final last = data.quotes.map((q) => q.time).reduce((a, b) => a.isAfter(b) ? a : b);
+  final b = ctx.builder()..section(s['stocks'], right: '${s['stocksClose']} ${last.day}/${last.month}');
+  for (final q in data.quotes) {
+    b
+      ..sparkRow(q.pick.name, b.bodyStyle(b.type.body, 600), q.closes, '${quotePrice(q.price, s.code)}  ${quoteChange(q, s.code)}', b.bodyStyle(b.type.body, 700))
+      ..gap(4);
   }
   return [b.finish(bottomGap: 4)];
 }

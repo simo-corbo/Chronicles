@@ -1176,14 +1176,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dal calendario del Ministero dei Trasporti: quelli nazionali e quelli della zona scelta. La zona è proposta dalla città del meteo.';
 
   @override
-  String get obKickerRates => 'I cambi';
+  String get obKickerRates => 'I mercati';
 
   @override
-  String get obRatesTitle => 'Il cambio del giorno';
+  String get obRatesTitle => 'Cambi e borsa';
 
   @override
   String get obRatesBody =>
-      'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.';
+      'Tassi di riferimento della Banca Centrale Europea e le chiusure dei titoli scelti, con l\'andamento dell\'ultimo mese.';
 
   @override
   String get strikesInEdition => 'Scioperi nell\'edizione';
@@ -1204,5 +1204,32 @@ class AppLocalizationsIt extends AppLocalizations {
   String get wholeRegion => 'Tutta la regione';
 
   @override
-  String get changeRegion => 'Cambia';
+  String get strikesChosen => 'Zone scelte';
+
+  @override
+  String get blockStocks => 'Borsa';
+
+  @override
+  String get detailStocks =>
+      'Chiusure dei titoli scelti, con il mese in una riga';
+
+  @override
+  String get stocksPopular => 'Indici e materie prime';
+
+  @override
+  String get stocksChosen => 'I tuoi titoli';
+
+  @override
+  String get stocksSearch => 'Cerca un titolo (Enel, Apple, ETF…)';
+
+  @override
+  String get stocksInEdition => 'Borsa nell\'edizione';
+
+  @override
+  String get stocksNote =>
+      'Ultima chiusura, variazione sul giorno prima e andamento dell\'ultimo mese. Dati Yahoo Finance: viene inviato solo il simbolo del titolo.';
+
+  @override
+  String get ratesNote =>
+      'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.';
 }

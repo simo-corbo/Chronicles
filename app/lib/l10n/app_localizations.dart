@@ -2213,19 +2213,19 @@ abstract class AppLocalizations {
   /// No description provided for @obKickerRates.
   ///
   /// In it, this message translates to:
-  /// **'I cambi'**
+  /// **'I mercati'**
   String get obKickerRates;
 
   /// No description provided for @obRatesTitle.
   ///
   /// In it, this message translates to:
-  /// **'Il cambio del giorno'**
+  /// **'Cambi e borsa'**
   String get obRatesTitle;
 
   /// No description provided for @obRatesBody.
   ///
   /// In it, this message translates to:
-  /// **'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.'**
+  /// **'Tassi di riferimento della Banca Centrale Europea e le chiusure dei titoli scelti, con l\'andamento dell\'ultimo mese.'**
   String get obRatesBody;
 
   /// No description provided for @strikesInEdition.
@@ -2264,11 +2264,59 @@ abstract class AppLocalizations {
   /// **'Tutta la regione'**
   String get wholeRegion;
 
-  /// No description provided for @changeRegion.
+  /// No description provided for @strikesChosen.
   ///
   /// In it, this message translates to:
-  /// **'Cambia'**
-  String get changeRegion;
+  /// **'Zone scelte'**
+  String get strikesChosen;
+
+  /// No description provided for @blockStocks.
+  ///
+  /// In it, this message translates to:
+  /// **'Borsa'**
+  String get blockStocks;
+
+  /// No description provided for @detailStocks.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiusure dei titoli scelti, con il mese in una riga'**
+  String get detailStocks;
+
+  /// No description provided for @stocksPopular.
+  ///
+  /// In it, this message translates to:
+  /// **'Indici e materie prime'**
+  String get stocksPopular;
+
+  /// No description provided for @stocksChosen.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi titoli'**
+  String get stocksChosen;
+
+  /// No description provided for @stocksSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un titolo (Enel, Apple, ETF…)'**
+  String get stocksSearch;
+
+  /// No description provided for @stocksInEdition.
+  ///
+  /// In it, this message translates to:
+  /// **'Borsa nell\'edizione'**
+  String get stocksInEdition;
+
+  /// No description provided for @stocksNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima chiusura, variazione sul giorno prima e andamento dell\'ultimo mese. Dati Yahoo Finance: viene inviato solo il simbolo del titolo.'**
+  String get stocksNote;
+
+  /// No description provided for @ratesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Tassi di riferimento della Banca Centrale Europea, aggiornati ogni giorno lavorativo.'**
+  String get ratesNote;
 }
 
 class _AppLocalizationsDelegate

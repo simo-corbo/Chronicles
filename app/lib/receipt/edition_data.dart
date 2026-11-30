@@ -30,6 +30,7 @@ class EditionData {
     this.countdowns = const [],
     this.bins = const [],
     this.rates,
+    this.quotes = const [],
     this.strikes = const [],
     this.headline = false,
     this.skyPicture = false,
@@ -86,6 +87,7 @@ class EditionData {
   /// Bins to put out this evening.
   final List<String> bins;
   final Rates? rates;
+  final List<Quote> quotes;
   final List<Strike> strikes;
 
   /// Whether the day's headline is printed under the masthead (see headline.dart).
@@ -148,7 +150,7 @@ class ReceiptStrings {
       'moon.new': 'Luna nuova', 'moon.waxingCrescent': 'Luna crescente', 'moon.firstQuarter': 'Primo quarto', 'moon.waxingGibbous': 'Luna crescente',
       'moon.full': 'Luna piena', 'moon.waningGibbous': 'Luna calante', 'moon.lastQuarter': 'Ultimo quarto', 'moon.waningCrescent': 'Luna calante',
       'mostRead': 'Le più lette ieri', 'inTheNews': 'Nelle notizie', 'picture': 'Foto del giorno', 'countdowns': 'Mancano', 'day1': 'giorno', 'days': 'giorni',
-      'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'strikes': 'Scioperi',
+      'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'stocks': 'Borsa', 'stocksClose': 'chiusura', 'strikes': 'Scioperi',
       'curiosities': 'Lo sapevi che…', 'inEnglish': 'da Wikipedia, in inglese', 'riddle': 'Enigma del giorno', 'yesterdayAnswer': 'La risposta di ieri', 'wordsearch': 'Crucipuzzle', 'maze': 'Labirinto', 'theme': 'Tema', 'mazeHint': 'Dall\'ingresso in alto a sinistra all\'uscita in basso a destra.',
       'notes': 'Note', 'abstract': 'Sommario', 'figure': 'Figura', 'references': 'Riferimenti',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
@@ -177,7 +179,7 @@ class ReceiptStrings {
       'moon.new': 'New moon', 'moon.waxingCrescent': 'Waxing crescent', 'moon.firstQuarter': 'First quarter', 'moon.waxingGibbous': 'Waxing gibbous',
       'moon.full': 'Full moon', 'moon.waningGibbous': 'Waning gibbous', 'moon.lastQuarter': 'Last quarter', 'moon.waningCrescent': 'Waning crescent',
       'mostRead': 'Most read yesterday', 'inTheNews': 'In the news', 'picture': 'Picture of the day', 'countdowns': 'Countdown', 'day1': 'day', 'days': 'days',
-      'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'strikes': 'Strikes',
+      'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'stocks': 'Markets', 'stocksClose': 'close', 'strikes': 'Strikes',
       'curiosities': 'Did you know…', 'inEnglish': 'from Wikipedia', 'riddle': 'Riddle of the day', 'yesterdayAnswer': "Yesterday's answer", 'wordsearch': 'Word search', 'maze': 'Maze', 'theme': 'Theme', 'mazeHint': 'From the entrance top left to the exit bottom right.',
       'notes': 'Notes', 'abstract': 'Abstract', 'figure': 'Figure', 'references': 'References',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',

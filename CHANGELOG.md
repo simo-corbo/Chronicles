@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Markets block (Borsa): chosen securities and indices (one-tap indices and commodities, search by name), last close, change and the last month as a line. Data from Yahoo Finance's public chart endpoint, behind a replaceable source; only the symbol is sent.
+- Strikes: any number of regions and provinces, also of different regions; a region-wide strike reaches the chosen provinces of that region. Earlier settings are converted.
 - Setup: news outlets, strikes and exchange rates steps (tags, one tap each). Strikes area from the official list of regions and provinces, proposed from the weather city; choosing an area or a currency turns its block on. The same pickers in settings.
 - Riddle of the day: source chosen in Giochi (mixed, riddles, quiz). The quiz is 376 multiple-choice questions from the Open Trivia Database (CC BY-SA 4.0), bundled by `tools/fetch_trivia.py`, printed with choices A–D, the answer in the next edition, credited in the footer. New block "Lo sapevi che…": Wikipedia's "Did you know…" (English).
 - Fixes: "Rifai la configurazione iniziale" now restarts the setup; sudoku difficulty only shown when the sudoku can be printed; the page on the phone follows the chosen template (masthead, fonts, section headers, numbering); sections numbered as they appear.

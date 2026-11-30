@@ -1171,14 +1171,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'From the Italian Ministry of Transport calendar: national strikes and those in the chosen area. The area is suggested from the weather city.';
 
   @override
-  String get obKickerRates => 'Exchange rates';
+  String get obKickerRates => 'Markets';
 
   @override
-  String get obRatesTitle => 'Today\'s rates';
+  String get obRatesTitle => 'Rates and markets';
 
   @override
   String get obRatesBody =>
-      'European Central Bank reference rates, updated every working day.';
+      'European Central Bank reference rates and the closing prices of your picks, with the last month as a line.';
 
   @override
   String get strikesInEdition => 'Strikes in the edition';
@@ -1199,5 +1199,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wholeRegion => 'Whole region';
 
   @override
-  String get changeRegion => 'Change';
+  String get strikesChosen => 'Chosen areas';
+
+  @override
+  String get blockStocks => 'Markets';
+
+  @override
+  String get detailStocks =>
+      'Closing prices of your picks, with the month as a line';
+
+  @override
+  String get stocksPopular => 'Indices and commodities';
+
+  @override
+  String get stocksChosen => 'Your picks';
+
+  @override
+  String get stocksSearch => 'Search a security (Apple, Enel, ETF…)';
+
+  @override
+  String get stocksInEdition => 'Markets in the edition';
+
+  @override
+  String get stocksNote =>
+      'Last close, change from the day before and the last month. Data from Yahoo Finance: only the symbol is sent.';
+
+  @override
+  String get ratesNote =>
+      'European Central Bank reference rates, updated every working day.';
 }

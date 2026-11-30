@@ -167,15 +167,24 @@ class MitStrikes {
   final http.Client client;
   static final feed = Uri.parse('https://scioperi.mit.gov.it/mit2/public/scioperi/rss');
 
-  /// Strikes starting from [from] to [to] (inclusive days): national ones, plus those
-  /// of [region] and of [province] when given.
-  Future<List<Strike>> between(DateTime from, DateTime to, {String region = '', String province = ''}) async {
+  /// Strikes starting from [from] to [to] (inclusive days): national ones, those of
+  /// [regions], those of [provinces], and region-wide ones of a chosen province's region.
+  Future<List<Strike>> between(DateTime from, DateTime to, {List<String> regions = const [], List<String> provinces = const []}) async {
+    final provinceRegions = [
+      for (final p in provinces)
+        for (final MapEntry(key: r, value: ps) in italianProvinces.entries)
+          if (ps.any((x) => placeKey(x) == placeKey(p))) r,
+    ];
     final res = await fetch(client, feed, 'strikes');
     return parseStrikes(utf8.decode(res.bodyBytes, allowMalformed: true)).where((s) {
       final day = DateTime(s.start.year, s.start.month, s.start.day);
       final inRange = !day.isBefore(DateTime(from.year, from.month, from.day)) && !day.isAfter(DateTime(to.year, to.month, to.day));
       bool has(String field, String wanted) => wanted.trim().isNotEmpty && placeKey(field).contains(placeKey(wanted));
-      final where = s.national || has(s.region, region) || has(s.province, province);
+      final regionWide = s.province.isEmpty || placeKey(s.province) == 'tutte';
+      final where = s.national ||
+          regions.any((r) => has(s.region, r)) ||
+          provinces.any((p) => has(s.province, p)) ||
+          (regionWide && provinceRegions.any((r) => has(s.region, r)));
       return inRange && where;
     }).toList();
   }

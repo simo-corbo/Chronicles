@@ -13,6 +13,7 @@ export 'src/ics.dart';
 export 'src/mail.dart';
 export 'src/microsoft.dart';
 export 'src/news.dart';
+export 'src/stocks.dart';
 export 'src/oauth.dart';
 export 'src/weather.dart';
 export 'src/wikipedia.dart';

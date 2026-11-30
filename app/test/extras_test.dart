@@ -1,4 +1,5 @@
 import 'package:chronicles/accounts/accounts.dart';
+import 'package:chronicles_sources/chronicles_sources.dart' show StockPick;
 import 'package:chronicles/state/accounts_state.dart';
 import 'package:chronicles/state/extras_state.dart';
 import 'package:chronicles/state/ics_state.dart';
@@ -25,6 +26,16 @@ void main() {
     const rules = [BinRule(weekday: 2, label: 'plastica'), BinRule(weekday: 2, label: 'carta'), BinRule(weekday: 4, label: 'umido')];
     expect(binsTonight(rules, monday), ['plastica', 'carta']);
     expect(binsTonight(rules, monday.add(const Duration(days: 1))), isEmpty);
+  });
+
+  test('strike areas saved by earlier versions become lists', () {
+    expect(ExtrasSettings.fromJson({'strikeRegion': 'Lombardia', 'strikeProvince': ''}).strikeRegions, ['Lombardia']);
+    final both = ExtrasSettings.fromJson({'strikeRegion': 'Lombardia', 'strikeProvince': 'Bergamo'});
+    expect(both.strikeRegions, isEmpty, reason: 'the province already brings its region-wide strikes');
+    expect(both.strikeProvinces, ['Bergamo']);
+    final now = ExtrasSettings.fromJson(const ExtrasSettings(strikeProvinces: ['Roma', 'Bergamo'], stocks: [StockPick('RACE.MI', 'Ferrari')]).toJson());
+    expect(now.strikeProvinces, ['Roma', 'Bergamo']);
+    expect(now.stocks.single.symbol, 'RACE.MI');
   });
 
   test('extras settings survive a restart', () {

@@ -105,9 +105,14 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     () => ref.read(ratesSourceProvider).latest(extras.currencyBase, extras.currencies),
     null,
   );
+  final quotes = safe<List<Quote>>(
+    enabled.contains(Blocks.stocks.id) && extras.stocks.isNotEmpty,
+    () => ref.read(quotesSourceProvider).quotes(extras.stocks),
+    const [],
+  );
   final strikes = safe(
     enabled.contains(Blocks.strikes.id),
-    () => ref.read(strikesSourceProvider).between(start, start.add(const Duration(days: 2)), region: extras.strikeRegion, province: extras.strikeProvince),
+    () => ref.read(strikesSourceProvider).between(start, start.add(const Duration(days: 2)), regions: extras.strikeRegions, provinces: extras.strikeProvinces),
     <Strike>[],
   );
 
@@ -171,6 +176,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     countdowns: enabled.contains(Blocks.countdowns.id) ? countdownsFor(extras.countdowns, day) : const [],
     bins: enabled.contains(Blocks.bins.id) ? binsTonight(extras.bins, day) : const [],
     rates: await rates,
+    quotes: await quotes,
     strikes: await strikes,
     headline: extras.headline,
     skyPicture: extras.cover == 'sky',
@@ -187,6 +193,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
       if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await didYouKnow).isNotEmpty) 'Wikipedia',
       if (await air != null) 'CAMS',
       if (await rates != null) 'BCE',
+      if ((await quotes).isNotEmpty) 'Yahoo Finance',
       if ((await strikes).isNotEmpty) 'MIT',
     ],
   );

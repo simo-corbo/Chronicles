@@ -21,6 +21,7 @@ extension Names on AppLocalizations {
         'bins' => blockBins,
         'strikes' => blockStrikes,
         'rates' => blockRates,
+        'stocks' => blockStocks,
         'notion' => blockNotion,
         'footer' => blockFooter,
         _ => id,

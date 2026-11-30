@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,8 @@ import '../../l10n/app_localizations.dart';
 import '../../state/edition_state.dart';
 import '../../state/extras_state.dart';
 import '../../state/settings_state.dart';
+import '../../state/sources_state.dart';
+import '../../core/ui/settings_widgets.dart' show SettingsRow;
 import 'extras_sheets.dart' show SwitchRow;
 
 /// Pickers shared by the setup and the settings: news outlets, strikes area, exchange
@@ -15,10 +19,16 @@ import 'extras_sheets.dart' show SwitchRow;
 
 /// A round tag, ink-filled when chosen.
 class Tag extends StatelessWidget {
-  const Tag({super.key, required this.label, required this.selected, required this.onTap});
+  const Tag({super.key, required this.label, required this.selected, required this.onTap, this.marked = false, this.removable = false});
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Outlined in ink: something inside is chosen.
+  final bool marked;
+
+  /// Shows a small cross: tapping removes it.
+  final bool removable;
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +44,12 @@ class Tag extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? p.ink : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: selected ? p.ink : p.ruleSoft, width: selected ? 1.5 : 1),
+            border: Border.all(color: selected || marked ? p.ink : p.ruleSoft, width: selected || marked ? 1.5 : 1),
           ),
-          child: Text(label, style: TextStyles.body(p, size: 14, color: selected ? p.paper : p.ink).copyWith(fontWeight: FontWeight.w600)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(label, style: TextStyles.body(p, size: 14, color: selected ? p.paper : p.ink).copyWith(fontWeight: FontWeight.w600)),
+            if (removable) ...[const SizedBox(width: 6), Icon(Icons.close_rounded, size: 15, color: selected ? p.paper : p.ink)],
+          ]),
         ),
       ),
     );
@@ -86,7 +99,8 @@ class OutletPicker extends ConsumerWidget {
   }
 }
 
-/// Strikes: the block, then a region and a province (from the official list).
+/// Strikes: the block, then any number of regions and provinces (from the official
+/// list), also of different regions. A region opens its provinces.
 class StrikePicker extends ConsumerStatefulWidget {
   const StrikePicker({super.key});
 
@@ -95,44 +109,49 @@ class StrikePicker extends ConsumerStatefulWidget {
 }
 
 class _StrikePickerState extends ConsumerState<StrikePicker> {
-  late var _choosingRegion = ref.read(extrasProvider).strikeRegion.isEmpty;
+  late String? _open = () {
+    final e = ref.read(extrasProvider);
+    return e.strikeProvinces.map(regionOf).nonNulls.firstOrNull ?? e.strikeRegions.firstOrNull;
+  }();
 
-  void _set({required String region, required String province}) {
-    ref.read(extrasProvider.notifier).update((e) => e.copyWith(strikeRegion: region, strikeProvince: province));
-    ref.read(editionLayoutProvider.notifier).setEnabled('strikes', true);
+  static String? regionOf(String province) => italianProvinces.entries.where((r) => r.value.contains(province)).firstOrNull?.key;
+
+  void _update(ExtrasSettings Function(ExtrasSettings) f) {
+    ref.read(extrasProvider.notifier).update(f);
+    final e = ref.read(extrasProvider);
+    if (e.strikeRegions.isNotEmpty || e.strikeProvinces.isNotEmpty) ref.read(editionLayoutProvider.notifier).setEnabled('strikes', true);
   }
+
+  static List<String> _toggle(List<String> list, String x) => list.contains(x) ? [for (final y in list) if (y != x) y] : [...list, x];
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final extras = ref.watch(extrasProvider);
+    final e = ref.watch(extrasProvider);
     final on = ref.watch(editionLayoutProvider).slots.any((s) => s.blockId == 'strikes' && s.enabled);
-    final region = italianProvinces.containsKey(extras.strikeRegion) ? extras.strikeRegion : '';
+    int chosenIn(String region) => (e.strikeRegions.contains(region) ? 1 : 0) + e.strikeProvinces.where((p) => regionOf(p) == region).length;
+    final open = _open;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SwitchRow(label: l.strikesInEdition, value: on, onChanged: (v) => ref.read(editionLayoutProvider.notifier).setEnabled('strikes', v)),
+      _Label(l.strikesChosen),
+      _tags([
+        if (e.strikeRegions.isEmpty && e.strikeProvinces.isEmpty) Tag(label: l.strikeRegionNational, selected: true, onTap: () {}),
+        for (final r in e.strikeRegions) Tag(label: '$r · ${l.wholeRegion.toLowerCase()}', selected: true, removable: true, onTap: () => _update((x) => x.copyWith(strikeRegions: _toggle(x.strikeRegions, r)))),
+        for (final p in e.strikeProvinces) Tag(label: p, selected: true, removable: true, onTap: () => _update((x) => x.copyWith(strikeProvinces: _toggle(x.strikeProvinces, p)))),
+        if (e.strikeRegions.isNotEmpty || e.strikeProvinces.isNotEmpty)
+          Tag(label: l.strikeRegionNational, selected: false, onTap: () => _update((x) => x.copyWith(strikeRegions: const [], strikeProvinces: const []))),
+      ]),
       _Label(l.region),
       _tags([
-        if (_choosingRegion || region.isEmpty) ...[
-          Tag(label: l.strikeRegionNational, selected: extras.strikeRegion.isEmpty, onTap: () => _set(region: '', province: '')),
-          for (final r in italianProvinces.keys)
-            Tag(
-              label: r,
-              selected: r == region,
-              onTap: () {
-                _set(region: r, province: '');
-                setState(() => _choosingRegion = false);
-              },
-            ),
-        ] else ...[
-          Tag(label: region, selected: true, onTap: () => setState(() => _choosingRegion = true)),
-          Tag(label: l.changeRegion, selected: false, onTap: () => setState(() => _choosingRegion = true)),
-        ],
+        for (final r in italianProvinces.keys)
+          Tag(label: chosenIn(r) > 0 ? '$r · ${chosenIn(r)}' : r, selected: r == open, marked: chosenIn(r) > 0, onTap: () => setState(() => _open = r == open ? null : r)),
       ]),
-      if (region.isNotEmpty && !_choosingRegion) ...[
-        _Label(l.province),
+      if (open != null) ...[
+        _Label('${l.province} · $open'),
         _tags([
-          Tag(label: l.wholeRegion, selected: extras.strikeProvince.isEmpty, onTap: () => _set(region: region, province: '')),
-          for (final p in italianProvinces[region]!) Tag(label: p, selected: extras.strikeProvince == p, onTap: () => _set(region: region, province: p)),
+          Tag(label: l.wholeRegion, selected: e.strikeRegions.contains(open), onTap: () => _update((x) => x.copyWith(strikeRegions: _toggle(x.strikeRegions, open)))),
+          for (final p in italianProvinces[open]!)
+            Tag(label: p, selected: e.strikeProvinces.contains(p), onTap: () => _update((x) => x.copyWith(strikeProvinces: _toggle(x.strikeProvinces, p)))),
         ]),
       ],
     ]);
@@ -181,6 +200,90 @@ class RatesPicker extends ConsumerWidget {
   }
 }
 
+/// Securities and indices for the Borsa block: one-tap indices, search, and the picks.
+class StocksPicker extends ConsumerStatefulWidget {
+  const StocksPicker({super.key});
+
+  @override
+  ConsumerState<StocksPicker> createState() => _StocksPickerState();
+}
+
+class _StocksPickerState extends ConsumerState<StocksPicker> {
+  final _query = TextEditingController();
+  Timer? _debounce;
+  List<QuoteMatch> _results = const [];
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _search(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final r = await ref.read(quotesSourceProvider).search(text);
+        if (mounted) setState(() => _results = r.take(6).toList());
+      } on Object {
+        if (mounted) setState(() => _results = const []);
+      }
+    });
+  }
+
+  void _toggle(StockPick pick) {
+    ref.read(extrasProvider.notifier).update((e) => e.copyWith(
+        stocks: e.stocks.any((s) => s.symbol == pick.symbol) ? [for (final s in e.stocks) if (s.symbol != pick.symbol) s] : [...e.stocks, pick]));
+    if (ref.read(extrasProvider).stocks.isNotEmpty) ref.read(editionLayoutProvider.notifier).setEnabled('stocks', true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final stocks = ref.watch(extrasProvider).stocks;
+    final on = ref.watch(editionLayoutProvider).slots.any((s) => s.blockId == 'stocks' && s.enabled);
+    final chosen = {for (final s in stocks) s.symbol};
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SwitchRow(label: l.stocksInEdition, value: on, onChanged: (v) => ref.read(editionLayoutProvider.notifier).setEnabled('stocks', v)),
+      if (stocks.isNotEmpty) ...[
+        _Label(l.stocksChosen),
+        _tags([for (final s in stocks) Tag(label: s.name, selected: true, removable: true, onTap: () => _toggle(s))]),
+      ],
+      _Label(l.stocksPopular),
+      _tags([
+        for (final s in StockPick.popular)
+          if (!chosen.contains(s.symbol)) Tag(label: s.name, selected: false, onTap: () => _toggle(s)),
+      ]),
+      const SizedBox(height: 14),
+      TextField(
+        controller: _query,
+        onChanged: _search,
+        cursorColor: p.crimson,
+        style: TextStyles.body(p, size: 16),
+        decoration: InputDecoration(
+          prefixIcon: Icon(Icons.search_rounded, color: p.inkSoft),
+          hintText: l.stocksSearch,
+          isDense: true,
+          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 1.5)),
+          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.ink, width: 2.5)),
+        ),
+      ),
+      for (final m in _results)
+        SettingsRow(
+          label: m.name,
+          value: [m.symbol, if (m.exchange.isNotEmpty) m.exchange].join(' · '),
+          trailing: Padding(
+            padding: const EdgeInsets.only(left: 10),
+            child: Icon(chosen.contains(m.symbol) ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded, color: chosen.contains(m.symbol) ? p.cobalt : p.inkSoft, size: 22),
+          ),
+          onTap: () => _toggle(StockPick(m.symbol, m.name)),
+        ),
+    ]);
+  }
+}
+
 class _PickerSheet extends StatelessWidget {
   const _PickerSheet({required this.title, required this.note, required this.child});
   final String title;
@@ -214,16 +317,26 @@ class StrikesSheet extends StatelessWidget {
   }
 }
 
+class StocksSheet extends StatelessWidget {
+  const StocksSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return _PickerSheet(title: l.blockStocks, note: l.stocksNote, child: const StocksPicker());
+  }
+}
+
 class RatesSheet extends StatelessWidget {
   const RatesSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return _PickerSheet(title: l.rates, note: l.obRatesBody, child: const RatesPicker());
+    return _PickerSheet(title: l.rates, note: l.ratesNote, child: const RatesPicker());
   }
 }
 
-/// "Lombardia · Bergamo", or "Solo nazionali".
+/// "Lombardia, Roma, Bergamo", or "Solo nazionali".
 String strikeArea(AppLocalizations l, ExtrasSettings e) =>
-    e.strikeRegion.isEmpty ? l.strikeRegionNational : [e.strikeRegion, if (e.strikeProvince.isNotEmpty) e.strikeProvince].join(' · ');
+    e.strikeRegions.isEmpty && e.strikeProvinces.isEmpty ? l.strikeRegionNational : [...e.strikeRegions, ...e.strikeProvinces].join(', ');
