@@ -1270,4 +1270,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gamePhotoCheck => 'Correzione con la foto';
+
+  @override
+  String get obLayoutTitle => 'L\'ordine del giornale';
+
+  @override
+  String get obLayoutBody =>
+      'Dall\'alto in basso, come si legge. Trascina un ritaglio per spostarlo, spegnilo se non serve. Si cambia poi dalle forbici sulla scrivania.';
 }

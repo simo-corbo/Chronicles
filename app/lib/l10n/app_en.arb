@@ -384,5 +384,7 @@
   "mateIn2": "Mate in 2",
   "whoGetsIt": "For whom",
   "sharedNote": "Same for everyone: the same game for everyone using Chronicles that day, to compare.",
-  "gamePhotoCheck": "Check by photo"
+  "gamePhotoCheck": "Check by photo",
+  "obLayoutTitle": "The order of the paper",
+  "obLayoutBody": "Top to bottom, as it reads. Drag a cutting to move it, switch it off if not needed. The scissors on the desk change it later."
 }

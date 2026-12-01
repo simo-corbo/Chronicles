@@ -2407,6 +2407,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Correzione con la foto'**
   String get gamePhotoCheck;
+
+  /// No description provided for @obLayoutTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'ordine del giornale'**
+  String get obLayoutTitle;
+
+  /// No description provided for @obLayoutBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dall\'alto in basso, come si legge. Trascina un ritaglio per spostarlo, spegnilo se non serve. Si cambia poi dalle forbici sulla scrivania.'**
+  String get obLayoutBody;
 }
 
 class _AppLocalizationsDelegate

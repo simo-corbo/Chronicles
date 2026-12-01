@@ -137,6 +137,10 @@ void main() {
     expect(container.read(editionLayoutProvider.notifier).isEnabled('rates'), isTrue);
     expect(container.read(editionSettingsProvider).newsSections.first.$2, contains('corriere'));
     await tapVisible('Avanti');
+    // The order of the paper: the cuttings, then on.
+    expect(find.text("L'ordine del giornale"), findsOneWidget);
+    await tester.tap(find.text('Avanti'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Più tardi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vai al giornale'));

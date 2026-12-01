@@ -1265,4 +1265,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamePhotoCheck => 'Check by photo';
+
+  @override
+  String get obLayoutTitle => 'The order of the paper';
+
+  @override
+  String get obLayoutBody =>
+      'Top to bottom, as it reads. Drag a cutting to move it, switch it off if not needed. The scissors on the desk change it later.';
 }

@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../accounts/accounts.dart';
 import '../../core/theme/theme.dart';
 import '../../core/ui/desk.dart';
+import '../edition/edition_screen.dart';
 import '../../core/ui/layout.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../dev/dev_start.dart' show devStart;
@@ -26,7 +27,7 @@ import '../settings/extras_sheets.dart' show CoverPicker;
 import '../settings/pickers.dart';
 import '../settings/printers_sheet.dart';
 
-enum _Step { welcome, name, cover, agenda, accounts, weather, news, strikes, rates, printer, ready }
+enum _Step { welcome, name, cover, agenda, accounts, weather, news, strikes, rates, layout, printer, ready }
 
 /// First run, on the desk: each step brings the camera to its object (the paper for
 /// the name, the calendar, the window for the weather, the printer), the words and the
@@ -74,6 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _Step.news => DeskItem.radio,
     _Step.strikes => DeskItem.ticket,
     _Step.rates => DeskItem.chart,
+    _Step.layout => DeskItem.scissors,
     _Step.printer => DeskItem.printer,
   };
 
@@ -275,6 +277,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       ),
     ),
+    _Step.layout => _LayoutPanel(onNext: _next),
     _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
     _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
   };
@@ -351,6 +354,35 @@ class _Panel extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The order of the blocks: the cuttings of today's paper, to drag and switch.
+class _LayoutPanel extends StatelessWidget {
+  const _LayoutPanel({required this.onNext});
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 18, 26, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(width: 18, height: 2, color: p.crimson),
+          const SizedBox(width: 8),
+          Text(l.deskLayout.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+        ]),
+        const SizedBox(height: 10),
+        Text(l.obLayoutTitle, style: TextStyles.headline(p, size: 32)),
+        const SizedBox(height: 8),
+        Text(l.obLayoutBody, style: TextStyles.body(p, size: 15.5, color: p.inkSoft).copyWith(height: 1.5)),
+        const SizedBox(height: 10),
+        const Expanded(child: EditionEditor(padding: EdgeInsets.fromLTRB(0, 4, 0, 12))),
+        FilledButton(onPressed: onNext, child: Text(l.obNext)),
+      ]),
     );
   }
 }
