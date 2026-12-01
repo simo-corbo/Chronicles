@@ -379,7 +379,6 @@
   "printStoppedShort": "Stampa interrotta.",
   "retryPrint": "Riprova",
   "printThePaper": "Stampa il giornale",
-  "browseFirst": "sfoglialo prima",
   "printedCaption": "stampati",
   "printingCaption": "di {total} · la carta sta uscendo",
   "@printingCaption": {
@@ -479,7 +478,6 @@
   "mailHighPriority": "Alta priorità",
   "mailSenders": "Mittenti scelti",
   "mailSubjects": "Stampa anche l'oggetto",
-  "todaysPage": "La pagina di oggi",
   "deskLayout": "Impaginazione",
   "deskMasthead": "Testata",
   "deskLight": "Luce",

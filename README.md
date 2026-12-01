@@ -8,7 +8,6 @@ Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On compu
   <img src="docs/screenshots/home.png" width="200" alt="Home: today's paper in its plastic wrapper and one command">
   <img src="docs/screenshots/write.png" width="200" alt="Write: quick prints">
   <img src="docs/screenshots/printed.png" width="200" alt="Printed: the screen dims, enjoy reading">
-  <img src="docs/screenshots/reader.png" width="200" alt="Today's page on the phone">
 </p>
 <p align="center">
   <img src="docs/screenshots/onboarding-welcome.png" width="200" alt="Setup: the desk">
@@ -38,8 +37,8 @@ Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On compu
 
 ## How it works
 
-1. **Today's paper arrives in its plastic wrapper,** once a day. A tap unwraps it and opens the page; through the day it shows a little wear. The front page carries the day's headline, written by fixed rules from the data (a birthday, bad weather, a strike, the first meeting), never by generated text.
-2. **On screen it is a real newspaper page:** masthead, lead story, the blocks in three ruled columns. Zoom with two fingers or a double tap.
+1. **Today's paper arrives in its plastic wrapper,** once a day. A tap unwraps it; through the day, and with every page turned, it shows more wear. The front page carries the day's headline, written by fixed rules from the data (a birthday, bad weather, a strike, the first meeting), never by generated text.
+2. **On the home it lies open, a real newspaper to leaf through where it is:** drag a page by its edge and it folds over to uncover the next, or tap near an edge. On a phone the paper runs on over pages at reading size, one column each; wider screens set two or three ruled columns a page. The front page has the masthead, the headline and the picture of the day.
 3. **One tap prints it.** With several printers, a choice first; then the whole screen becomes that printer and the paper comes out of it. There is no print preview: what goes on the paper, and in which order, is set in the settings.
 4. **Settings are a desk,** the fourth section of the app. Each object opens its part: the paper its look, the scissors the order of the blocks, the stamp the masthead, the lamp switches light and dark. The first-run setup walks across the same desk.
 5. **Games** (sudoku, word search, maze, chess problems, the riddle) each have their own options, are solved on the phone as on paper, and take turns in the edition.
@@ -307,7 +306,7 @@ Everything except mail works without accounts, keys or servers.
 ```
 
 **Debug-only switches**, for `flutter run`:
-- `--dart-define=CHRONICLES_START=home|print|reader|games|game-<game>|write-sample|settings|settings-<object>|ob<N>` opens a screen. `<game>` is `sudoku`, `wordsearch`, `maze`, `chess` or `riddle`; `<object>` is one of `paper`, `scissors`, `stamp`, `printer`, `window`, `calendar`, `phone`, `notebook`, `radio`, `ticket`, `chart`, `coffee`; `ob<N>` opens setup step N.
+- `--dart-define=CHRONICLES_START=home|print|games|game-<game>|write-sample|settings|settings-<object>|ob<N>` opens a screen. `<game>` is `sudoku`, `wordsearch`, `maze`, `chess` or `riddle`; `<object>` is one of `paper`, `scissors`, `stamp`, `printer`, `window`, `calendar`, `phone`, `notebook`, `radio`, `ticket`, `chart`, `coffee`; `ob<N>` opens setup step N.
 - `CHRONICLES_LOCALE=it|en` forces the language.
 - `CHRONICLES_SAMPLE=true` uses an invented edition and fetches nothing.
 - `CHRONICLES_SNAPSHOT=<seconds>` makes the app save a PNG of its own window (desktop screenshots without screen-recording rights). `tools/mac_snapshot.sh <start> <out.png>` wraps it for macOS.

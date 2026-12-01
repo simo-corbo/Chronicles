@@ -775,9 +775,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get printThePaper => 'Stampa il giornale';
 
   @override
-  String get browseFirst => 'sfoglialo prima';
-
-  @override
   String get printedCaption => 'stampati';
 
   @override
@@ -1068,9 +1065,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get mailSubjects => 'Stampa anche l\'oggetto';
-
-  @override
-  String get todaysPage => 'La pagina di oggi';
 
   @override
   String get deskLayout => 'Impaginazione';

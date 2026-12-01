@@ -76,7 +76,7 @@ void main() {
     expect(PaperDay(unwrapped: at, turns: 500).wearAt(at.add(const Duration(hours: 20))), 1);
   });
 
-  testWidgets('a tap on the paper tears the sleeve and opens the pages, which turn', (tester) async {
+  testWidgets('a tap tears the sleeve, then the paper is leafed through on the home', (tester) async {
     phone(tester);
     final store = setUpStore();
     await tester.pumpWidget(
@@ -87,13 +87,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(PlasticSleeve), findsOneWidget);
+    expect(find.byType(NewspaperReader), findsOneWidget, reason: 'the paper lies open on the home, under its sleeve');
 
     await tester.tap(find.byKey(const ValueKey('today-paper')));
     await tester.pumpAndSettle();
-    // A moment with the bare paper, then it opens.
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
-    expect(find.byType(NewspaperReader), findsOneWidget, reason: 'the paper opens in the hand');
+    expect(find.byType(PlasticSleeve), findsNothing);
     expect(store.read(StoreKeys.paper)?['unwrapped'], isNotNull, reason: 'out of the sleeve for the day');
 
     // The edition is gathered on real time, then measured and laid out in pages.
@@ -102,26 +100,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await tester.pumpAndSettle();
-    final flip = tester.widget<PageFlip>(find.byType(PageFlip));
-    expect(flip.count, greaterThan(1), reason: 'the paper runs on over several pages on a phone');
-    expect(find.text('1 / ${flip.count}'), findsOneWidget);
+    final count = tester.widget<PageFlip>(find.byType(PageFlip)).count;
+    expect(count, greaterThan(1), reason: 'the paper runs on over several pages on a phone');
+    expect(find.textContaining('1 / $count'), findsOneWidget);
 
-    // Dragged from the right edge to the left, the page turns over.
+    // Dragged from the right edge to the left, the page turns over, right there.
     final box = tester.getRect(find.byType(PageFlip));
     await tester.dragFrom(box.centerRight - const Offset(20, 0), Offset(-box.width * 0.6, 0));
     await tester.pumpAndSettle();
-    expect(find.text('2 / ${flip.count}'), findsOneWidget);
+    expect(find.textContaining('2 / $count'), findsOneWidget);
+    expect(find.text('— 2 —'), findsOneWidget);
     expect(store.read(StoreKeys.paper)?['turns'], 1, reason: 'each page turned adds to the handling');
 
     // A tap near the left edge brings the first page back.
     await tester.tapAt(box.centerLeft + const Offset(20, 0));
     await tester.pumpAndSettle();
-    expect(find.text('1 / ${flip.count}'), findsOneWidget);
-
-    // Closed, the paper goes back on the home, without its sleeve.
-    await tester.tap(find.byIcon(Icons.close_rounded));
-    await tester.pumpAndSettle();
-    expect(find.byType(NewspaperReader), findsNothing);
-    expect(find.byType(PlasticSleeve), findsNothing);
+    expect(find.textContaining('1 / $count'), findsOneWidget);
   });
 }

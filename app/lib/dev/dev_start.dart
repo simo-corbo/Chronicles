@@ -10,7 +10,6 @@ import '../features/games/game_page.dart';
 import '../features/print/print_theatre.dart';
 import '../core/ui/desk.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/today/reader_page.dart';
 import '../state/navigation_state.dart';
 import '../write/draft.dart';
 
@@ -62,8 +61,6 @@ class _DevStartState extends ConsumerState<DevStart> {
         return;
       }
       switch (devStart) {
-        case 'reader':
-          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReaderPage()));
         case 'edition':
           Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen()));
         case 'print-sheet':

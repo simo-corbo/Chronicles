@@ -1496,12 +1496,6 @@ abstract class AppLocalizations {
   /// **'Stampa il giornale'**
   String get printThePaper;
 
-  /// No description provided for @browseFirst.
-  ///
-  /// In it, this message translates to:
-  /// **'sfoglialo prima'**
-  String get browseFirst;
-
   /// No description provided for @printedCaption.
   ///
   /// In it, this message translates to:
@@ -2053,12 +2047,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Stampa anche l\'oggetto'**
   String get mailSubjects;
-
-  /// No description provided for @todaysPage.
-  ///
-  /// In it, this message translates to:
-  /// **'La pagina di oggi'**
-  String get todaysPage;
 
   /// No description provided for @deskLayout.
   ///

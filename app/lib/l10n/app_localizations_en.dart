@@ -771,9 +771,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get printThePaper => 'Print the paper';
 
   @override
-  String get browseFirst => 'leaf through it first';
-
-  @override
   String get printedCaption => 'printed';
 
   @override
@@ -1063,9 +1060,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mailSubjects => 'Print the subject too';
-
-  @override
-  String get todaysPage => 'Today\'s page';
 
   @override
   String get deskLayout => 'Layout';
