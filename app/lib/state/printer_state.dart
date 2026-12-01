@@ -60,6 +60,8 @@ final transportFactoryProvider = Provider<PrinterTransport Function(PrinterAddre
         BleAddress(:final deviceId) => BleTransport(const UniversalBleLink(), deviceId),
         TcpAddress(:final host, :final port) => TcpTransport(host, port: port),
         SimulatedAddress() => SimulatedTransport(),
+        // Pages, not receipts: they go through the system (printing/document_printer.dart).
+        SystemPrinterAddress() || PdfFileAddress() => throw UnsupportedError('page printer'),
       },
 );
 

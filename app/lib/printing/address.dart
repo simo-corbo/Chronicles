@@ -10,6 +10,8 @@ sealed class PrinterAddress {
   static PrinterAddress fromJson(Map<String, Object?> json) => switch (json['kind']) {
         'ble' => BleAddress(json['device']! as String),
         'tcp' => TcpAddress(json['host']! as String, port: json['port'] as int? ?? 9100),
+        'system' => SystemPrinterAddress(json['url'] as String? ?? '', json['name'] as String? ?? ''),
+        'pdf' => const PdfFileAddress(),
         _ => const SimulatedAddress(),
       };
 }
@@ -48,4 +50,29 @@ class SimulatedAddress extends PrinterAddress {
 
   @override
   Map<String, Object?> toJson() => {'kind': 'simulated'};
+}
+
+/// A printer of the operating system (AirPrint, Windows, CUPS), by its URL or queue
+/// name; empty on Android, where the system asks each time.
+class SystemPrinterAddress extends PrinterAddress {
+  const SystemPrinterAddress(this.url, this.name);
+  final String url;
+  final String name;
+
+  @override
+  String get label => name.isEmpty ? 'Sistema' : name;
+
+  @override
+  Map<String, Object?> toJson() => {'kind': 'system', 'url': url, 'name': name};
+}
+
+/// Not a printer: the page saved as a PDF file, to keep or share.
+class PdfFileAddress extends PrinterAddress {
+  const PdfFileAddress();
+
+  @override
+  String get label => 'PDF';
+
+  @override
+  Map<String, Object?> toJson() => {'kind': 'pdf'};
 }

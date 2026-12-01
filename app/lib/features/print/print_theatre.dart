@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -11,6 +12,7 @@ import '../../core/ui/halftone.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../receipt/edition_renderer.dart';
+import '../../printing/document_printer.dart';
 import '../../receipt/raster.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
@@ -140,6 +142,9 @@ class PrintTheatre extends ConsumerStatefulWidget {
 class _PrintTheatreState extends ConsumerState<PrintTheatre> {
   ui.Image? _paper;
   double? _lengthMm;
+
+  /// Pages of a page job (office printer, PDF), once laid out.
+  int? _pages;
   var _lastCm = 0;
 
   static const _night = Color(0xFF0D0C09), _light = Color(0xFFF4F1EA);
@@ -152,6 +157,8 @@ class _PrintTheatreState extends ConsumerState<PrintTheatre> {
 
   Future<void> _start() async {
     _lastCm = 0;
+    final setup = ref.read(printersProvider).current;
+    if (setup != null && !setup.kind.thermal) return _startPages(setup);
     try {
       final edition = await ref.read(widget.source.future);
       final image = await monoToImage(edition.bitmap);
@@ -164,6 +171,41 @@ class _PrintTheatreState extends ConsumerState<PrintTheatre> {
       // The job itself reports the failure.
     }
     if (mounted) await startPrint(ref, widget.source);
+  }
+
+  /// Office printers and PDF get pages: today's paper as a newspaper page in A4, or a
+  /// quick print centred on its page.
+  Future<void> _startPages(PrinterSetup setup) async {
+    final container = ProviderScope.containerOf(context);
+    final edition = widget.source == renderedEditionProvider;
+    final now = DateTime.now();
+    final name = 'chronicles-${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    ref.read(printControllerProvider.notifier).reset();
+    await ref.read(printControllerProvider.notifier).printPages((progress) async {
+      progress(0.04);
+      final pages = edition ? await renderNewspaperPages(container) : await slicePages(await monoToImage((await ref.read(widget.source.future)).bitmap));
+      if (mounted) {
+        setState(() {
+          _paper?.dispose();
+          _paper = pages.first.clone();
+          _pages = pages.length;
+        });
+      }
+      progress(0.3);
+      final pdf = await pagesToPdf(pages);
+      for (final page in pages) {
+        page.dispose();
+      }
+      progress(0.45);
+      // The system takes the file at its own pace: the sheet keeps moving meanwhile.
+      var p = 0.45;
+      final pace = Timer.periodic(const Duration(milliseconds: 120), (_) => progress(p = math.min(0.96, p + 0.015)));
+      try {
+        await sendDocument(setup.address, pdf, name: name);
+      } finally {
+        pace.cancel();
+      }
+    });
   }
 
   void _close() {
@@ -194,6 +236,7 @@ class _PrintTheatreState extends ConsumerState<PrintTheatre> {
     final done = status is PrintDone;
     final failed = status is PrintFailed || status is PrintStopped;
     final totalCm = _lengthMm == null ? null : _lengthMm! / 10;
+    final pages = _pages;
     String cm(double v) => '${v.toStringAsFixed(v < 10 ? 1 : 0).replaceAll('.', l.localeName == 'it' ? ',' : '.')} cm';
 
     ref.listen(printControllerProvider, (_, next) {
@@ -263,11 +306,15 @@ class _PrintTheatreState extends ConsumerState<PrintTheatre> {
                 child: Column(
                   children: [
                     Text(
-                      failed ? (status is PrintFailed ? l.printFailedShort : l.printStoppedShort) : (totalCm == null ? '' : cm(done ? totalCm : progress * totalCm)),
+                      failed
+                          ? (status is PrintFailed ? l.printFailedShort : l.printStoppedShort)
+                          : !kind.thermal
+                              ? (pages == null ? '…' : l.pagesCount(pages))
+                              : (totalCm == null ? '' : cm(done ? totalCm : progress * totalCm)),
                       textAlign: TextAlign.center,
                       style: failed ? TextStyles.body(p, size: 15, color: const Color(0xFFE8765F)) : TextStyles.headline(p, size: 52, color: _light),
                     ),
-                    if (!failed) Text(done ? l.printedCaption : l.printingCaption(totalCm == null ? '' : cm(totalCm)), style: TextStyles.body(p, size: 13.5, color: _light.withValues(alpha: 0.75))),
+                    if (!failed && kind.thermal) Text(done ? l.printedCaption : l.printingCaption(totalCm == null ? '' : cm(totalCm)), style: TextStyles.body(p, size: 13.5, color: _light.withValues(alpha: 0.75))),
                     const SizedBox(height: 16),
                     Wrap(
                       spacing: 12,

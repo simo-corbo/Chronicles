@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:chronicles_printing/chronicles_printing.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 
 import '../../core/theme/theme.dart';
 import '../../core/ui/settings_widgets.dart';
@@ -11,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../../printing/address.dart';
 import '../../printing/universal_ble_link.dart';
 import '../../state/printer_state.dart';
+import '../print/print_theatre.dart';
 
 /// Scanner used by the sheet; tests replace it.
 final bleScannerProvider = Provider<BleScanner>((_) => const BleScanner());
@@ -65,6 +69,18 @@ class _PrintersSheetState extends ConsumerState<PrintersSheet> {
     if (setup != null) ref.read(printersProvider.notifier).add(setup);
   }
 
+  /// A printer of the system: the platform's picker (AirPrint) or the installed list
+  /// (Mac, Windows, Linux); on Android the system asks at each print.
+  Future<void> _addOffice() async {
+    final l = AppLocalizations.of(context);
+    void add(String url, String name) => ref.read(printersProvider.notifier).add(
+          PrinterSetup(name: name.isEmpty ? l.addOfficePrinter : name, profile: Profiles.generic80, address: SystemPrinterAddress(url, name), kind: PrinterKind.office),
+        );
+    if (!kIsWeb && Platform.isAndroid) return add('', '');
+    final printer = await Printing.pickPrinter(context: context, title: l.addOfficePrinter);
+    if (printer != null) add(printer.url, printer.name);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = ChroniclesTheme.of(context);
@@ -100,7 +116,7 @@ class _PrintersSheetState extends ConsumerState<PrintersSheet> {
               onDismissed: (_) => ref.read(printersProvider.notifier).remove(i),
               child: _PrinterRow(
                 name: s.name,
-                subtitle: l.printerSubtitle(paperMm(s.profile), s.address.label),
+                subtitle: s.kind.thermal ? '${printerKindName(l, s.kind)} · ${l.printerSubtitle(paperMm(s.profile), s.address.label)}' : printerKindName(l, s.kind),
                 selected: i == printers.selected,
                 onTap: () => ref.read(printersProvider.notifier).select(i),
               ),
@@ -128,6 +144,16 @@ class _PrintersSheetState extends ConsumerState<PrintersSheet> {
               ),
           ],
         ),
+        SettingsGroup(title: l.otherPrinters, footer: !kIsWeb && Platform.isAndroid ? l.addOfficeAndroid : null, children: [
+          SettingsRow(label: l.addOfficePrinter, value: l.addOfficeNote, onTap: _addOffice),
+          SettingsRow(
+            label: l.addPdf,
+            value: l.addPdfNote,
+            onTap: printers.printers.any((s) => s.kind == PrinterKind.pdf)
+                ? null
+                : () => ref.read(printersProvider.notifier).add(PrinterSetup(name: l.addPdf, profile: Profiles.generic80, address: const PdfFileAddress(), kind: PrinterKind.pdf)),
+          ),
+        ]),
         SettingsGroup(title: l.onNetwork, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
@@ -214,6 +240,7 @@ class _AddPrinterSheet extends StatefulWidget {
 class _AddPrinterSheetState extends State<_AddPrinterSheet> {
   late final _name = TextEditingController(text: widget.name);
   late int _mm = widget.defaultMm;
+  late PrinterKind _kind = widget.defaultMm == 80 ? PrinterKind.receipt : PrinterKind.pocket;
 
   @override
   void dispose() {
@@ -241,6 +268,13 @@ class _AddPrinterSheetState extends State<_AddPrinterSheet> {
           ),
         ),
         const SizedBox(height: 16),
+        Kicker(l.printerKind),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final k in const [PrinterKind.receipt, PrinterKind.pocket, PrinterKind.label])
+            ChoiceChip(label: Text(printerKindName(l, k)), selected: _kind == k, onSelected: (_) => setState(() => _kind = k)),
+        ]),
+        const SizedBox(height: 16),
         Kicker(l.paper),
         const SizedBox(height: 8),
         SegmentedButton<int>(
@@ -255,6 +289,7 @@ class _AddPrinterSheetState extends State<_AddPrinterSheet> {
             name: _name.text.trim().isEmpty ? widget.name : _name.text.trim(),
             profile: _mm == 58 ? Profiles.generic58 : Profiles.generic80,
             address: widget.address,
+            kind: _kind,
           )),
           child: Text(l.add),
         ),

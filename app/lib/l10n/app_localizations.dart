@@ -2149,6 +2149,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Il giornale è pronto da salvare o condividere.'**
   String get pdfSaved;
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 pagina} other{{count} pagine}}'**
+  String pagesCount(num count);
+
+  /// No description provided for @otherPrinters.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre stampanti'**
+  String get otherPrinters;
+
+  /// No description provided for @addOfficePrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante da ufficio'**
+  String get addOfficePrinter;
+
+  /// No description provided for @addOfficeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale esce in A4, a colonne. Si sceglie una volta, poi si stampa senza finestre.'**
+  String get addOfficeNote;
+
+  /// No description provided for @addOfficeAndroid.
+  ///
+  /// In it, this message translates to:
+  /// **'Su Android il sistema mostra la sua schermata di stampa ogni volta.'**
+  String get addOfficeAndroid;
+
+  /// No description provided for @addPdf.
+  ///
+  /// In it, this message translates to:
+  /// **'File PDF'**
+  String get addPdf;
+
+  /// No description provided for @addPdfNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale in A4, da salvare o condividere.'**
+  String get addPdfNote;
+
+  /// No description provided for @printerKind.
+  ///
+  /// In it, this message translates to:
+  /// **'Che stampante è'**
+  String get printerKind;
+
+  /// No description provided for @noSystemPrinters.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna stampante installata sul sistema.'**
+  String get noSystemPrinters;
 }
 
 class _AppLocalizationsDelegate

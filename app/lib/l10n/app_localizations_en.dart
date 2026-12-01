@@ -1112,4 +1112,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfSaved => 'The paper is ready to save or share.';
+
+  @override
+  String pagesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherPrinters => 'Other printers';
+
+  @override
+  String get addOfficePrinter => 'Office printer';
+
+  @override
+  String get addOfficeNote =>
+      'The paper comes out in A4, in columns. Chosen once, then it prints without dialogs.';
+
+  @override
+  String get addOfficeAndroid =>
+      'On Android the system shows its print screen each time.';
+
+  @override
+  String get addPdf => 'PDF file';
+
+  @override
+  String get addPdfNote => 'The paper in A4, to save or share.';
+
+  @override
+  String get printerKind => 'What kind';
+
+  @override
+  String get noSystemPrinters => 'No printers installed on the system.';
 }

@@ -494,5 +494,14 @@
   "kindOffice": "Stampante da ufficio",
   "kindPdf": "File PDF",
   "close": "Chiudi",
-  "pdfSaved": "Il giornale è pronto da salvare o condividere."
+  "pdfSaved": "Il giornale è pronto da salvare o condividere.",
+  "pagesCount": "{count, plural, =1{1 pagina} other{{count} pagine}}",
+  "otherPrinters": "Altre stampanti",
+  "addOfficePrinter": "Stampante da ufficio",
+  "addOfficeNote": "Il giornale esce in A4, a colonne. Si sceglie una volta, poi si stampa senza finestre.",
+  "addOfficeAndroid": "Su Android il sistema mostra la sua schermata di stampa ogni volta.",
+  "addPdf": "File PDF",
+  "addPdfNote": "Il giornale in A4, da salvare o condividere.",
+  "printerKind": "Che stampante è",
+  "noSystemPrinters": "Nessuna stampante installata sul sistema."
 }

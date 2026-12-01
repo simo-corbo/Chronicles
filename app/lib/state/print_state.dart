@@ -126,6 +126,18 @@ class PrintController extends Notifier<PrintStatus> {
     }
   }
 
+  /// A page job (office printer, PDF): [job] reports its own progress.
+  Future<void> printPages(Future<void> Function(void Function(double) progress) job) async {
+    if (busy) return;
+    state = const PrintSending(0);
+    try {
+      await job((p) => state = PrintSending(p.clamp(0, 1)));
+      state = const PrintDone();
+    } on Object catch (e) {
+      state = PrintFailed(e.runtimeType.toString());
+    }
+  }
+
   void stop() => _cancel = true;
   void fail(Object error) => state = PrintFailed(error.runtimeType.toString());
   void reset() => state = const PrintIdle();

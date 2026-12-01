@@ -1117,4 +1117,41 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pdfSaved => 'Il giornale è pronto da salvare o condividere.';
+
+  @override
+  String pagesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pagine',
+      one: '1 pagina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherPrinters => 'Altre stampanti';
+
+  @override
+  String get addOfficePrinter => 'Stampante da ufficio';
+
+  @override
+  String get addOfficeNote =>
+      'Il giornale esce in A4, a colonne. Si sceglie una volta, poi si stampa senza finestre.';
+
+  @override
+  String get addOfficeAndroid =>
+      'Su Android il sistema mostra la sua schermata di stampa ogni volta.';
+
+  @override
+  String get addPdf => 'File PDF';
+
+  @override
+  String get addPdfNote => 'Il giornale in A4, da salvare o condividere.';
+
+  @override
+  String get printerKind => 'Che stampante è';
+
+  @override
+  String get noSystemPrinters => 'Nessuna stampante installata sul sistema.';
 }

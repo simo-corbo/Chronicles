@@ -341,5 +341,14 @@
   "kindOffice": "Office printer",
   "kindPdf": "PDF file",
   "close": "Close",
-  "pdfSaved": "The paper is ready to save or share."
+  "pdfSaved": "The paper is ready to save or share.",
+  "pagesCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "otherPrinters": "Other printers",
+  "addOfficePrinter": "Office printer",
+  "addOfficeNote": "The paper comes out in A4, in columns. Chosen once, then it prints without dialogs.",
+  "addOfficeAndroid": "On Android the system shows its print screen each time.",
+  "addPdf": "PDF file",
+  "addPdfNote": "The paper in A4, to save or share.",
+  "printerKind": "What kind",
+  "noSystemPrinters": "No printers installed on the system."
 }
