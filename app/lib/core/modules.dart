@@ -30,14 +30,14 @@ abstract final class Modules {
   static const notion = AppModule('notion', ModuleKind.source, availability: Availability.comingSoon);
   static const obsidian = AppModule('obsidian', ModuleKind.source, availability: Availability.comingSoon);
 
-  // Games (low priority: only sudoku in the first build)
+  // Games
   static const sudoku = AppModule('sudoku', ModuleKind.game);
   static const crossword = AppModule('crossword', ModuleKind.game, availability: Availability.comingSoon);
   static const wordSearch = AppModule('word-search', ModuleKind.game);
   static const maze = AppModule('maze', ModuleKind.game);
   static const nonogram = AppModule('nonogram', ModuleKind.game, availability: Availability.comingSoon);
   static const kakuro = AppModule('kakuro', ModuleKind.game, availability: Availability.comingSoon);
-  static const chess = AppModule('chess', ModuleKind.game, availability: Availability.comingSoon);
+  static const chess = AppModule('chess', ModuleKind.game);
   static const photoCheck = AppModule('photo-check', ModuleKind.game, availability: Availability.comingSoon);
 
   // On-demand prints

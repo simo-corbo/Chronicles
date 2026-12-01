@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameChess.
   ///
   /// In it, this message translates to:
-  /// **'Scacchi · matto in due'**
+  /// **'Scacchi'**
   String get gameChess;
 
   /// No description provided for @printTitle.
@@ -2203,6 +2203,210 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Nessuna stampante installata sul sistema.'**
   String get noSystemPrinters;
+
+  /// No description provided for @gamesIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Giochi nuovi ogni giorno. Si risolvono sulla carta o qui, come sulla carta.'**
+  String get gamesIntro;
+
+  /// No description provided for @inThePaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel giornale'**
+  String get inThePaper;
+
+  /// No description provided for @todayInThePaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi sul giornale'**
+  String get todayInThePaper;
+
+  /// No description provided for @options.
+  ///
+  /// In it, this message translates to:
+  /// **'Opzioni'**
+  String get options;
+
+  /// No description provided for @solved.
+  ///
+  /// In it, this message translates to:
+  /// **'Risolto.'**
+  String get solved;
+
+  /// No description provided for @restart.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricomincia'**
+  String get restart;
+
+  /// No description provided for @check.
+  ///
+  /// In it, this message translates to:
+  /// **'Controlla'**
+  String get check;
+
+  /// No description provided for @allCorrect.
+  ///
+  /// In it, this message translates to:
+  /// **'Finora tutto giusto.'**
+  String get allCorrect;
+
+  /// No description provided for @mistakesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Un numero sbagliato, segnato in rosso.} other{{count} numeri sbagliati, segnati in rosso.}}'**
+  String mistakesCount(num count);
+
+  /// No description provided for @wordsFound.
+  ///
+  /// In it, this message translates to:
+  /// **'{found} parole su {total}'**
+  String wordsFound(Object found, Object total);
+
+  /// No description provided for @wordSearchPlayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina il dito sopra una parola, dalla prima all\'ultima lettera.'**
+  String get wordSearchPlayHint;
+
+  /// No description provided for @mazePlayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Traccia la strada con il dito, dall\'ingresso in alto all\'uscita in basso.'**
+  String get mazePlayHint;
+
+  /// No description provided for @chessYourMove.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un pezzo bianco, poi la casa dove va.'**
+  String get chessYourMove;
+
+  /// No description provided for @chessWrong.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è questa. Riprova.'**
+  String get chessWrong;
+
+  /// No description provided for @chessReply.
+  ///
+  /// In it, this message translates to:
+  /// **'Il nero risponde. Ora il matto.'**
+  String get chessReply;
+
+  /// No description provided for @riddleReveal.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra la risposta'**
+  String get riddleReveal;
+
+  /// No description provided for @optTheme.
+  ///
+  /// In it, this message translates to:
+  /// **'Tema'**
+  String get optTheme;
+
+  /// No description provided for @optRandom.
+  ///
+  /// In it, this message translates to:
+  /// **'Del giorno'**
+  String get optRandom;
+
+  /// No description provided for @optGrid.
+  ///
+  /// In it, this message translates to:
+  /// **'Griglia'**
+  String get optGrid;
+
+  /// No description provided for @optWords.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole'**
+  String get optWords;
+
+  /// No description provided for @optDirections.
+  ///
+  /// In it, this message translates to:
+  /// **'Direzioni'**
+  String get optDirections;
+
+  /// No description provided for @dirSimple.
+  ///
+  /// In it, this message translates to:
+  /// **'→ e ↓'**
+  String get dirSimple;
+
+  /// No description provided for @dirForward.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche in diagonale'**
+  String get dirForward;
+
+  /// No description provided for @dirAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Anche al contrario'**
+  String get dirAll;
+
+  /// No description provided for @optSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Dimensione'**
+  String get optSize;
+
+  /// No description provided for @sizeSmall.
+  ///
+  /// In it, this message translates to:
+  /// **'Piccolo'**
+  String get sizeSmall;
+
+  /// No description provided for @sizeMedium.
+  ///
+  /// In it, this message translates to:
+  /// **'Medio'**
+  String get sizeMedium;
+
+  /// No description provided for @sizeLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Grande'**
+  String get sizeLarge;
+
+  /// No description provided for @optProblem.
+  ///
+  /// In it, this message translates to:
+  /// **'Problema'**
+  String get optProblem;
+
+  /// No description provided for @mateIn1.
+  ///
+  /// In it, this message translates to:
+  /// **'Matto in 1'**
+  String get mateIn1;
+
+  /// No description provided for @mateIn2.
+  ///
+  /// In it, this message translates to:
+  /// **'Matto in 2'**
+  String get mateIn2;
+
+  /// No description provided for @whoGetsIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Per chi'**
+  String get whoGetsIt;
+
+  /// No description provided for @sharedNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Uguale per tutti: lo stesso gioco a chi usa Chronicles lo stesso giorno, per confrontarsi.'**
+  String get sharedNote;
+
+  /// No description provided for @gamePhotoCheck.
+  ///
+  /// In it, this message translates to:
+  /// **'Correzione con la foto'**
+  String get gamePhotoCheck;
 }
 
 class _AppLocalizationsDelegate

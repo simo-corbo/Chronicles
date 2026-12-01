@@ -126,7 +126,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get gameKakuro => 'Kakuro';
 
   @override
-  String get gameChess => 'Scacchi · matto in due';
+  String get gameChess => 'Scacchi';
 
   @override
   String get printTitle => 'Stampa';
@@ -1154,4 +1154,120 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get noSystemPrinters => 'Nessuna stampante installata sul sistema.';
+
+  @override
+  String get gamesIntro =>
+      'Giochi nuovi ogni giorno. Si risolvono sulla carta o qui, come sulla carta.';
+
+  @override
+  String get inThePaper => 'Nel giornale';
+
+  @override
+  String get todayInThePaper => 'Oggi sul giornale';
+
+  @override
+  String get options => 'Opzioni';
+
+  @override
+  String get solved => 'Risolto.';
+
+  @override
+  String get restart => 'Ricomincia';
+
+  @override
+  String get check => 'Controlla';
+
+  @override
+  String get allCorrect => 'Finora tutto giusto.';
+
+  @override
+  String mistakesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count numeri sbagliati, segnati in rosso.',
+      one: 'Un numero sbagliato, segnato in rosso.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordsFound(Object found, Object total) {
+    return '$found parole su $total';
+  }
+
+  @override
+  String get wordSearchPlayHint =>
+      'Trascina il dito sopra una parola, dalla prima all\'ultima lettera.';
+
+  @override
+  String get mazePlayHint =>
+      'Traccia la strada con il dito, dall\'ingresso in alto all\'uscita in basso.';
+
+  @override
+  String get chessYourMove => 'Tocca un pezzo bianco, poi la casa dove va.';
+
+  @override
+  String get chessWrong => 'Non è questa. Riprova.';
+
+  @override
+  String get chessReply => 'Il nero risponde. Ora il matto.';
+
+  @override
+  String get riddleReveal => 'Mostra la risposta';
+
+  @override
+  String get optTheme => 'Tema';
+
+  @override
+  String get optRandom => 'Del giorno';
+
+  @override
+  String get optGrid => 'Griglia';
+
+  @override
+  String get optWords => 'Parole';
+
+  @override
+  String get optDirections => 'Direzioni';
+
+  @override
+  String get dirSimple => '→ e ↓';
+
+  @override
+  String get dirForward => 'Anche in diagonale';
+
+  @override
+  String get dirAll => 'Anche al contrario';
+
+  @override
+  String get optSize => 'Dimensione';
+
+  @override
+  String get sizeSmall => 'Piccolo';
+
+  @override
+  String get sizeMedium => 'Medio';
+
+  @override
+  String get sizeLarge => 'Grande';
+
+  @override
+  String get optProblem => 'Problema';
+
+  @override
+  String get mateIn1 => 'Matto in 1';
+
+  @override
+  String get mateIn2 => 'Matto in 2';
+
+  @override
+  String get whoGetsIt => 'Per chi';
+
+  @override
+  String get sharedNote =>
+      'Uguale per tutti: lo stesso gioco a chi usa Chronicles lo stesso giorno, per confrontarsi.';
+
+  @override
+  String get gamePhotoCheck => 'Correzione con la foto';
 }

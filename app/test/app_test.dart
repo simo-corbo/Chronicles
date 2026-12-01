@@ -4,6 +4,7 @@ import 'package:chronicles/features/shell.dart';
 import 'package:chronicles/features/today/newspaper.dart';
 import 'package:chronicles/state/edition_state.dart';
 import 'package:chronicles/state/extras_state.dart';
+import 'package:chronicles/state/games_state.dart';
 import 'package:chronicles/state/settings_state.dart';
 import 'package:chronicles/state/sources_state.dart';
 import 'package:chronicles/storage/local_store.dart';
@@ -29,7 +30,7 @@ void phone(WidgetTester tester) {
 void main() {
   const it = Locale('it');
 
-  testWidgets('shows the three sections and switches between them', (tester) async {
+  testWidgets('shows the four sections and switches between them', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
@@ -39,8 +40,8 @@ void main() {
 
     await tester.tap(find.text('Giochi').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Sudoku n.'), findsOneWidget);
-    expect(find.text('IN ARRIVO'), findsWidgets, reason: 'other games are coming soon');
+    expect(find.byKey(const ValueKey('game-card-sudoku')), findsOneWidget);
+    expect(find.text('IN ARRIVO'), findsWidgets, reason: 'other games are coming soon, with their sticker');
   });
 
   testWidgets('the edition screen toggles a block in the shared state', (tester) async {
@@ -149,9 +150,28 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Giochi').last);
     await tester.pumpAndSettle();
-    for (final name in ['Sudoku', 'Parole nascoste', 'Labirinto']) {
-      expect(find.text(name), findsWidgets, reason: name);
+    for (final game in ['sudoku', 'wordsearch', 'maze', 'chess', 'riddle']) {
+      expect(find.byKey(ValueKey('game-card-$game')), findsOneWidget, reason: game);
     }
+    // Chess goes into the paper's rotation with its switch.
+    final container = ProviderScope.containerOf(tester.element(find.byType(Shell)));
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('in-paper-chess')), 200, scrollable: find.byType(Scrollable).last);
+    final before = container.read(extrasProvider).rotation.contains('chess');
+    await tester.tap(find.byKey(const ValueKey('in-paper-chess')));
+    await tester.pumpAndSettle();
+    expect(container.read(extrasProvider).rotation.contains('chess'), !before);
+
+    // Sudoku is played on the phone: a digit goes into the chosen empty cell.
+    await tester.ensureVisible(find.byKey(const ValueKey('open-game-sudoku')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-game-sudoku')));
+    await tester.pumpAndSettle();
+    final sudoku = container.read(dailySudokuProvider);
+    final empty = sudoku.puzzle.indexOf(0);
+    await tester.tap(find.byKey(ValueKey('sudoku-$empty')));
+    await tester.tap(find.text('${sudoku.solution[empty]}').last);
+    await tester.pumpAndSettle();
+    expect((container.read(gamePlayProvider)[sudoku.id]! as List)[empty], sudoku.solution[empty]);
   });
 
   testWidgets('settings can run the setup again', (tester) async {

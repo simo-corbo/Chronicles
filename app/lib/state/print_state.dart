@@ -1,4 +1,5 @@
 import 'package:chronicles_edition/chronicles_edition.dart';
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_printing/chronicles_printing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,6 +11,7 @@ import '../write/draft.dart';
 import 'edition_data_state.dart';
 import 'edition_state.dart';
 import 'extras_state.dart';
+import 'games_state.dart';
 import 'printer_state.dart';
 import 'settings_state.dart';
 
@@ -55,6 +57,36 @@ final renderedQuickPrintProvider = FutureProvider<RenderedEdition>((ref) async {
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(settings.receiptLanguage),
     now: ref.watch(clockProvider)(),
+  );
+});
+
+/// One game alone (`sudoku`, `wordsearch`, `maze`, `chess`, `riddle`), with its
+/// masthead: what "Stampa" prints from the game's page.
+final renderedSingleGameProvider = FutureProvider.family<RenderedEdition, String>((ref, game) async {
+  final settings = ref.watch(editionSettingsProvider);
+  final extras = ref.watch(extrasProvider);
+  final day = ref.watch(todayProvider);
+  final source = RiddleSource.values.byName(const {'riddles', 'quiz', 'mixed'}.contains(extras.riddleSource) ? extras.riddleSource : 'mixed');
+  final data = EditionData(
+    date: day,
+    title: settings.title,
+    sudoku: game == 'sudoku' ? ref.watch(dailySudokuProvider) : null,
+    previousSudoku: game == 'sudoku' ? ref.watch(previousSudokuProvider) : null,
+    wordSearch: game == 'wordsearch' ? ref.watch(dailyWordSearchProvider) : null,
+    maze: game == 'maze' ? ref.watch(dailyMazeProvider) : null,
+    chess: game == 'chess' ? ref.watch(dailyChessProvider) : null,
+    previousChess: game == 'chess' ? ref.watch(previousChessProvider) : null,
+    riddle: game == 'riddle' ? Riddles.forDay(day, language: settings.receiptLanguage, source: source) : null,
+    previousRiddle: game == 'riddle' ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage, source: source) : null,
+  );
+  return renderEdition(
+    data: data,
+    layout: EditionLayout(slots: [for (final id in ['masthead', if (game == 'riddle') 'riddle' else 'game']) BlockSlot(blockId: id, enabled: true)]),
+    catalogue: ref.watch(catalogueProvider),
+    profile: ref.watch(paperProfileProvider),
+    strings: ReceiptStrings.of(settings.receiptLanguage),
+    now: ref.watch(clockProvider)(),
+    template: Templates.byId(extras.receiptStyle),
   );
 });
 

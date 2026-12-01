@@ -42,7 +42,7 @@ class ChessBoardView extends StatelessWidget {
                             painter: _Square(dark: (r + c).isOdd, selected: selected == r * 8 + c, mark: marks.contains(r * 8 + c)),
                             child: Stack(alignment: Alignment.center, children: [
                               if (squares[r * 8 + c].isNotEmpty)
-                                Text(chessGlyph(squares[r * 8 + c]), style: TextStyle(fontSize: cell * 0.78, height: 1.05, color: _ink)),
+                                Text(chessGlyph(squares[r * 8 + c]), style: TextStyle(fontSize: cell * 0.92, height: 1, color: _ink)),
                               if (targets.contains(r * 8 + c))
                                 Container(
                                   width: cell * (squares[r * 8 + c].isEmpty ? 0.26 : 0.9),

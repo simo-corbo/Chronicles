@@ -28,7 +28,10 @@ abstract final class StoreKeys {
   static const ics = 'ics';
   /// When today's paper came out of its sleeve.
   static const paper = 'paper';
-  static const all = {layout, settings, games, printers, onboarding, accounts, extras, ics, paper};
+
+  /// Games being played today on the phone (entries, words found, the path…).
+  static const play = 'games.play';
+  static const all = {layout, settings, games, printers, onboarding, accounts, extras, ics, paper, play};
 }
 
 class MemoryStore implements LocalStore {

@@ -126,7 +126,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameKakuro => 'Kakuro';
 
   @override
-  String get gameChess => 'Chess · mate in two';
+  String get gameChess => 'Chess';
 
   @override
   String get printTitle => 'Print';
@@ -1149,4 +1149,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noSystemPrinters => 'No printers installed on the system.';
+
+  @override
+  String get gamesIntro =>
+      'New games every day. Solve them on paper, or here as on paper.';
+
+  @override
+  String get inThePaper => 'In the paper';
+
+  @override
+  String get todayInThePaper => 'In today\'s paper';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get solved => 'Solved.';
+
+  @override
+  String get restart => 'Start over';
+
+  @override
+  String get check => 'Check';
+
+  @override
+  String get allCorrect => 'All correct so far.';
+
+  @override
+  String mistakesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wrong numbers, marked in red.',
+      one: 'One wrong number, marked in red.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wordsFound(Object found, Object total) {
+    return '$found of $total words';
+  }
+
+  @override
+  String get wordSearchPlayHint =>
+      'Drag across a word, from its first letter to its last.';
+
+  @override
+  String get mazePlayHint =>
+      'Trace the way with a finger, from the entrance at the top to the exit at the bottom.';
+
+  @override
+  String get chessYourMove => 'Tap a white piece, then where it goes.';
+
+  @override
+  String get chessWrong => 'Not this one. Try again.';
+
+  @override
+  String get chessReply => 'Black replies. Now the mate.';
+
+  @override
+  String get riddleReveal => 'Show the answer';
+
+  @override
+  String get optTheme => 'Theme';
+
+  @override
+  String get optRandom => 'The day\'s';
+
+  @override
+  String get optGrid => 'Grid';
+
+  @override
+  String get optWords => 'Words';
+
+  @override
+  String get optDirections => 'Directions';
+
+  @override
+  String get dirSimple => '→ and ↓';
+
+  @override
+  String get dirForward => 'Diagonals too';
+
+  @override
+  String get dirAll => 'Backwards too';
+
+  @override
+  String get optSize => 'Size';
+
+  @override
+  String get sizeSmall => 'Small';
+
+  @override
+  String get sizeMedium => 'Medium';
+
+  @override
+  String get sizeLarge => 'Large';
+
+  @override
+  String get optProblem => 'Problem';
+
+  @override
+  String get mateIn1 => 'Mate in 1';
+
+  @override
+  String get mateIn2 => 'Mate in 2';
+
+  @override
+  String get whoGetsIt => 'For whom';
+
+  @override
+  String get sharedNote =>
+      'Same for everyone: the same game for everyone using Chronicles that day, to compare.';
+
+  @override
+  String get gamePhotoCheck => 'Check by photo';
 }

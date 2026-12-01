@@ -68,3 +68,21 @@ final previousChessProvider = Provider<ChessProblem>((ref) {
   final today = ref.watch(todayProvider);
   return ChessProblem.forDay(today.subtract(Duration(days: today.weekday == DateTime.monday ? 3 : 1)), mateIn: ref.watch(extrasProvider).chessMate, salt: _salt(ref));
 });
+
+/// Today's games in progress on the phone, by puzzle id: whatever each game keeps
+/// (the digits written, the words found, the path drawn). Older days are dropped.
+final gamePlayProvider = NotifierProvider<GamePlayNotifier, Map<String, Object?>>(GamePlayNotifier.new);
+
+class GamePlayNotifier extends Notifier<Map<String, Object?>> {
+  @override
+  Map<String, Object?> build() {
+    persist<Map<String, Object?>>(ref, StoreKeys.play, (m) => m, listenSelf);
+    final today = ref.watch(todayProvider);
+    final date = '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+    final saved = restore(ref, StoreKeys.play, decode: (json) => json, fallback: () => <String, Object?>{});
+    return {for (final e in saved.entries) if (e.key.contains(date)) e.key: e.value};
+  }
+
+  void save(String id, Object? value) => state = {...state, id: value};
+  void clear(String id) => state = {...state}..remove(id);
+}

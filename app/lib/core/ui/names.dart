@@ -40,6 +40,7 @@ extension Names on AppLocalizations {
         'qr' => qr,
         'photo' => photo,
         'label' => label,
+        'photo-check' => gamePhotoCheck,
         _ => id,
       };
 }
