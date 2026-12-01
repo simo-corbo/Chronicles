@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,13 +23,13 @@ import '../../state/settings_state.dart';
 import '../print/print_theatre.dart';
 import '../settings/printers_sheet.dart';
 import 'newspaper.dart';
-import 'newspaper_page.dart';
+import 'newspaper_reader.dart';
 import 'reader_page.dart';
 
 /// Home. Today's paper, delivered in its plastic sleeve the first time it is opened
-/// each day: a tap tears the sleeve off and opens the page. Through the day the paper
-/// shows a little handling. One command prints it: the whole screen becomes the
-/// printer and the paper comes out of it.
+/// each day: a tap tears the sleeve off, then the paper opens in the hand to be leafed
+/// through. Through the day, and with every page turned, it shows more handling. One
+/// command prints it: the whole screen becomes the printer and the paper comes out.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -41,7 +40,7 @@ class TodayScreen extends ConsumerStatefulWidget {
 class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderStateMixin {
   /// 0 = wrapped, 1 = sleeve torn off and gone. Starts open when today's paper has
   /// already been unwrapped.
-  late final _unwrap = AnimationController(vsync: this, duration: const Duration(milliseconds: 750), value: ref.read(unwrappedProvider) == null ? 0 : 1);
+  late final _unwrap = AnimationController(vsync: this, duration: const Duration(milliseconds: 750), value: ref.read(paperDayProvider).wrapped ? 0 : 1);
 
   /// The wear follows the clock: a quiet refresh every few minutes.
   late final Timer _tick = Timer.periodic(const Duration(minutes: 5), (_) {
@@ -65,7 +64,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
   Future<void> _tearSleeve() async {
     if (_unwrap.value == 1) return;
     HapticFeedback.mediumImpact();
-    ref.read(unwrappedProvider.notifier).unwrap();
+    ref.read(paperDayProvider.notifier).unwrap();
     await _unwrap.forward();
   }
 
@@ -79,10 +78,16 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
     await printWithTheatre(context, ref, renderedEditionProvider);
   }
 
+  /// Opens the paper: out of its sleeve the first time, then in the hand to leaf
+  /// through. On desktop it already lies open beside.
   Future<void> _read() async {
+    final wrapped = _unwrap.value < 1;
     await _tearSleeve();
+    if (!mounted || isWide(context)) return;
+    // A moment with the bare paper before it opens.
+    if (wrapped) await Future<void>.delayed(const Duration(milliseconds: 180));
     if (!mounted) return;
-    final printNow = await Navigator.of(context).push<bool>(CupertinoPageRoute(builder: (_) => const ReaderPage()));
+    final printNow = await Navigator.of(context).push<bool>(ReaderPage.route());
     if (printNow == true && mounted) _print();
   }
 
@@ -100,9 +105,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
 
     final now = ref.watch(clockProvider)();
     // A new day brings a new paper, wrapped.
-    final unwrapped = ref.watch(unwrappedProvider);
-    if (unwrapped == null && _unwrap.value == 1 && !_unwrap.isAnimating) _unwrap.value = 0;
-    final wear = paperWear(unwrapped, now);
+    final day = ref.watch(paperDayProvider);
+    if (day.wrapped && _unwrap.value == 1 && !_unwrap.isAnimating) _unwrap.value = 0;
+    final wear = day.wearAt(now);
     final headline = data == null ? null : buildHeadline(data, strings);
     String cm(double v) => '${v.toStringAsFixed(v < 10 ? 1 : 0).replaceAll('.', l.localeName == 'it' ? ',' : '.')} cm';
 
@@ -164,7 +169,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                                 // Handled papers sit a little askew.
                                 child: Transform.rotate(
                                   angle: -0.012 + 0.02 * wear,
-                                  child: GestureDetector(key: const ValueKey('today-paper'), onTap: _read, child: face),
+                                  child: GestureDetector(
+                                    key: const ValueKey('today-paper'),
+                                    onTap: _read,
+                                    child: wide ? face : Hero(tag: ReaderPage.heroTag, flightShuttleBuilder: paperFlight, child: face),
+                                  ),
                                 ),
                               ),
                               Positioned(
@@ -235,7 +244,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                     children: [
                       SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: Text(l.todaysPage.toUpperCase(), style: TextStyles.kicker(p, size: 11)))),
                       const SizedBox(height: 6),
-                      const Expanded(child: NewspaperViewer(padding: EdgeInsets.fromLTRB(8, 8, 8, 40))),
+                      const Expanded(child: Padding(padding: EdgeInsets.fromLTRB(8, 8, 8, 28), child: NewspaperReader())),
                     ],
                   ),
                 ),

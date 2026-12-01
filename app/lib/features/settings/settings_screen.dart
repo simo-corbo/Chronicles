@@ -99,7 +99,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   /// What the lamp's caption says: its name and the look in use.
-  String _lampLabel(AppLocalizations l) => '${l.deskLight} · ${switch (ref.watch(extrasProvider).theme) {
+  String _lampLabel(AppLocalizations l) =>
+      '${l.deskLight} · ${switch (ref.watch(extrasProvider).theme) {
         'light' => l.themeLight,
         'dark' => l.themeDark,
         _ => l.themeAuto,
@@ -143,36 +144,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     else
                       const SizedBox(height: 48),
                     const Spacer(),
-                    if (open != null) Text('${sections.indexOf(open) + 1}/${sections.length}', style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: open == null
+                          ? const SizedBox.shrink()
+                          : Text(
+                              '${sections.indexOf(open) + 1}/${sections.length}',
+                              key: ValueKey(open),
+                              style: TextStyles.kicker(p, size: 11, color: p.inkSoft),
+                            ),
+                    ),
                   ],
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: open == null
-                      ? Column(
-                          key: const ValueKey('title'),
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Text(l.settings, style: TextStyles.headline(p, size: 42)),
-                            const SizedBox(height: 4),
-                            Text(l.settingsDeskHint, style: TextStyles.italic(p, size: 16, color: p.inkSoft)),
-                          ],
-                        )
-                      : Row(
-                          key: ValueKey(open),
-                          children: [
-                            Container(width: 18, height: 2, color: p.crimson),
-                            const SizedBox(width: 8),
-                            Text(l.settings.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(deskName(l, open), style: TextStyles.headline(p, size: 30), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            ),
-                          ],
-                        ),
+                // The title changes height between the desk and a section: the space
+                // follows the title in view, the old one fades over it.
+                child: AnimatedSize(
+                  duration: Desk.glide,
+                  curve: Desk.glideCurve,
+                  alignment: Alignment.topLeft,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    layoutBuilder: (current, previous) => Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.topLeft,
+                      children: [
+                        for (final old in previous) Positioned(left: 0, right: 0, top: 0, child: old),
+                        ?current,
+                      ],
+                    ),
+                    child: open == null
+                        ? Column(
+                            key: const ValueKey('title'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(l.settings, style: TextStyles.headline(p, size: 42)),
+                              const SizedBox(height: 4),
+                              Text(l.settingsDeskHint, style: TextStyles.italic(p, size: 16, color: p.inkSoft)),
+                            ],
+                          )
+                        : Row(
+                            key: ValueKey(open),
+                            children: [
+                              Container(width: 18, height: 2, color: p.crimson),
+                              const SizedBox(width: 8),
+                              Text(l.settings.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.crimson)),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(deskName(l, open), style: TextStyles.headline(p, size: 30), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
               if (isWide(context))
@@ -186,8 +211,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           AnimatedContainer(
-                            duration: const Duration(milliseconds: 500),
-                            curve: Curves.easeInOutCubic,
+                            duration: Desk.glide,
+                            curve: Desk.glideCurve,
                             height: deskHeight,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Desk(
@@ -197,7 +222,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               day: DateTime.now().day,
                               weatherCode: weather?.code ?? 2,
                               tilt: false,
-                              labels: open == null ? {for (final item in sections) item: deskName(l, item), DeskItem.lamp: _lampLabel(l)} : const {},
+                              labels: {for (final item in sections) item: deskName(l, item), DeskItem.lamp: _lampLabel(l)},
+                              captions: open == null,
                               lamp: ref.watch(extrasProvider).theme,
                             ),
                           ),
@@ -225,7 +251,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         ),
                                       ),
                                     )
-                                  : _body(open, EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom)),
+                                  : KeyedSubtree(key: ValueKey(open), child: _roomy(_body(open, EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom)))),
                             ),
                           ),
                         ],
@@ -296,6 +322,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
     );
   }
+
+  /// A section coming in while the desk is still shrinking has little room for a
+  /// moment: it is laid out at a comfortable height and clipped, rather than squeezed.
+  static Widget _roomy(Widget child) => ClipRect(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final h = math.max(box.maxHeight, 220.0);
+            return OverflowBox(alignment: Alignment.topCenter, minHeight: h, maxHeight: h, child: child);
+          },
+        ),
+      );
 
   /// An open section: a list of settings, or for the scissors the cuttings of the paper.
   Widget _body(DeskItem item, EdgeInsets padding) => item == DeskItem.scissors

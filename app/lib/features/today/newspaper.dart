@@ -75,7 +75,7 @@ class NewspaperFront extends StatelessWidget {
       width: width,
       height: width * 1.42,
       padding: EdgeInsets.fromLTRB(16 * k, 14 * k, 16 * k, 0),
-      decoration: BoxDecoration(color: Color.lerp(sheet, const Color(0xFFEFE7D4), 0.55 * wear), boxShadow: const [
+      decoration: BoxDecoration(color: wornSheet(sheet, wear), boxShadow: const [
         BoxShadow(color: Color(0x2E17150F), blurRadius: 2, offset: Offset(0, 1)),
         BoxShadow(color: Color(0x4017150F), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 26)),
       ]),
@@ -131,14 +131,22 @@ class NewspaperFront extends StatelessWidget {
     if (wear <= 0) return page;
     return Stack(children: [
       page,
-      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Wear(wear, k)))),
+      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: WearPainter(wear, k)))),
     ]);
   }
 }
 
-/// The traces of a day of reading, drawn over the page.
-class _Wear extends CustomPainter {
-  _Wear(this.wear, this.k);
+/// The sheet's colour after [wear] (0–1) of handling: newsprint warms as the day goes.
+Color wornSheet(Color sheet, double wear) => Color.lerp(sheet, const Color(0xFFEBE1C9), 0.7 * wear)!;
+
+/// The traces of a day of reading, drawn over a page: the fold across the middle, the
+/// edges darkening, a thumb mark and, later, a dog-eared corner. [k] scales them with
+/// the page (1 for a page 300 wide); [corner] leaves the dog-ear out; [crease] softens
+/// the fold where it crosses text to read.
+class WearPainter extends CustomPainter {
+  WearPainter(this.wear, this.k, {this.corner = true, this.crease = 1});
+  final bool corner;
+  final double crease;
   final double wear;
   final double k;
 
@@ -146,7 +154,7 @@ class _Wear extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // The fold across the middle: a soft shadow under a thin highlight.
     final y = size.height * 0.5;
-    final fold = 0.05 + 0.1 * wear;
+    final fold = (0.06 + 0.14 * wear) * crease;
     canvas
       ..drawRect(
         Rect.fromLTRB(0, y - 10 * k, size.width, y + 10 * k),
@@ -165,7 +173,7 @@ class _Wear extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 6 * k
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * k)
-          ..color = Color.fromRGBO(120, 96, 52, 0.08 * wear),
+          ..color = Color.fromRGBO(120, 96, 52, 0.12 * wear),
       );
     // A thumb mark near the lower left edge, after a few hours.
     if (wear > 0.3) {
@@ -174,11 +182,11 @@ class _Wear extends CustomPainter {
         Rect.fromCenter(center: c, width: 26 * k, height: 34 * k),
         Paint()
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * k)
-          ..color = Color.fromRGBO(60, 52, 40, 0.07 * (wear - 0.3) / 0.7),
+          ..color = Color.fromRGBO(60, 52, 40, 0.09 * (wear - 0.3) / 0.7),
       );
     }
     // The lower right corner folds over, more as the day goes on.
-    final ear = (wear - 0.15).clamp(0.0, 1.0) * 18 * k;
+    final ear = corner ? (wear - 0.15).clamp(0.0, 1.0) * 18 * k : 0.0;
     if (ear > 1) {
       final w = size.width, h = size.height;
       canvas
@@ -194,7 +202,7 @@ class _Wear extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Wear old) => old.wear != wear || old.k != k;
+  bool shouldRepaint(WearPainter old) => old.wear != wear || old.k != k || old.corner != corner || old.crease != crease;
 }
 
 /// The transparent sleeve the paper is delivered in: glossy streaks, crimped ends and

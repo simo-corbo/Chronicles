@@ -27,7 +27,12 @@ class Desk extends StatelessWidget {
     this.overview,
     this.zoom = true,
     this.lamp = 'system',
+    this.captions = true,
   });
+
+  /// Whether the [labels] show under the objects; they fade when this changes (they
+  /// still name the objects to screen readers).
+  final bool captions;
 
   /// The app's look, shown by the lamp: `light` lit, `dark` off, `system` with a small
   /// solar panel (it follows the daylight of the system).
@@ -77,26 +82,43 @@ class Desk extends StatelessWidget {
     DeskItem.chart: Rect.fromLTWH(560, 720, 136, 136),
   };
 
+  /// How long the camera takes to glide between objects.
+  static const glide = Duration(milliseconds: 650);
+  static const glideCurve = Curves.easeInOutCubic;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final view = Size(box.maxWidth, box.maxHeight.isFinite ? box.maxHeight : box.maxWidth * scene.height / scene.width);
       final target = focus == null || !zoom ? (overview ?? Offset.zero & scene) : rects[focus]!.inflate(46);
-      final scale = math.min(view.width / target.width, view.height / target.height).clamp(0.1, 3.2).toDouble();
-      final dx = view.width / 2 - target.center.dx * scale, dy = view.height / 2 - target.center.dy * scale;
+      // The camera glides over the scene's own coordinates and is framed into the view
+      // on every frame, so it stays smooth while the view itself changes size.
+      Matrix4 frame(Rect r) {
+        final scale = math.min(view.width / r.width, view.height / r.height).clamp(0.1, 3.2).toDouble();
+        return Matrix4.identity()
+          ..translateByDouble(view.width / 2 - r.center.dx * scale, view.height / 2 - r.center.dy * scale, 0, 1)
+          ..scaleByDouble(scale, scale, 1, 1);
+      }
+
       // The scene keeps its own size inside a Stack, so taps reach every object: a
       // scaled child larger than its box would only be hit inside the box.
       return ClipRect(
         child: SizedBox(
           width: view.width,
           height: view.height,
-          child: Transform(
-            transform: tilt
-                ? (Matrix4.identity()
-                    ..setEntry(3, 2, 0.0007)
-                    ..rotateX(focus == null ? 0.12 : 0.04))
-                : Matrix4.identity(),
-            alignment: Alignment.center,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: tilt ? (focus == null ? 0.12 : 0.04) : 0),
+            duration: glide,
+            curve: glideCurve,
+            builder: (context, angle, child) => Transform(
+              transform: angle == 0
+                  ? Matrix4.identity()
+                  : (Matrix4.identity()
+                      ..setEntry(3, 2, 0.0007)
+                      ..rotateX(angle)),
+              alignment: Alignment.center,
+              child: child,
+            ),
             child: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -105,15 +127,11 @@ class Desk extends StatelessWidget {
                   top: 0,
                   width: scene.width,
                   height: scene.height,
-                  child: TweenAnimationBuilder<Matrix4>(
-                    tween: Matrix4Tween(
-                      end: Matrix4.identity()
-                        ..translateByDouble(dx, dy, 0, 1)
-                        ..scaleByDouble(scale, scale, 1, 1),
-                    ),
-                    duration: const Duration(milliseconds: 900),
-                    curve: Curves.easeInOutCubic,
-                    builder: (context, m, child) => Transform(transform: m, child: child),
+                  child: TweenAnimationBuilder<Rect?>(
+                    tween: RectTween(end: target),
+                    duration: glide,
+                    curve: glideCurve,
+                    builder: (context, r, child) => Transform(transform: frame(r ?? target), child: child),
                     child: SizedBox.fromSize(size: scene, child: _scene(context)),
                   ),
                 ),
@@ -142,7 +160,8 @@ class Desk extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             child: AnimatedOpacity(
               opacity: dim ? 0.35 : 1,
-              duration: const Duration(milliseconds: 500),
+              duration: glide,
+              curve: glideCurve,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -165,11 +184,15 @@ class Desk extends StatelessWidget {
                       left: -40,
                       right: -40,
                       bottom: -40,
-                      child: Text(
-                        labels[item]!.toUpperCase(),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        style: const TextStyle(fontFamily: Fonts.ui, fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: _ink),
+                      child: AnimatedOpacity(
+                        opacity: captions ? 1 : 0,
+                        duration: const Duration(milliseconds: 260),
+                        child: Text(
+                          labels[item]!.toUpperCase(),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: const TextStyle(fontFamily: Fonts.ui, fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: 2.4, color: _ink),
+                        ),
                       ),
                     ),
                 ],
@@ -927,7 +950,15 @@ class _Lamp extends StatelessWidget {
               boxShadow: const [BoxShadow(color: Color(0x4017150F), blurRadius: 8, offset: Offset(3, 5))],
             ),
             alignment: Alignment.center,
-            child: Container(width: 14, height: 14, decoration: BoxDecoration(shape: BoxShape.circle, color: lit ? _red : const Color(0xFF3A372F), border: Border.all(color: _sheet, width: 1.2))),
+            child: Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: lit ? _red : const Color(0xFF3A372F),
+                border: Border.all(color: _sheet, width: 1.2),
+              ),
+            ),
           ),
         ),
         // Following the system: a small solar panel wired to the base.
@@ -953,7 +984,10 @@ class _Lamp extends StatelessWidget {
                             children: [
                               for (var col = 0; col < 4; col++)
                                 Expanded(
-                                  child: Padding(padding: EdgeInsets.only(left: col == 0 ? 0 : 1.5), child: const ColoredBox(color: Color(0xFF4F6489))),
+                                  child: Padding(
+                                    padding: EdgeInsets.only(left: col == 0 ? 0 : 1.5),
+                                    child: const ColoredBox(color: Color(0xFF4F6489)),
+                                  ),
                                 ),
                             ],
                           ),

@@ -16,7 +16,7 @@ import '../edition/edition_view.dart';
 /// Today's paper as a real newspaper page: the masthead across the top, the lead story
 /// with its picture, then every block in the order chosen in the settings, flowing
 /// down three columns divided by rules. Drawn at a fixed [width] (logical pixels) and
-/// as tall as its content; the reader zooms it, the office printer prints it.
+/// as tall as its content; the office printer prints it.
 class NewspaperSheet extends ConsumerWidget {
   const NewspaperSheet({super.key, this.width = NewspaperSheet.pageWidth});
 
@@ -246,70 +246,4 @@ class RenderColumnFlow extends RenderBox with ContainerRenderObjectMixin<RenderB
   double computeMinIntrinsicHeight(double width) => 0;
   @override
   double computeMaxIntrinsicHeight(double width) => 0;
-}
-
-/// The page in hand: framed on the desk, zoomed with two fingers or a double tap; it
-/// starts with the whole width in view.
-class NewspaperViewer extends StatefulWidget {
-  const NewspaperViewer({super.key, this.padding = const EdgeInsets.fromLTRB(12, 12, 12, 120)});
-  final EdgeInsets padding;
-
-  @override
-  State<NewspaperViewer> createState() => _NewspaperViewerState();
-}
-
-class _NewspaperViewerState extends State<NewspaperViewer> {
-  final _controller = TransformationController();
-  double? _fit;
-  Offset? _tap;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          final pageW = NewspaperSheet.pageWidth + widget.padding.horizontal;
-          final fit = box.maxWidth / pageW;
-          if (_fit != fit) {
-            _fit = fit;
-            _controller.value = Matrix4.diagonal3Values(fit, fit, 1);
-          }
-          return GestureDetector(
-            onDoubleTapDown: (d) => _tap = d.localPosition,
-            onDoubleTap: () {
-              final scale = _controller.value.getMaxScaleOnAxis();
-              if (scale > fit * 1.3) {
-                _controller.value = Matrix4.diagonal3Values(fit, fit, 1);
-              } else {
-                // Zoom so a column fills the screen, around the tapped point.
-                final target = fit * 2.8, at = _controller.toScene(_tap ?? Offset.zero);
-                _controller.value = Matrix4.identity()
-                  ..translateByDouble(-at.dx * target + (_tap?.dx ?? 0), -at.dy * target + (_tap?.dy ?? 0), 0, 1)
-                  ..scaleByDouble(target, target, 1, 1);
-              }
-            },
-            child: InteractiveViewer(
-              transformationController: _controller,
-              constrained: false,
-              minScale: fit * 0.9,
-              maxScale: fit * 6,
-              boundaryMargin: const EdgeInsets.all(80),
-              child: Padding(
-                padding: widget.padding,
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(boxShadow: [
-                    BoxShadow(color: Color(0x2E17150F), blurRadius: 3, offset: Offset(0, 1)),
-                    BoxShadow(color: Color(0x3317150F), blurRadius: 60, spreadRadius: -20, offset: Offset(0, 30)),
-                  ]),
-                  child: NewspaperSheet(),
-                ),
-              ),
-            ),
-          );
-        },
-      );
 }
