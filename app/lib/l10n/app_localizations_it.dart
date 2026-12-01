@@ -1082,22 +1082,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get deskLight => 'Luce';
 
   @override
-  String get themeLabel => 'Aspetto';
-
-  @override
-  String get themeSystem => 'Come il sistema';
-
-  @override
   String get themeLight => 'Chiaro';
 
   @override
   String get themeDark => 'Scuro';
 
   @override
-  String get themeNote =>
-      'Il giornale stampato non cambia: è l\'aspetto dell\'app.';
-
-  @override
   String get layoutNote =>
       'Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L\'ordine vale per la carta e per lo schermo.';
+
+  @override
+  String get themeAuto => 'auto';
 }

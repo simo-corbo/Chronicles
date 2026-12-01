@@ -64,7 +64,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     DeskItem.calendar,
     DeskItem.phone,
     DeskItem.notebook,
-    DeskItem.lamp,
     DeskItem.radio,
     DeskItem.ticket,
     DeskItem.chart,
@@ -88,7 +87,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _ => '',
   };
 
+  /// The lamp is a switch, not a section: system (solar panel) → on (light) → off (dark).
+  void _toggleLamp() {
+    final x = ref.read(extrasProvider.notifier);
+    final next = switch (ref.read(extrasProvider).theme) {
+      'system' => 'light',
+      'light' => 'dark',
+      _ => 'system',
+    };
+    x.update((e) => e.copyWith(theme: next));
+  }
+
+  /// What the lamp's caption says: its name and the look in use.
+  String _lampLabel(AppLocalizations l) => '${l.deskLight} · ${switch (ref.watch(extrasProvider).theme) {
+        'light' => l.themeLight,
+        'dark' => l.themeDark,
+        _ => l.themeAuto,
+      }}';
+
   void _focus(DeskItem? item) {
+    if (item == DeskItem.lamp) return _toggleLamp();
     if (item != null && !sections.contains(item)) return;
     setState(() => _open = item == _open ? null : item);
   }
@@ -179,7 +197,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               day: DateTime.now().day,
                               weatherCode: weather?.code ?? 2,
                               tilt: false,
-                              labels: open == null ? {for (final item in sections) item: deskName(l, item)} : const {},
+                              labels: open == null ? {for (final item in sections) item: deskName(l, item), DeskItem.lamp: _lampLabel(l)} : const {},
+                              lamp: ref.watch(extrasProvider).theme,
                             ),
                           ),
                           Expanded(
@@ -240,7 +259,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               day: DateTime.now().day,
               weatherCode: weatherCode,
               tilt: false,
-              labels: {for (final item in sections) item: deskName(l, item)},
+              labels: {for (final item in sections) item: deskName(l, item), DeskItem.lamp: _lampLabel(l)},
+              lamp: ref.watch(extrasProvider).theme,
             ),
           ),
         ),
@@ -389,23 +409,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           value: lang(settings.receiptLanguage),
           onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((e) => e.copyWith(receiptLanguage: v))),
         ),
-      ],
-      DeskItem.lamp => [
-        Text(l.themeLabel.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (id, label) in [('system', l.themeSystem), ('light', l.themeLight), ('dark', l.themeDark)])
-              Tag(
-                label: label,
-                selected: extras.theme == id,
-                onTap: () => x.update((e) => e.copyWith(theme: id)),
-              ),
-          ],
-        ),
-        _Note(l.themeNote),
       ],
       DeskItem.printer => [SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet()))],
       DeskItem.window => [

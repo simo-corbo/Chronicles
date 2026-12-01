@@ -2078,18 +2078,6 @@ abstract class AppLocalizations {
   /// **'Luce'**
   String get deskLight;
 
-  /// No description provided for @themeLabel.
-  ///
-  /// In it, this message translates to:
-  /// **'Aspetto'**
-  String get themeLabel;
-
-  /// No description provided for @themeSystem.
-  ///
-  /// In it, this message translates to:
-  /// **'Come il sistema'**
-  String get themeSystem;
-
   /// No description provided for @themeLight.
   ///
   /// In it, this message translates to:
@@ -2102,17 +2090,17 @@ abstract class AppLocalizations {
   /// **'Scuro'**
   String get themeDark;
 
-  /// No description provided for @themeNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Il giornale stampato non cambia: è l\'aspetto dell\'app.'**
-  String get themeNote;
-
   /// No description provided for @layoutNote.
   ///
   /// In it, this message translates to:
   /// **'Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L\'ordine vale per la carta e per lo schermo.'**
   String get layoutNote;
+
+  /// No description provided for @themeAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'auto'**
+  String get themeAuto;
 }
 
 class _AppLocalizationsDelegate

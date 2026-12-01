@@ -1,5 +1,6 @@
 import 'package:chronicles/app.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
+import 'package:chronicles/features/shell.dart';
 import 'package:chronicles/state/edition_state.dart';
 import 'package:chronicles/state/extras_state.dart';
 import 'package:chronicles/state/settings_state.dart';
@@ -158,13 +159,20 @@ void main() {
     await tester.tap(find.text('Impostazioni'));
     await tester.pumpAndSettle();
     // Every object on the desk opens its section, the back arrow returns to the desk.
-    for (final item in ['paper', 'scissors', 'stamp', 'printer', 'window', 'calendar', 'phone', 'notebook', 'lamp', 'radio', 'ticket', 'chart']) {
+    for (final item in ['paper', 'scissors', 'stamp', 'printer', 'window', 'calendar', 'phone', 'notebook', 'radio', 'ticket', 'chart']) {
       await tester.tap(find.byKey(ValueKey('desk-$item')));
       await tester.pumpAndSettle();
       expect(find.text('Tocca un oggetto sulla scrivania.'), findsNothing, reason: item);
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Tocca un oggetto sulla scrivania.'), findsOneWidget, reason: item);
+    }
+    // The lamp is a switch: system → light → dark → system.
+    final container = ProviderScope.containerOf(tester.element(find.byType(Shell)));
+    for (final expected in ['light', 'dark', 'system']) {
+      await tester.tap(find.byKey(const ValueKey('desk-lamp')));
+      await tester.pumpAndSettle();
+      expect(container.read(extrasProvider).theme, expected);
     }
     await tester.tap(find.byKey(const ValueKey('desk-coffee')));
     await tester.pumpAndSettle();

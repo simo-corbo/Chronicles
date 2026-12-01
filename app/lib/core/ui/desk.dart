@@ -26,7 +26,12 @@ class Desk extends StatelessWidget {
     this.tilt = true,
     this.overview,
     this.zoom = true,
+    this.lamp = 'system',
   });
+
+  /// The app's look, shown by the lamp: `light` lit, `dark` off, `system` with a small
+  /// solar panel (it follows the daylight of the system).
+  final String lamp;
 
   /// Whether the camera moves to [focus]; when false the object in focus is only
   /// highlighted (the others dim), as on desktop where its section sits beside the desk.
@@ -200,7 +205,7 @@ class Desk extends StatelessWidget {
         place(DeskItem.paper, _Paper(masthead: masthead, weatherCode: weatherCode), angle: -0.06),
         place(DeskItem.notebook, const _Notebook(), angle: 0.07),
         place(DeskItem.stamp, const _Stamp(), angle: -0.05),
-        place(DeskItem.lamp, const _Lamp()),
+        place(DeskItem.lamp, _Lamp(state: lamp)),
         place(DeskItem.scissors, const _Scissors(), angle: 0.04),
         place(DeskItem.coffee, const _Coffee()),
         place(DeskItem.radio, const _Radio(), angle: 0.03),
@@ -882,60 +887,97 @@ class _Stamp extends StatelessWidget {
 /// A desk lamp from above, for light and dark: an arm on a heavy base, the shade
 /// tilted down, a warm pool of light on the desk.
 class _Lamp extends StatelessWidget {
-  const _Lamp();
+  const _Lamp({required this.state});
+  final String state;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      // The pool of light on the desk.
-      Positioned(
-        left: -34,
-        top: 4,
-        width: 150,
-        height: 130,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(colors: [const Color(0xFFFFF7DC), const Color(0xFFFFF7DC).withValues(alpha: 0.55), const Color(0x00FFF7DC)], stops: const [0, 0.55, 1]),
-          ),
-        ),
-      ),
-      Positioned.fill(child: CustomPaint(painter: _LampArm())),
-      // The base.
-      Positioned(
-        right: 4,
-        bottom: 2,
-        width: 46,
-        height: 46,
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _ink,
-            boxShadow: const [BoxShadow(color: Color(0x4017150F), blurRadius: 8, offset: Offset(3, 5))],
-          ),
-          alignment: Alignment.center,
-          child: Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF3A372F),
-              border: Border.all(color: _sheet, width: 1.2),
+  Widget build(BuildContext context) {
+    final lit = state != 'dark';
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // The pool of light on the desk; when the lamp is off, a faint shadow.
+        Positioned(
+          left: -34,
+          top: 4,
+          width: 150,
+          height: 130,
+          child: AnimatedOpacity(
+            opacity: lit ? 1 : 0,
+            duration: const Duration(milliseconds: 400),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [const Color(0xFFFFF7DC), const Color(0xFFFFF7DC).withValues(alpha: 0.55), const Color(0x00FFF7DC)], stops: const [0, 0.55, 1]),
+              ),
             ),
           ),
         ),
-      ),
-      // The shade: a dome, lit from inside at its rim.
-      Positioned(
-        left: 4,
-        top: 26,
-        width: 76,
-        height: 64,
-        child: Transform.rotate(angle: -0.5, child: CustomPaint(painter: _Shade())),
-      ),
-    ],
-  );
+        Positioned.fill(child: CustomPaint(painter: _LampArm())),
+        // The base.
+        Positioned(
+          right: 4,
+          bottom: 2,
+          width: 46,
+          height: 46,
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _ink,
+              boxShadow: const [BoxShadow(color: Color(0x4017150F), blurRadius: 8, offset: Offset(3, 5))],
+            ),
+            alignment: Alignment.center,
+            child: Container(width: 14, height: 14, decoration: BoxDecoration(shape: BoxShape.circle, color: lit ? _red : const Color(0xFF3A372F), border: Border.all(color: _sheet, width: 1.2))),
+          ),
+        ),
+        // Following the system: a small solar panel wired to the base.
+        if (state == 'system')
+          Positioned(
+            right: -22,
+            top: 4,
+            width: 46,
+            height: 34,
+            child: Transform.rotate(
+              angle: 0.18,
+              child: Container(
+                decoration: _object(color: const Color(0xFF2C3A55), radius: 2, lift: 0.8),
+                padding: const EdgeInsets.all(3),
+                // Twelve cells in a grid.
+                child: Column(
+                  children: [
+                    for (var row = 0; row < 3; row++)
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: row == 0 ? 0 : 1.5),
+                          child: Row(
+                            children: [
+                              for (var col = 0; col < 4; col++)
+                                Expanded(
+                                  child: Padding(padding: EdgeInsets.only(left: col == 0 ? 0 : 1.5), child: const ColoredBox(color: Color(0xFF4F6489))),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        // The shade: a dome, lit from inside at its rim when on.
+        Positioned(
+          left: 4,
+          top: 26,
+          width: 76,
+          height: 64,
+          child: Transform.rotate(
+            angle: -0.5,
+            child: CustomPaint(painter: _Shade(lit: lit)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _LampArm extends CustomPainter {
@@ -974,6 +1016,9 @@ class _LampArm extends CustomPainter {
 }
 
 class _Shade extends CustomPainter {
+  _Shade({required this.lit});
+  final bool lit;
+
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
@@ -987,8 +1032,8 @@ class _Shade extends CustomPainter {
     // The rim and the bulb's glow inside it.
     final rim = Rect.fromLTRB(r.left, r.bottom * 0.62, r.right, r.bottom);
     canvas
-      ..drawOval(rim, Paint()..color = const Color(0xFFFFF4D6))
-      ..drawOval(rim.deflate(7), Paint()..color = const Color(0xFFFFE7A8))
+      ..drawOval(rim, Paint()..color = lit ? const Color(0xFFFFF4D6) : const Color(0xFF3A372F))
+      ..drawOval(rim.deflate(7), Paint()..color = lit ? const Color(0xFFFFE7A8) : const Color(0xFF17150F))
       ..drawOval(
         rim,
         Paint()
@@ -1006,7 +1051,7 @@ class _Shade extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Shade old) => false;
+  bool shouldRepaint(_Shade old) => old.lit != lit;
 }
 
 /// Scissors on a ruler: cutting and ordering the paper, and its length.

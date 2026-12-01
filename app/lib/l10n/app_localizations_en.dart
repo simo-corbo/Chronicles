@@ -1077,22 +1077,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deskLight => 'Light';
 
   @override
-  String get themeLabel => 'Appearance';
-
-  @override
-  String get themeSystem => 'Match the system';
-
-  @override
   String get themeLight => 'Light';
 
   @override
   String get themeDark => 'Dark';
 
   @override
-  String get themeNote =>
-      'The printed paper does not change: this is how the app looks.';
-
-  @override
   String get layoutNote =>
       'Drag a cutting to move it, switch it off to take it out of the paper. The order holds on paper and on screen.';
+
+  @override
+  String get themeAuto => 'auto';
 }
