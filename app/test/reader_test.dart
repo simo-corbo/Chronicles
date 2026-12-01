@@ -55,6 +55,22 @@ void main() {
       ]);
     });
 
+    test('a title stays with what follows even when together they exceed a page', () {
+      // A maze with its title, taller than a page: the title is not left alone.
+      final pages = paginate([300, 40, 450, 20], [false, true, false, false], first: 400, rest: 400, columns: 1);
+      expect(pages, [
+        [
+          [0],
+        ],
+        [
+          [1, 2],
+        ],
+        [
+          [3],
+        ],
+      ]);
+    });
+
     test('with no room under the front head the text starts on the second page', () {
       final pages = paginate([30], [false], first: 20, rest: 100, columns: 1);
       expect(pages, [

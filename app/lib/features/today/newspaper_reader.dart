@@ -87,12 +87,17 @@ class _NewspaperReaderState extends ConsumerState<NewspaperReader> {
 
         Widget page(int i) {
           final available = contentH - (ready ? heights[i == 0 ? 0 : 1] : 0);
-          Widget piece(int n) {
+          // How far down its column the [k]th piece starts.
+          double above(List<int> column, int k) => ready ? column.take(k).fold(0.0, (y, m) => y + heights[m + 2]) : 0;
+
+          // [room]: what is left of the column where the piece starts.
+          Widget piece(int n, double room) {
             final child = pieces[n].child;
-            // Taller than a whole column (a big grid on a small screen): drawn smaller.
-            if (ready && heights[n + 2] > available) {
+            // Taller than what is left of a fresh column (a game with its title on a
+            // small screen): drawn smaller rather than parted.
+            if (ready && heights[n + 2] > room + 0.5) {
               return SizedBox(
-                height: available,
+                height: math.max(0.0, room),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.topCenter,
@@ -134,7 +139,7 @@ class _NewspaperReaderState extends ConsumerState<NewspaperReader> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     if (c < cols.length)
-                                      for (final n in cols[c]) piece(n),
+                                      for (final (k, n) in cols[c].indexed) piece(n, available - above(cols[c], k)),
                                   ],
                                 ),
                               ),
@@ -219,14 +224,19 @@ String _date(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.day}
 /// one (a section's title).
 typedef _Piece = ({Widget child, bool keep});
 
-/// The blocks broken into pieces: a block made of lines gives one piece per line, its
-/// title kept with the first; the sources close the paper.
+/// Blocks that are lists, which may run on from one column or page to the next between
+/// their lines. The others (a game, the weather, a table of quotes) are read as a whole
+/// and are never parted from their title.
+const _lists = {'news', 'agenda', 'reminders', 'birthdays', 'wikipedia', 'curiosities', 'strikes', 'mail', 'footer'};
+
+/// The blocks broken into pieces: a list gives one piece per line, its title kept with
+/// the first; any other block is one piece. The sources close the paper.
 List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate template, List<String> ids) {
   final out = <_Piece>[];
   var n = 0;
-  void add(Widget? block) {
+  void add(String id, Widget? block) {
     if (block == null) return;
-    if (block is Column && block.children.length > 1) {
+    if (_lists.contains(id) && block is Column && block.children.length > 1) {
       for (final (i, c) in block.children.indexed) {
         out.add((child: c, keep: i == 0));
       }
@@ -239,7 +249,7 @@ List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate t
     if (id == 'masthead' || id == 'footer') continue;
     final block = blockSection(id, data, strings, PaperStyle(template, number: n + 1));
     if (block != null) n++;
-    add(block);
+    add(id, block);
   }
   final footer = ids.contains('footer') ? blockSection('footer', data, strings, PaperStyle(template)) : null;
   if (footer != null) {
@@ -250,7 +260,7 @@ List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate t
       ),
       keep: true,
     ));
-    add(footer);
+    add('footer', footer);
   }
   return out;
 }
@@ -258,7 +268,9 @@ List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate t
 /// Lays pieces of the given [heights] down the pages, in order: [columns] columns a
 /// page, each filled before the next, [first] tall on the front page (under its head)
 /// and [rest] on the others. A piece that must stay with the next one moves on with
-/// it. Returns, for every page, the pieces of each of its columns.
+/// it, and when even a fresh column cannot hold both they stay together all the same
+/// (the second is then drawn smaller). Returns, for every page, the pieces of each of
+/// its columns.
 List<List<List<int>>> paginate(List<double> heights, List<bool> keep, {required double first, required double rest, required int columns}) {
   final pages = <List<List<int>>>[];
   var page = <List<int>>[[]];
@@ -280,9 +292,12 @@ List<List<List<int>>> paginate(List<double> heights, List<bool> keep, {required 
     y = 0;
   }
 
+  var glued = false;
   for (var i = 0; i < heights.length; i++) {
     final need = heights[i] + (keep[i] && i + 1 < heights.length ? heights[i + 1] : 0);
-    if (y > 0 && y + need > room + 0.5) nextColumn();
+    if (!glued && y > 0 && y + need > room + 0.5) nextColumn();
+    // A title at the top of a column takes its first line with it, whatever its size.
+    glued = keep[i] && y == 0;
     page.last.add(i);
     y += heights[i];
   }
