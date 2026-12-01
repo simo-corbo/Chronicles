@@ -333,5 +333,13 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "layoutNote": "Drag a cutting to move it, switch it off to take it out of the paper. The order holds on paper and on screen.",
-  "themeAuto": "auto"
+  "themeAuto": "auto",
+  "whichPrinter": "On which printer?",
+  "kindReceipt": "Receipt printer",
+  "kindPocket": "Portable printer",
+  "kindLabel": "Label printer",
+  "kindOffice": "Office printer",
+  "kindPdf": "PDF file",
+  "close": "Close",
+  "pdfSaved": "The paper is ready to save or share."
 }

@@ -24,7 +24,12 @@ class NewspaperFront extends StatelessWidget {
     this.newsLabel = 'NOTIZIE',
     this.photo,
     this.showSky = true,
+    this.wear = 0,
   });
+
+  /// How much the paper has been handled today, 0–1: a slightly warmer sheet, the fold
+  /// across the middle, a dog-eared corner, a thumb mark. Always subtle.
+  final double wear;
 
   /// The cover photo or painting (shown in grey); otherwise the sky as dots.
   final Uint8List? photo;
@@ -66,11 +71,11 @@ class NewspaperFront extends StatelessWidget {
           ]),
         );
 
-    return Container(
+    final page = Container(
       width: width,
       height: width * 1.42,
       padding: EdgeInsets.fromLTRB(16 * k, 14 * k, 16 * k, 0),
-      decoration: const BoxDecoration(color: sheet, boxShadow: [
+      decoration: BoxDecoration(color: Color.lerp(sheet, const Color(0xFFEFE7D4), 0.55 * wear), boxShadow: const [
         BoxShadow(color: Color(0x2E17150F), blurRadius: 2, offset: Offset(0, 1)),
         BoxShadow(color: Color(0x4017150F), blurRadius: 40, spreadRadius: -18, offset: Offset(0, 26)),
       ]),
@@ -123,7 +128,73 @@ class NewspaperFront extends StatelessWidget {
         ],
       ]),
     );
+    if (wear <= 0) return page;
+    return Stack(children: [
+      page,
+      Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _Wear(wear, k)))),
+    ]);
   }
+}
+
+/// The traces of a day of reading, drawn over the page.
+class _Wear extends CustomPainter {
+  _Wear(this.wear, this.k);
+  final double wear;
+  final double k;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The fold across the middle: a soft shadow under a thin highlight.
+    final y = size.height * 0.5;
+    final fold = 0.05 + 0.1 * wear;
+    canvas
+      ..drawRect(
+        Rect.fromLTRB(0, y - 10 * k, size.width, y + 10 * k),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [const Color(0x0017150F), Color.fromRGBO(23, 21, 15, fold), Color.fromRGBO(255, 255, 255, fold * 1.6), const Color(0x00FFFFFF)],
+            stops: const [0, 0.48, 0.52, 1],
+          ).createShader(Rect.fromLTRB(0, y - 10 * k, size.width, y + 10 * k)),
+      )
+      // The edges darken a little with handling.
+      ..drawRect(
+        Offset.zero & size,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6 * k
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 * k)
+          ..color = Color.fromRGBO(120, 96, 52, 0.08 * wear),
+      );
+    // A thumb mark near the lower left edge, after a few hours.
+    if (wear > 0.3) {
+      final c = Offset(size.width * 0.08, size.height * 0.78);
+      canvas.drawOval(
+        Rect.fromCenter(center: c, width: 26 * k, height: 34 * k),
+        Paint()
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 * k)
+          ..color = Color.fromRGBO(60, 52, 40, 0.07 * (wear - 0.3) / 0.7),
+      );
+    }
+    // The lower right corner folds over, more as the day goes on.
+    final ear = (wear - 0.15).clamp(0.0, 1.0) * 18 * k;
+    if (ear > 1) {
+      final w = size.width, h = size.height;
+      canvas
+        ..drawPath(Path()..moveTo(w - ear, h)..lineTo(w, h - ear)..lineTo(w, h)..close(), Paint()..color = const Color(0xFFE6E0D3))
+        ..drawPath(
+          Path()..moveTo(w - ear, h)..lineTo(w, h - ear)..lineTo(w - ear, h - ear)..close(),
+          Paint()..color = const Color(0xFFE9E1CD),
+        )
+        ..drawLine(Offset(w - ear, h), Offset(w, h - ear), Paint()
+          ..color = const Color(0x3317150F)
+          ..strokeWidth = 0.8);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Wear old) => old.wear != wear || old.k != k;
 }
 
 /// The transparent sleeve the paper is delivered in: glossy streaks, crimped ends and

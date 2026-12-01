@@ -26,7 +26,9 @@ abstract final class StoreKeys {
 
   /// Names of the calendars added by link (the links are in the Keychain).
   static const ics = 'ics';
-  static const all = {layout, settings, games, printers, onboarding, accounts, extras, ics};
+  /// When today's paper came out of its sleeve.
+  static const paper = 'paper';
+  static const all = {layout, settings, games, printers, onboarding, accounts, extras, ics, paper};
 }
 
 class MemoryStore implements LocalStore {

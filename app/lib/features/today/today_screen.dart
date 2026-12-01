@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
@@ -17,16 +18,18 @@ import '../../receipt/headline.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/print_state.dart';
+import '../../state/paper_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
-import '../print/print_screen.dart';
+import '../print/print_theatre.dart';
 import '../settings/printers_sheet.dart';
 import 'newspaper.dart';
 import 'reader_page.dart';
 
-/// Home. Today's paper, delivered in its plastic sleeve, and one command. One tap:
-/// the sleeve tears off, the paper slides into the slot as the real one comes out of
-/// the printer, the screen dims. The phone hands over to the paper.
+/// Home. Today's paper, delivered in its plastic sleeve the first time it is opened
+/// each day: a tap tears the sleeve off and opens the page. Through the day the paper
+/// shows a little handling. One command prints it: the whole screen becomes the
+/// printer and the paper comes out of it.
 class TodayScreen extends ConsumerStatefulWidget {
   const TodayScreen({super.key});
 
@@ -35,34 +38,49 @@ class TodayScreen extends ConsumerStatefulWidget {
 }
 
 class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderStateMixin {
-  /// 0 = wrapped, 1 = sleeve torn off and gone.
-  late final _unwrap = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
-  var _lastCm = 0;
+  /// 0 = wrapped, 1 = sleeve torn off and gone. Starts open when today's paper has
+  /// already been unwrapped.
+  late final _unwrap = AnimationController(vsync: this, duration: const Duration(milliseconds: 750), value: ref.read(unwrappedProvider) == null ? 0 : 1);
+
+  /// The wear follows the clock: a quiet refresh every few minutes.
+  late final Timer _tick = Timer.periodic(const Duration(minutes: 5), (_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _tick;
+  }
 
   @override
   void dispose() {
+    _tick.cancel();
     _unwrap.dispose();
     super.dispose();
   }
 
+  /// Tears the sleeve off, once a day.
+  Future<void> _tearSleeve() async {
+    if (_unwrap.value == 1) return;
+    HapticFeedback.mediumImpact();
+    ref.read(unwrappedProvider.notifier).unwrap();
+    await _unwrap.forward();
+  }
+
   Future<void> _print() async {
-    if (ref.read(printersProvider).current == null) {
+    if (ref.read(printersProvider).printers.isEmpty) {
       await showSheet<void>(context, const PrintersSheet());
       return;
     }
-    HapticFeedback.mediumImpact();
-    _lastCm = 0;
-    await _unwrap.forward();
+    await _tearSleeve();
     if (!mounted) return;
-    await startPrint(ref, renderedEditionProvider);
-  }
-
-  void _finish() {
-    ref.read(printControllerProvider.notifier).reset();
-    _unwrap.reverse();
+    await printWithTheatre(context, ref, renderedEditionProvider);
   }
 
   Future<void> _read() async {
+    await _tearSleeve();
+    if (!mounted) return;
     final printNow = await Navigator.of(context).push<bool>(CupertinoPageRoute(builder: (_) => const ReaderPage()));
     if (printNow == true && mounted) _print();
   }
@@ -75,34 +93,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
     final settings = ref.watch(editionSettingsProvider);
     final data = ref.watch(editionDataProvider).value;
     final rendered = ref.watch(renderedEditionProvider).value;
-    final status = ref.watch(printControllerProvider);
     final blocks = ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider)).length;
     final strings = ReceiptStrings.of(settings.receiptLanguage);
     final totalCm = rendered == null ? null : rendered.lengthMm / 10;
 
-    ref.listen(printControllerProvider, (_, next) {
-      // However printing started, the wrapper comes off first.
-      if (next is PrintSending && _unwrap.value == 0) _unwrap.forward();
-      if (next is PrintSending && totalCm != null) {
-        final cm = (next.progress * totalCm).floor();
-        if (cm > _lastCm) {
-          _lastCm = cm;
-          HapticFeedback.selectionClick();
-        }
-      } else if (next is PrintDone) {
-        HapticFeedback.heavyImpact();
-      }
-    });
-
-    final sending = status is PrintSending;
-    final done = status is PrintDone;
-    final failed = status is PrintFailed || status is PrintStopped;
-    final progress = switch (status) {
-      PrintSending(:final progress) => progress,
-      PrintDone() => 1.0,
-      _ => 0.0,
-    };
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider)();
+    // A new day brings a new paper, wrapped.
+    final unwrapped = ref.watch(unwrappedProvider);
+    if (unwrapped == null && _unwrap.value == 1 && !_unwrap.isAnimating) _unwrap.value = 0;
+    final wear = paperWear(unwrapped, now);
     final headline = data == null ? null : buildHeadline(data, strings);
     String cm(double v) => '${v.toStringAsFixed(v < 10 ? 1 : 0).replaceAll('.', l.localeName == 'it' ? ',' : '.')} cm';
 
@@ -130,18 +129,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                       ),
                     ),
                     const SizedBox(height: 10),
-                    AnimatedOpacity(
-                      opacity: sending || done ? 0 : 1,
-                      duration: const Duration(milliseconds: 300),
-                      child: Text(data == null ? l.paperPreparing : l.paperArrived, style: TextStyles.headline(p, size: 34)),
-                    ),
+                    Text(data == null ? l.paperPreparing : l.paperArrived, style: TextStyles.headline(p, size: 34)),
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, box) {
                           final paperW = math.max(0.0, [300.0, box.maxWidth - 70, (box.maxHeight - 56) / 1.42].reduce((a, b) => a < b ? a : b));
                           final paperH = paperW * 1.42;
-                          final slotY = box.maxHeight - 14;
-                          final top = ((slotY - paperH) / 2).clamp(14.0, 60.0);
+                          final top = ((box.maxHeight - paperH) / 2).clamp(14.0, 60.0);
                           final face = NewspaperFront(
                             width: paperW,
                             masthead: settings.title,
@@ -158,37 +152,30 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                             newsLabel: strings['news'].toUpperCase(),
                             photo: data?.coverPicture?.bytes,
                             showSky: data == null || data.skyPicture,
+                            wear: wear,
                           );
                           return Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              // Everything above the slot: the paper slides into it.
                               Positioned(
-                                left: 0,
-                                right: 0,
-                                top: 0,
-                                height: slotY + 1,
-                                child: ClipRect(
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      Positioned(
-                                        left: (box.maxWidth - paperW) / 2,
-                                        top: top,
-                                        child: TweenAnimationBuilder<double>(
-                                          tween: Tween(end: progress),
-                                          duration: Duration(milliseconds: done ? 500 : 900),
-                                          curve: Curves.linear,
-                                          builder: (_, v, child) => Transform.translate(offset: Offset(0, v * (slotY - top + 8)), child: child),
-                                          child: GestureDetector(onTap: sending || done ? null : _read, child: face),
-                                        ),
-                                      ),
-                                      Positioned(
-                                        left: (box.maxWidth - paperW) / 2 - 17,
-                                        top: top - 14,
-                                        child: AnimatedBuilder(
-                                          animation: _unwrap,
-                                          builder: (_, _) => PlasticSleeve(
+                                left: (box.maxWidth - paperW) / 2,
+                                top: top,
+                                // Handled papers sit a little askew.
+                                child: Transform.rotate(
+                                  angle: -0.012 + 0.02 * wear,
+                                  child: GestureDetector(key: const ValueKey('today-paper'), onTap: _read, child: face),
+                                ),
+                              ),
+                              Positioned(
+                                left: (box.maxWidth - paperW) / 2 - 17,
+                                top: top - 14,
+                                child: AnimatedBuilder(
+                                  animation: _unwrap,
+                                  builder: (_, _) => _unwrap.value == 1
+                                      ? const SizedBox.shrink()
+                                      : GestureDetector(
+                                          onTap: _read,
+                                          child: PlasticSleeve(
                                             width: paperW + 34,
                                             height: paperH + 28,
                                             gone: _unwrap.value,
@@ -196,32 +183,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                                             bandBottom: '${now.day} · ${_roman(now.month)} · ${now.year}',
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // The slot, towards the real printer.
-                              Positioned(
-                                left: 8,
-                                right: 8,
-                                top: slotY - 6,
-                                child: AnimatedBuilder(
-                                  animation: _unwrap,
-                                  builder: (_, _) => Opacity(
-                                    opacity: _unwrap.value,
-                                    child: Transform.scale(
-                                      scaleX: 0.6 + 0.4 * Curves.easeOutBack.transform(_unwrap.value.clamp(0.0, 1.0)),
-                                      child: Container(
-                                        height: 14,
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF0D0C09),
-                                          borderRadius: BorderRadius.circular(7),
-                                          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2))],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ),
                             ],
@@ -230,26 +191,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                       ),
                     ),
                     const SizedBox(height: 14),
-                    AnimatedOpacity(
-                      opacity: sending || done ? 0 : 1,
-                      duration: const Duration(milliseconds: 250),
-                      child: IgnorePointer(
-                        ignoring: sending || done,
-                        child: Column(
+                    Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (failed) ...[
-                              Text(
-                                status is PrintFailed ? l.printFailedShort : l.printStoppedShort,
-                                textAlign: TextAlign.center,
-                                style: TextStyles.body(p, size: 13.5, color: p.crimson),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                            FilledButton(
-                              style: FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(62)),
-                              onPressed: rendered == null ? null : (failed ? () => _print() : _print),
-                              child: Text(failed ? l.retryPrint : l.printThePaper, style: const TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700)),
+                            FilledButton.icon(
+                              key: const ValueKey('print-paper'),
+                              style: FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(64)),
+                              onPressed: rendered == null ? null : _print,
+                              icon: const Icon(Icons.print_rounded, size: 22),
+                              label: Text(l.printThePaper, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                             ),
                             const SizedBox(height: 10),
                             Wrap(
@@ -268,8 +218,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                               ],
                             ),
                           ],
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -295,67 +243,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
           ],
         ),
 
-        // The screen dims while the paper comes out: the phone gives way.
-        IgnorePointer(
-          child: AnimatedOpacity(
-            opacity: done ? 0.94 : (sending ? 0.3 + progress * 0.5 : 0),
-            duration: Duration(milliseconds: done ? 1400 : 700),
-            child: const ColoredBox(color: Color(0xFF0D0C09)),
-          ),
-        ),
-        if (sending || done)
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 30,
-            child: Column(
-              children: [
-                Text(totalCm == null ? '' : cm(done ? totalCm : progress * totalCm), style: TextStyles.headline(p, size: 58, color: const Color(0xFFF4F1EA))),
-                const SizedBox(height: 4),
-                Text(done ? l.printedCaption : l.printingCaption(totalCm == null ? '' : cm(totalCm)), style: TextStyles.body(p, size: 13.5, color: const Color(0xCCF4F1EA))),
-                const SizedBox(height: 16),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFF4F1EA),
-                    side: const BorderSide(color: Color(0x80F4F1EA), width: 1.5),
-                    minimumSize: const Size(160, 48),
-                  ),
-                  onPressed: done ? _finish : () => ref.read(printControllerProvider.notifier).stop(),
-                  child: Text(done ? l.done : l.stop),
-                ),
-              ],
-            ),
-          ),
-        if (done)
-          Positioned(
-            left: 28,
-            right: 28,
-            top: 150,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 1200),
-              curve: const Interval(0.3, 1, curve: Curves.easeOut),
-              builder: (_, v, child) => Opacity(
-                opacity: v,
-                child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    l.enjoyReading,
-                    textAlign: TextAlign.center,
-                    style: TextStyles.headline(p, size: 44, color: const Color(0xFFF4F1EA)),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l.putThePhoneDown,
-                    textAlign: TextAlign.center,
-                    style: TextStyles.italic(p, size: 18, color: const Color(0xB3F4F1EA)),
-                  ),
-                ],
-              ),
-            ),
-          ),
       ],
     );
   }

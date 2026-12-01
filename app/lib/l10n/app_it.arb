@@ -486,5 +486,13 @@
   "themeLight": "Chiaro",
   "themeDark": "Scuro",
   "layoutNote": "Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L'ordine vale per la carta e per lo schermo.",
-  "themeAuto": "auto"
+  "themeAuto": "auto",
+  "whichPrinter": "Su quale stampante?",
+  "kindReceipt": "Stampante per scontrini",
+  "kindPocket": "Stampante portatile",
+  "kindLabel": "Stampante di etichette",
+  "kindOffice": "Stampante da ufficio",
+  "kindPdf": "File PDF",
+  "close": "Chiudi",
+  "pdfSaved": "Il giornale è pronto da salvare o condividere."
 }

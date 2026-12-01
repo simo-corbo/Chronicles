@@ -2101,6 +2101,54 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'auto'**
   String get themeAuto;
+
+  /// No description provided for @whichPrinter.
+  ///
+  /// In it, this message translates to:
+  /// **'Su quale stampante?'**
+  String get whichPrinter;
+
+  /// No description provided for @kindReceipt.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante per scontrini'**
+  String get kindReceipt;
+
+  /// No description provided for @kindPocket.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante portatile'**
+  String get kindPocket;
+
+  /// No description provided for @kindLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante di etichette'**
+  String get kindLabel;
+
+  /// No description provided for @kindOffice.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampante da ufficio'**
+  String get kindOffice;
+
+  /// No description provided for @kindPdf.
+  ///
+  /// In it, this message translates to:
+  /// **'File PDF'**
+  String get kindPdf;
+
+  /// No description provided for @close.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi'**
+  String get close;
+
+  /// No description provided for @pdfSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale è pronto da salvare o condividere.'**
+  String get pdfSaved;
 }
 
 class _AppLocalizationsDelegate

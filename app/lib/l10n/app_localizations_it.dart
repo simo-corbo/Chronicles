@@ -1093,4 +1093,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get themeAuto => 'auto';
+
+  @override
+  String get whichPrinter => 'Su quale stampante?';
+
+  @override
+  String get kindReceipt => 'Stampante per scontrini';
+
+  @override
+  String get kindPocket => 'Stampante portatile';
+
+  @override
+  String get kindLabel => 'Stampante di etichette';
+
+  @override
+  String get kindOffice => 'Stampante da ufficio';
+
+  @override
+  String get kindPdf => 'File PDF';
+
+  @override
+  String get close => 'Chiudi';
+
+  @override
+  String get pdfSaved => 'Il giornale è pronto da salvare o condividere.';
 }

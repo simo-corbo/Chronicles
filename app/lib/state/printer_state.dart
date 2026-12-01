@@ -12,22 +12,46 @@ import '../storage/local_store.dart';
 /// The protocols the app can speak. A new printer family = one more entry.
 final protocolRegistryProvider = Provider<ProtocolRegistry>((_) => ProtocolRegistry([const EscPosProtocol()]));
 
+/// What a printer is, for how the paper comes out of it on screen: a counter receipt
+/// printer, a small portable one, a label printer, an office printer, or a PDF file.
+enum PrinterKind {
+  receipt,
+  pocket,
+  label,
+  office,
+  pdf;
+
+  /// Thermal printers take the receipt raster; office printers and PDF take a page.
+  bool get thermal => this == receipt || this == pocket || this == label;
+
+  static PrinterKind byName(String? name, PrinterProfile profile) =>
+      values.where((k) => k.name == name).firstOrNull ?? (profile.widthDots >= 500 ? receipt : pocket);
+}
+
 /// A printer the user added: which model it is and how to reach it.
 class PrinterSetup {
-  const PrinterSetup({required this.name, required this.profile, required this.address});
+  PrinterSetup({required this.name, required this.profile, required this.address, PrinterKind? kind})
+      : kind = kind ?? PrinterKind.byName(null, profile);
   final String name;
   final PrinterProfile profile;
   final PrinterAddress address;
+  final PrinterKind kind;
 
   bool get simulated => address is SimulatedAddress;
 
-  Map<String, Object?> toJson() => {'name': name, 'profile': profile.toJson(), 'address': address.toJson()};
+  PrinterSetup withKind(PrinterKind kind) => PrinterSetup(name: name, profile: profile, address: address, kind: kind);
 
-  factory PrinterSetup.fromJson(Map<String, Object?> json) => PrinterSetup(
-        name: json['name']! as String,
-        profile: PrinterProfile.fromJson(Map<String, Object?>.from(json['profile']! as Map)),
-        address: PrinterAddress.fromJson(Map<String, Object?>.from(json['address']! as Map)),
-      );
+  Map<String, Object?> toJson() => {'name': name, 'profile': profile.toJson(), 'address': address.toJson(), 'kind': kind.name};
+
+  factory PrinterSetup.fromJson(Map<String, Object?> json) {
+    final profile = PrinterProfile.fromJson(Map<String, Object?>.from(json['profile']! as Map));
+    return PrinterSetup(
+      name: json['name']! as String,
+      profile: profile,
+      address: PrinterAddress.fromJson(Map<String, Object?>.from(json['address']! as Map)),
+      kind: PrinterKind.byName(json['kind'] as String?, profile),
+    );
+  }
 }
 
 /// Address → a fresh transport for one job. Tests replace it with a recording one.
@@ -52,10 +76,10 @@ class PrintersState {
 final printersProvider = NotifierProvider<PrintersNotifier, PrintersState>(PrintersNotifier.new);
 
 class PrintersNotifier extends Notifier<PrintersState> {
-  static const _simulated = PrinterSetup(name: 'Stampante simulata', profile: Profiles.generic58, address: SimulatedAddress());
+  static final _simulated = PrinterSetup(name: 'Stampante simulata', profile: Profiles.generic58, address: const SimulatedAddress());
   static const _key = StoreKeys.printers;
 
-  List<PrinterSetup> get _builtIn => kDebugMode ? const [_simulated] : const [];
+  List<PrinterSetup> get _builtIn => kDebugMode ? [_simulated] : const [];
 
   @override
   PrintersState build() {
@@ -83,6 +107,8 @@ class PrintersNotifier extends Notifier<PrintersState> {
 
   void add(PrinterSetup printer) => _save(PrintersState(printers: [...state.printers, printer], selected: state.printers.length));
   void select(int index) => _save(PrintersState(printers: state.printers, selected: index));
+
+  void setKind(int index, PrinterKind kind) => _save(PrintersState(printers: [for (final (i, p) in state.printers.indexed) i == index ? p.withKind(kind) : p], selected: state.selected));
 
   void remove(int index) {
     if (state.printers[index].simulated) return;

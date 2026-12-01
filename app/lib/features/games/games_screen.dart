@@ -12,7 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
 import '../../state/print_state.dart';
-import '../print/print_screen.dart';
+import '../print/print_theatre.dart';
 import '../edition/edition_view.dart' show MazeView, WordSearchView;
 import '../../state/settings_state.dart';
 import 'sudoku_grid.dart';
@@ -114,7 +114,7 @@ class GamesScreen extends ConsumerWidget {
                   const Spacer(),
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => showPrintSheet(context, renderedGameProvider),
+                    onPressed: () => printWithTheatre(context, ref, renderedGameProvider),
                     child: Text(l.print),
                   ),
                   const SizedBox(height: 6),

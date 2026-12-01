@@ -10,7 +10,7 @@ import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/print_state.dart';
 import '../../write/draft.dart';
-import '../print/print_screen.dart';
+import '../print/print_theatre.dart';
 
 /// Quick prints, as drawn on the "Scrivi" board: type tabs, a sheet to write on with
 /// its style bar, two leader rows (style, length) and the print command.
@@ -104,7 +104,7 @@ class WriteScreen extends ConsumerWidget {
               ? null
               : () {
                   FocusScope.of(context).unfocus();
-                  showPrintSheet(context, renderedQuickPrintProvider);
+                  printWithTheatre(context, ref, renderedQuickPrintProvider);
                 },
           child: Text(l.print),
         ),

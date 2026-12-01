@@ -1088,4 +1088,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeAuto => 'auto';
+
+  @override
+  String get whichPrinter => 'On which printer?';
+
+  @override
+  String get kindReceipt => 'Receipt printer';
+
+  @override
+  String get kindPocket => 'Portable printer';
+
+  @override
+  String get kindLabel => 'Label printer';
+
+  @override
+  String get kindOffice => 'Office printer';
+
+  @override
+  String get kindPdf => 'PDF file';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get pdfSaved => 'The paper is ready to save or share.';
 }

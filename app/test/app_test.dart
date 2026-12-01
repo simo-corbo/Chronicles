@@ -1,6 +1,7 @@
 import 'package:chronicles/app.dart';
 import 'package:chronicles/features/edition/edition_screen.dart';
 import 'package:chronicles/features/shell.dart';
+import 'package:chronicles/features/today/newspaper.dart';
 import 'package:chronicles/state/edition_state.dart';
 import 'package:chronicles/state/extras_state.dart';
 import 'package:chronicles/state/settings_state.dart';
@@ -65,7 +66,7 @@ void main() {
     expect(weatherOn(), isFalse);
   });
 
-  testWidgets('printing happens on the home scene: the button becomes progress, then done', (tester) async {
+  testWidgets('printing takes the whole screen: the paper comes out, then done, back home unwrapped', (tester) async {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
@@ -83,7 +84,8 @@ void main() {
     expect(find.text('Buona lettura.'), findsOneWidget);
     await tester.tap(find.text('Fatto'));
     await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('Stampa il giornale'), findsOneWidget, reason: 'back to the wrapped paper and its one command');
+    expect(find.text('Stampa il giornale'), findsOneWidget, reason: 'back to the paper and its one command');
+    expect(find.byType(PlasticSleeve), findsNothing, reason: 'the sleeve stays off for the day');
   });
 
   testWidgets('first run walks through the setup and lands on the newspaper', (tester) async {

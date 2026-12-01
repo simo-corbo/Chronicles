@@ -132,7 +132,7 @@ void main() {
     final transport = RecordingTransport();
     final container = ProviderContainer(overrides: [transportFactoryProvider.overrideWithValue((_) => transport)]);
     addTearDown(container.dispose);
-    container.read(printersProvider.notifier).add(const PrinterSetup(name: 'Test', profile: Profiles.generic58, address: TcpAddress('test')));
+    container.read(printersProvider.notifier).add(PrinterSetup(name: 'Test', profile: Profiles.generic58, address: const TcpAddress('test')));
 
     await tester.runAsync(() => container.read(printControllerProvider.notifier).print(edition.bitmap));
     expect(container.read(printControllerProvider), isA<PrintDone>());

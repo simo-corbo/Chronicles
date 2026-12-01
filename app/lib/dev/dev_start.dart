@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 
 import '../features/edition/edition_screen.dart';
 import '../state/print_state.dart';
-import '../features/print/print_screen.dart';
+import '../features/print/print_theatre.dart';
 import '../core/ui/desk.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/reader_page.dart';
@@ -61,9 +61,9 @@ class _DevStartState extends ConsumerState<DevStart> {
         case 'edition':
           Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen()));
         case 'print-sheet':
-          showPrintSheet(context, renderedGameProvider);
+          printWithTheatre(context, ref, renderedGameProvider);
         case 'print':
-          startPrint(ref, renderedEditionProvider);
+          printWithTheatre(context, ref, renderedEditionProvider);
         default:
           break; // handled elsewhere (e.g. `open` by the home)
       }

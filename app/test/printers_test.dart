@@ -72,8 +72,8 @@ void main() {
   test('saved printers survive a restart; the simulated one is never saved', () {
     final store = MemoryStore();
     final a = ProviderContainer(overrides: [storeProvider.overrideWithValue(store)]);
-    a.read(printersProvider.notifier).add(const PrinterSetup(name: 'Ufficio', profile: Profiles.generic80, address: TcpAddress('192.168.1.20')));
-    a.read(printersProvider.notifier).add(const PrinterSetup(name: 'PM290C', profile: Profiles.generic58, address: BleAddress('AA:BB')));
+    a.read(printersProvider.notifier).add(PrinterSetup(name: 'Ufficio', profile: Profiles.generic80, address: const TcpAddress('192.168.1.20')));
+    a.read(printersProvider.notifier).add(PrinterSetup(name: 'PM290C', profile: Profiles.generic58, address: const BleAddress('AA:BB')));
     a.dispose();
 
     final b = ProviderContainer(overrides: [storeProvider.overrideWithValue(store)]);
