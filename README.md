@@ -1,8 +1,8 @@
 # Chronicles
 
-**The morning paper, printed on a thermal receipt printer.** Every morning the phone lays out a small newspaper: weather, agenda, reminders, news, Wikipedia, a game and a riddle. One tap and it comes out of the printer, so it can be read on paper while the phone stays in the pocket.
+**The morning paper, printed on the nearest printer.** Every morning the app lays out a small newspaper: weather, agenda, reminders, news, Wikipedia, games and a riddle. One tap and it comes out of the printer (a receipt printer, a portable or label printer, an office printer, or a PDF), so it can be read on paper while the phone stays in the pocket.
 
-Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On computers and tablets it uses a desktop layout. It works with any 58 or 80 mm ESC/POS printer and is private by design: everything is read and laid out on the device, and there is no backend.
+Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On computers and tablets it uses a desktop layout. It is private by design: everything is read and laid out on the device, and there is no backend.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="200" alt="Home: today's paper in its plastic wrapper and one command">
@@ -38,16 +38,22 @@ Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On compu
 
 ## How it works
 
-1. **Today's paper arrives in its plastic wrapper.** The front page shows the day's headline. It is written by fixed rules from the data (a birthday, bad weather, a strike, the first meeting), never by generated text.
-2. **One tap prints it.** The wrapper tears off and the paper slides into the slot in step with the real paper coming out of the printer. Then the screen dims.
-3. **Settings are a desk.** Tapping an object opens its section. The first-run setup walks across the same desk.
+1. **Today's paper arrives in its plastic wrapper,** once a day. A tap unwraps it and opens the page; through the day it shows a little wear. The front page carries the day's headline, written by fixed rules from the data (a birthday, bad weather, a strike, the first meeting), never by generated text.
+2. **On screen it is a real newspaper page:** masthead, lead story, the blocks in three ruled columns. Zoom with two fingers or a double tap.
+3. **One tap prints it.** With several printers, a choice first; then the whole screen becomes that printer and the paper comes out of it. There is no print preview: what goes on the paper, and in which order, is set in the settings.
+4. **Settings are a desk,** the fourth section of the app. Each object opens its part: the paper its look, the scissors the order of the blocks, the stamp the masthead, the lamp switches light and dark. The first-run setup walks across the same desk.
+5. **Games** (sudoku, word search, maze, chess problems, the riddle) each have their own options, are solved on the phone as on paper, and take turns in the edition.
 
 ## What you need
 
 - **Phone or computer:**
   - an iPhone with iOS 15 or later, or an Android phone with Android 7 (API 24) or later;
   - or a computer: macOS 12 or later, Windows 10 or later, or a recent 64-bit Linux.
-- **Printer:** an ESC/POS thermal printer, 58 or 80 mm, reachable over Bluetooth LE or over the network (raw TCP, port 9100). Debug builds include a simulated printer.
+- **Printer:** any of these (debug builds also include a simulated one):
+  - a thermal receipt or portable printer, 58 or 80 mm, speaking ESC/POS, over Bluetooth LE or the network (raw TCP, port 9100);
+  - a label printer speaking TSPL, same connections (best effort, untested on hardware);
+  - an office printer known to the system (AirPrint, Windows, CUPS);
+  - or none: the paper as a PDF.
 - **To build for iPhone:** a Mac with Xcode and a free Apple ID.
 - **To build for Android:** Android Studio, or the Android SDK command-line tools.
 - **To build for Windows or Linux:** a Windows or Linux computer, or the [automatic builds](#automatic-builds).
@@ -142,10 +148,12 @@ The app asks for each permission at the step that needs it, during setup or in s
 2. Open the printer step of the setup, or Settings → printer (on the desk) → *Printers*:
    - **Bluetooth:** nearby printers are listed after a short search; pick yours. **Do not pair it in the system Bluetooth settings,** because the app connects directly.
    - **Network:** enter its IP address, optionally with `:port` (the default port is 9100).
-3. Name the printer and choose its paper width (58 or 80 mm).
+   - **Office printer:** pick it once from the system's printers. Afterwards it prints straight away, without a dialog (AirPrint on iPhone and Mac, the installed printers on Windows, CUPS `lp` on Linux). On Android the system shows its print screen each time.
+   - **PDF file:** the paper in A4, to save or share.
+3. For thermal printers, say what kind it is (receipt, portable, label) and the paper width (58 or 80 mm). The kind decides how the printing looks on screen; label printers are driven with TSPL.
 4. To test, print a short note from *Write*.
 
-The edition is cut to the maximum length chosen in Settings → edition: blocks are shortened or dropped by priority. The printer must speak ESC/POS raster graphics (`GS v 0`), as most generic thermal printers do.
+Thermal printers get the receipt, cut to the maximum length set with the scissors on the desk (blocks are shortened or dropped by priority); they must speak ESC/POS raster graphics (`GS v 0`), as most generic thermal printers do. Office printers and PDF get the newspaper page in A4, in columns.
 
 ## Calendars without accounts
 
@@ -239,7 +247,7 @@ The subject can be hidden, so that only senders are printed, because the paper s
 
 ## What goes in the edition
 
-Blocks are turned on, ordered and trimmed in Settings → edition → *Order and choose the blocks*.
+Blocks are turned on, ordered and trimmed with the scissors on the desk (Settings), or in the setup.
 
 | Block | Source | Notes |
 |---|---|---|
@@ -253,7 +261,7 @@ Blocks are turned on, ordered and trimmed in Settings → edition → *Order and
 | Markets | Yahoo Finance public chart endpoint (not an official API) | chosen securities and indices: last close, change and the month as a line; only the symbol is sent |
 | Mail | linked Google and Microsoft accounts | important unread only |
 | Countdowns, bins, handwritten notes | set in the app | notes are blank ruled lines |
-| Games | generated on the phone from the date | sudoku (3 levels), word search, maze, in turn or fixed |
+| Games | generated on the phone from the date | sudoku (3 levels), word search (theme, grid, words, directions), maze (3 sizes), chess (mate in one or two, from 240 problems composed by search with unique solutions); in turn among the chosen ones |
 | Riddle of the day | riddles written for the app, and a quiz from the [Open Trivia Database](https://opentdb.com) (bundled) | the same for everybody, answered in the next edition |
 
 Everything except mail works without accounts, keys or servers.
@@ -359,7 +367,7 @@ The relay is tested with `cd relay && npm install && npm test`.
 - First real-printer test (PM290C over Bluetooth): print characteristic, chunk size and pacing.
 - Template editor: make your own template from the same data the built-in ones use.
 - Official weather alerts (MeteoAlarm).
-- More games: killer sudoku, crossword (needs clue data under an open licence), nonogram, kakuro, chess "mate in two" (Lichess, CC0).
+- More games: killer sudoku, crossword (needs clue data under an open licence), nonogram, kakuro; checking a solved paper game with a photo.
 - Other personal mailboxes over IMAP, with an app password.
 - Photos and stickers as quick prints.
 - Discord, once a server admin adds the bot.

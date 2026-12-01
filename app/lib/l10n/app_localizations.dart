@@ -959,13 +959,13 @@ abstract class AppLocalizations {
   /// No description provided for @obWelcomeTitle.
   ///
   /// In it, this message translates to:
-  /// **'Il giornale del mattino, solo per te.'**
+  /// **'Un giornale del mattino, su misura.'**
   String get obWelcomeTitle;
 
   /// No description provided for @obWelcomeBody.
   ///
   /// In it, this message translates to:
-  /// **'Ogni mattina un\'edizione su misura (meteo, agenda, notizie, un gioco) esce dalla stampante termica. Si legge sulla carta, il telefono resta in tasca.'**
+  /// **'Ogni mattina un\'edizione con il meteo, l\'agenda, le notizie e i giochi. Esce dalla prima stampante a portata di mano, termica o da ufficio, e si legge sulla carta. Il telefono resta in tasca.'**
   String get obWelcomeBody;
 
   /// No description provided for @obStart.
@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @obPrinterBody.
   ///
   /// In it, this message translates to:
-  /// **'Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.'**
+  /// **'Qualunque stampante: per scontrini, portatile, di etichette o da ufficio, in Bluetooth o in rete. Oppure un PDF. Se ne aggiunge una anche dopo, dalla stampante sulla scrivania.'**
   String get obPrinterBody;
 
   /// No description provided for @obSearchPrinters.
@@ -1463,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @paperPreparing.
   ///
   /// In it, this message translates to:
-  /// **'Il giornale si sta preparando…'**
+  /// **'Il giornale è in tipografia…'**
   String get paperPreparing;
 
   /// No description provided for @paperArrived.
@@ -1499,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @browseFirst.
   ///
   /// In it, this message translates to:
-  /// **'sfoglia prima'**
+  /// **'sfoglialo prima'**
   String get browseFirst;
 
   /// No description provided for @printedCaption.

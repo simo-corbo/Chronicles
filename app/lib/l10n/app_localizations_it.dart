@@ -485,11 +485,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get read => 'Leggi';
 
   @override
-  String get obWelcomeTitle => 'Il giornale del mattino, solo per te.';
+  String get obWelcomeTitle => 'Un giornale del mattino, su misura.';
 
   @override
   String get obWelcomeBody =>
-      'Ogni mattina un\'edizione su misura (meteo, agenda, notizie, un gioco) esce dalla stampante termica. Si legge sulla carta, il telefono resta in tasca.';
+      'Ogni mattina un\'edizione con il meteo, l\'agenda, le notizie e i giochi. Esce dalla prima stampante a portata di mano, termica o da ufficio, e si legge sulla carta. Il telefono resta in tasca.';
 
   @override
   String get obStart => 'Inizia';
@@ -537,7 +537,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get obPrinterBody =>
-      'Una stampante termica da 58 o 80 mm, via Bluetooth o in rete. Si può collegare anche dopo, dalle impostazioni.';
+      'Qualunque stampante: per scontrini, portatile, di etichette o da ufficio, in Bluetooth o in rete. Oppure un PDF. Se ne aggiunge una anche dopo, dalla stampante sulla scrivania.';
 
   @override
   String get obSearchPrinters => 'Cerca stampanti';
@@ -756,7 +756,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get detailNotes => 'Righe vuote da scrivere a penna';
 
   @override
-  String get paperPreparing => 'Il giornale si sta preparando…';
+  String get paperPreparing => 'Il giornale è in tipografia…';
 
   @override
   String get paperArrived => 'Il giornale di oggi è arrivato.';
@@ -775,7 +775,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get printThePaper => 'Stampa il giornale';
 
   @override
-  String get browseFirst => 'sfoglia prima';
+  String get browseFirst => 'sfoglialo prima';
 
   @override
   String get printedCaption => 'stampati';

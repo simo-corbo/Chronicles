@@ -483,11 +483,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get read => 'Read';
 
   @override
-  String get obWelcomeTitle => 'The morning paper, just for you.';
+  String get obWelcomeTitle => 'A morning paper, made to measure.';
 
   @override
   String get obWelcomeBody =>
-      'Every morning an edition made for you (weather, agenda, news, a game) comes out of the thermal printer. Read on paper, phone in the pocket.';
+      'Every morning an edition with the weather, the agenda, the news and the games. It comes out of the nearest printer, thermal or office, and is read on paper. The phone stays in the pocket.';
 
   @override
   String get obStart => 'Start';
@@ -535,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get obPrinterBody =>
-      'A 58 or 80 mm thermal printer, over Bluetooth or on the network. It can also be connected later, from settings.';
+      'Any printer: receipt, portable, label or office, over Bluetooth or on the network. Or a PDF. One can also be added later, from the printer on the desk.';
 
   @override
   String get obSearchPrinters => 'Search printers';
@@ -753,7 +753,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNotes => 'Blank lines to write on with a pen';
 
   @override
-  String get paperPreparing => 'Today\'s paper is being prepared…';
+  String get paperPreparing => 'The paper is at the press…';
 
   @override
   String get paperArrived => 'Today\'s paper has arrived.';
@@ -771,7 +771,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get printThePaper => 'Print the paper';
 
   @override
-  String get browseFirst => 'browse first';
+  String get browseFirst => 'leaf through it first';
 
   @override
   String get printedCaption => 'printed';
