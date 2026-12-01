@@ -91,12 +91,59 @@ class _DotsPainter extends CustomPainter {
 }
 
 /// Marks a module that is visible but not usable yet.
+/// A feature not there yet, marked with a sticker: a vermilion label stuck on a little
+/// crooked, one corner lifting.
 class ComingSoonTag extends StatelessWidget {
-  const ComingSoonTag({super.key});
+  const ComingSoonTag({super.key, this.angle = -0.07, this.size = 10});
+  final double angle;
+  final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(AppLocalizations.of(context).comingSoon.toUpperCase(), style: TextStyles.kicker(ChroniclesTheme.of(context), size: 10));
+  Widget build(BuildContext context) {
+    final p = ChroniclesTheme.of(context);
+    return Transform.rotate(
+      angle: angle,
+      child: CustomPaint(
+        painter: _Sticker(size * 0.9),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(size * 0.8, size * 0.38, size * 1.2, size * 0.42),
+          child: Text(
+            AppLocalizations.of(context).comingSoon.toUpperCase(),
+            style: TextStyles.kicker(p, size: size, color: Colors.white).copyWith(letterSpacing: size * 0.14),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The sticker: its body with the top right corner folded back over it.
+class _Sticker extends CustomPainter {
+  _Sticker(this.corner);
+  final double corner;
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    final w = box.width, h = box.height, k = corner;
+    final body = Path()
+      ..moveTo(0, 0)
+      ..lineTo(w - k, 0)
+      ..lineTo(w, k)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas
+      ..drawShadow(body, const Color(0xFF17150F), 2, false)
+      ..drawPath(body, Paint()..color = const Color(0xFFC8321C))
+      // The flap: the corner's underside, paler.
+      ..drawPath(Path()..moveTo(w - k, 0)..lineTo(w, k)..lineTo(w - k, k)..close(), Paint()..color = const Color(0xFFF0D9D3))
+      ..drawLine(Offset(w - k, 0), Offset(w, k), Paint()
+        ..color = const Color(0x5517150F)
+        ..strokeWidth = 0.8);
+  }
+
+  @override
+  bool shouldRepaint(_Sticker old) => old.corner != corner;
 }
 
 /// Page header used by every full screen: folio line + big title.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/local_store.dart';
 import 'extras_state.dart';
+import 'settings_state.dart';
 
 /// Today's date; overridable in tests.
 final todayProvider = Provider<DateTime>((_) => DateTime.now());
@@ -35,4 +36,35 @@ final previousSudokuProvider = Provider<Sudoku>((ref) {
   final back = today.weekday == DateTime.monday ? 3 : 1;
   final shared = ref.watch(sharedGameProvider);
   return Sudoku.forDay(today.subtract(Duration(days: back)), level: SudokuLevel.values.byName(ref.watch(extrasProvider).sudokuLevel), salt: shared ? 'shared' : ref.watch(personalSaltProvider));
+});
+
+String _salt(Ref ref) => ref.watch(sharedGameProvider) ? 'shared' : ref.watch(personalSaltProvider);
+
+/// Today's crucipuzzle, with the chosen theme, size, number of words and directions.
+final dailyWordSearchProvider = Provider<WordSearch>((ref) {
+  final x = ref.watch(extrasProvider);
+  return WordSearch.forDay(
+    ref.watch(todayProvider),
+    language: ref.watch(editionSettingsProvider).receiptLanguage,
+    salt: _salt(ref),
+    size: x.wordSize,
+    count: x.wordCount,
+    theme: x.wordTheme == 'random' ? null : x.wordTheme,
+    directions: WordDirections.values.byName(x.wordDirections),
+  );
+});
+
+/// Today's maze, at the chosen size.
+final dailyMazeProvider = Provider<Maze>((ref) {
+  final size = MazeSize.values.byName(ref.watch(extrasProvider).mazeSize);
+  return Maze.forDay(ref.watch(todayProvider), salt: _salt(ref), width: size.width, height: size.height);
+});
+
+/// Today's chess problem, mate in one or two.
+final dailyChessProvider = Provider<ChessProblem>((ref) => ChessProblem.forDay(ref.watch(todayProvider), mateIn: ref.watch(extrasProvider).chessMate, salt: _salt(ref)));
+
+/// The previous edition's problem, whose solution is printed under today's.
+final previousChessProvider = Provider<ChessProblem>((ref) {
+  final today = ref.watch(todayProvider);
+  return ChessProblem.forDay(today.subtract(Duration(days: today.weekday == DateTime.monday ? 3 : 1)), mateIn: ref.watch(extrasProvider).chessMate, salt: _salt(ref));
 });

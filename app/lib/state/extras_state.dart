@@ -56,7 +56,13 @@ class ExtrasSettings {
     this.theme = 'system',
     this.game = 'rotate',
     this.sudokuLevel = 'medium',
-    this.rotation = const ['sudoku', 'wordsearch', 'maze'],
+    this.wordTheme = 'random',
+    this.wordSize = 12,
+    this.wordCount = 9,
+    this.wordDirections = 'all',
+    this.mazeSize = 'medium',
+    this.chessMate = 2,
+    this.rotation = const ['sudoku', 'wordsearch', 'maze', 'chess'],
     this.riddleSource = 'mixed',
     this.mailMarked = true,
     this.mailFlagged = true,
@@ -106,6 +112,24 @@ class ExtrasSettings {
   /// `easy`, `medium`, `hard`.
   final String sudokuLevel;
 
+  /// Crucipuzzle theme, or `random` for the day's.
+  final String wordTheme;
+
+  /// Crucipuzzle grid side.
+  final int wordSize;
+
+  /// Words hidden in the crucipuzzle.
+  final int wordCount;
+
+  /// How words run: `simple`, `forward` or `all`.
+  final String wordDirections;
+
+  /// `small`, `medium` or `large`.
+  final String mazeSize;
+
+  /// Chess problem: mate in 1 or 2.
+  final int chessMate;
+
   /// Games that take turns when [game] is `rotate`.
   final List<String> rotation;
 
@@ -144,6 +168,12 @@ class ExtrasSettings {
     String? theme,
     String? game,
     String? sudokuLevel,
+    String? wordTheme,
+    int? wordSize,
+    int? wordCount,
+    String? wordDirections,
+    String? mazeSize,
+    int? chessMate,
     List<String>? rotation,
     String? riddleSource,
     bool? mailMarked,
@@ -173,6 +203,12 @@ class ExtrasSettings {
         theme: theme ?? this.theme,
         game: game ?? this.game,
         sudokuLevel: sudokuLevel ?? this.sudokuLevel,
+        wordTheme: wordTheme ?? this.wordTheme,
+        wordSize: wordSize ?? this.wordSize,
+        wordCount: wordCount ?? this.wordCount,
+        wordDirections: wordDirections ?? this.wordDirections,
+        mazeSize: mazeSize ?? this.mazeSize,
+        chessMate: chessMate ?? this.chessMate,
         rotation: rotation ?? this.rotation,
         riddleSource: riddleSource ?? this.riddleSource,
         mailMarked: mailMarked ?? this.mailMarked,
@@ -203,6 +239,12 @@ class ExtrasSettings {
         'theme': theme,
         'game': game,
         'sudokuLevel': sudokuLevel,
+        'wordTheme': wordTheme,
+        'wordSize': wordSize,
+        'wordCount': wordCount,
+        'wordDirections': wordDirections,
+        'mazeSize': mazeSize,
+        'chessMate': chessMate,
         'rotation': rotation,
         'riddleSource': riddleSource,
         'mailMarked': mailMarked,
@@ -238,6 +280,12 @@ class ExtrasSettings {
       theme: j['theme'] as String? ?? d.theme,
       game: j['game'] as String? ?? d.game,
       sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,
+      wordTheme: j['wordTheme'] as String? ?? d.wordTheme,
+      wordSize: j['wordSize'] as int? ?? d.wordSize,
+      wordCount: j['wordCount'] as int? ?? d.wordCount,
+      wordDirections: j['wordDirections'] as String? ?? d.wordDirections,
+      mazeSize: j['mazeSize'] as String? ?? d.mazeSize,
+      chessMate: j['chessMate'] as int? ?? d.chessMate,
       rotation: (j['rotation'] as List?)?.cast<String>() ?? d.rotation,
       riddleSource: j['riddleSource'] as String? ?? d.riddleSource,
       mailMarked: j['mailMarked'] as bool? ?? d.mailMarked,
@@ -278,7 +326,7 @@ List<String> binsTonight(List<BinRule> rules, DateTime today) {
 }
 
 /// The game printed on [day]: the chosen one, or one per day in turn.
-String gameFor(String choice, DateTime day, {List<String> rotation = const ['sudoku', 'wordsearch', 'maze']}) {
+String gameFor(String choice, DateTime day, {List<String> rotation = const ['sudoku', 'wordsearch', 'maze', 'chess']}) {
   if (choice != 'rotate') return choice;
   final games = rotation.isEmpty ? const ['sudoku'] : rotation;
   return games[DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026)).inDays % games.length];

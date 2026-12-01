@@ -59,11 +59,15 @@ class WriteScreen extends ConsumerWidget {
                         decoration: BoxDecoration(
                           border: Border(bottom: BorderSide(color: _kinds[m.id] == draft.kind ? p.ink : Colors.transparent, width: 3)),
                         ),
-                        child: Text(
-                          l.moduleName(m.id).toUpperCase(),
-                          style: TextStyles.kicker(p, size: 12, color: !_kinds.containsKey(m.id) ? p.ruleSoft : (_kinds[m.id] == draft.kind ? p.ink : p.inkSoft))
-                              .copyWith(letterSpacing: 1.92),
-                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(
+                            l.moduleName(m.id).toUpperCase(),
+                            style: TextStyles.kicker(p, size: 12, color: !_kinds.containsKey(m.id) ? p.inkSoft : (_kinds[m.id] == draft.kind ? p.ink : p.inkSoft))
+                                .copyWith(letterSpacing: 1.92),
+                          ),
+                          // Modules still to come carry the sticker.
+                          if (!_kinds.containsKey(m.id)) ...[const SizedBox(width: 6), const ComingSoonTag(size: 7.5)],
+                        ]),
                       ),
                     ),
                   ),

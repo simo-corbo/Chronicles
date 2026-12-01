@@ -2,6 +2,8 @@ import 'package:chronicles_edition/chronicles_edition.dart';
 import 'package:chronicles_games/chronicles_games.dart';
 import 'package:flutter/material.dart';
 
+import '../games/chess_board.dart';
+
 import '../../core/theme/tokens.dart';
 import '../../core/ui/halftone.dart';
 import '../../receipt/blocks.dart' show airAndMoonLines, quoteChange, quotePrice;
@@ -80,7 +82,11 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s, st),
       'stocks' => data.quotes.isEmpty ? null : _stocks(data, s, st),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s, st),
-      'game' => data.wordSearch != null ? _wordSearch(data, s, st) : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
+      'game' => data.chess != null
+          ? _chess(data, s, st)
+          : data.wordSearch != null
+              ? _wordSearch(data, s, st)
+              : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
       'mail' => data.mail.isEmpty ? null : _mail(data, s, st),
       'footer' => data.sources.isEmpty ? null : _footer(data, s, st),
       _ => null,
@@ -654,6 +660,15 @@ Widget _wordSearch(EditionData data, ReceiptStrings s, PaperStyle st) {
     Wrap(spacing: 12, runSpacing: 2, children: [for (final p in w.words) Text(p.word, style: st.body(11.5).copyWith(fontFamily: Fonts.ui, fontWeight: FontWeight.w600))]),
   ]);
 }
+
+Widget _chess(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['chess'], right: s['mateIn${data.chess!.mateIn}']),
+      Center(child: SizedBox(width: 260, child: ChessBoardView(squares: data.chess!.squares, coordinates: true))),
+      const SizedBox(height: 8),
+      Text(s['mateIn${data.chess!.mateIn}'], textAlign: TextAlign.center, style: st.body(13).copyWith(fontWeight: FontWeight.w600)),
+      if (data.previousChess != null)
+        Text('${s['chessYesterday']}: ${data.previousChess!.solution}', textAlign: TextAlign.center, style: st.body(11.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    ]);
 
 Widget _maze(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(st, s['maze']),

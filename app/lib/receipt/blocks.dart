@@ -720,7 +720,59 @@ List<ReceiptPart> _renderMaze(Maze mz, ReceiptContext ctx) {
   return [b.finish(bottomGap: 6)];
 }
 
+/// Chess pieces as type: white pieces outlined, black ones filled. The black pawn asks
+/// for text presentation, or some systems draw it as an emoji.
+String chessGlyph(String piece) => switch (piece) {
+      'K' => '♔', 'Q' => '♕', 'R' => '♖', 'B' => '♗', 'N' => '♘', 'P' => '♙',
+      'k' => '♚', 'q' => '♛', 'r' => '♜', 'b' => '♝', 'n' => '♞', 'p' => '\u265F\uFE0E',
+      _ => '',
+    };
+
+/// The problem as a diagram: dark squares in a light dot screen, the pieces, files and
+/// ranks around, the task underneath and yesterday's solution.
+List<ReceiptPart> _renderChess(ChessProblem problem, ChessProblem? previous, ReceiptContext ctx) {
+  final s = ctx.strings;
+  final b = ctx.builder()..section(s['chess'], right: s['mateIn${problem.mateIn}']);
+  final label = b.labelStyle(b.type.small - 1, weight: 600);
+  final cell = ((b.type.contentWidth - 24) / 8).floorToDouble().clamp(0, 44.0).toDouble();
+  final left = ((ctx.width - cell * 8) / 2).roundToDouble(), top = (b.y + 6).roundToDouble();
+  final black = Paint()..color = const Color(0xFF000000);
+  final squares = problem.squares;
+  for (var i = 0; i < 64; i++) {
+    final r = i ~/ 8, c = i % 8;
+    final rect = Rect.fromLTWH(left + c * cell, top + r * cell, cell, cell);
+    if ((r + c).isOdd) b.halftone(rect, (_, _, _) => 0.22, pitch: 4);
+    final piece = squares[i];
+    if (piece.isEmpty) continue;
+    // A white disc behind each piece keeps it readable on the dots.
+    if ((r + c).isOdd) b.canvas.drawCircle(rect.center, cell * 0.4, Paint()..color = const Color(0xFFFFFFFF));
+    final tp = b.measure(chessGlyph(piece), TextStyle(fontSize: cell * 0.82, height: 1, color: const Color(0xFF000000)));
+    b.paintText(tp, Offset(rect.left + (cell - tp.width) / 2, rect.top + (cell - tp.height) / 2));
+  }
+  b.canvas
+    ..drawRect(Rect.fromLTWH(left - 2, top - 2, cell * 8 + 4, 2), black)
+    ..drawRect(Rect.fromLTWH(left - 2, top + cell * 8, cell * 8 + 4, 2), black)
+    ..drawRect(Rect.fromLTWH(left - 2, top - 2, 2, cell * 8 + 4), black)
+    ..drawRect(Rect.fromLTWH(left + cell * 8, top - 2, 2, cell * 8 + 4), black);
+  for (var i = 0; i < 8; i++) {
+    final file = b.measure('abcdefgh'[i], label), rank = b.measure('${8 - i}', label);
+    b
+      ..paintText(file, Offset(left + i * cell + (cell - file.width) / 2, top + cell * 8 + 4))
+      ..paintText(rank, Offset(left - 6 - rank.width, top + i * cell + (cell - rank.height) / 2));
+  }
+  b
+    ..y = top + cell * 8 + 22
+    ..text(s['mateIn${problem.mateIn}'], b.bodyStyle(b.type.body, 600), align: TextAlign.center);
+  if (previous != null) {
+    b
+      ..gap(4)
+      ..text('${s['chessYesterday']}: ${previous.solution}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+  }
+  return [b.finish(bottomGap: 6)];
+}
+
 List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
+  if (data.chess != null) return _renderChess(data.chess!, data.previousChess, ctx);
   if (data.wordSearch != null) return _renderWordSearch(data.wordSearch!, ctx);
   if (data.maze != null) return _renderMaze(data.maze!, ctx);
   final sudoku = data.sudoku;

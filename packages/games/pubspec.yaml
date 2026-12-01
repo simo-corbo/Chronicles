@@ -8,3 +8,5 @@ environment:
 
 dev_dependencies:
   test: ^1.26.0
+dependencies:
+  chess: ^0.8.1

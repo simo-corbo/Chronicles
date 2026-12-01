@@ -1,6 +1,18 @@
 import 'seeded_random.dart';
 
 /// A word placed in the grid: first letter at ([row], [col]), going ([dr], [dc]).
+/// How the words may run in the grid.
+enum WordDirections {
+  /// Left to right and top to bottom.
+  simple,
+
+  /// Also diagonally, never backwards.
+  forward,
+
+  /// Every way, backwards included.
+  all,
+}
+
 class PlacedWord {
   const PlacedWord(this.word, this.row, this.col, this.dr, this.dc);
   final String word;
@@ -23,13 +35,20 @@ class WordSearch {
   final List<String> letters;
   final List<PlacedWord> words;
 
-  factory WordSearch.forDay(DateTime day, {String language = 'it', String salt = 'shared', int size = 12, int count = 9}) {
+  /// The themes offered in [language].
+  static List<String> themes(String language) => (language == 'it' ? _it : _en).keys.toList();
+
+  /// Today's grid. [theme] null picks one by the day; [directions] limits how words
+  /// run (left to right and down only, also diagonally, or every way including
+  /// backwards).
+  factory WordSearch.forDay(DateTime day, {String language = 'it', String salt = 'shared', int size = 12, int count = 9, String? theme, WordDirections directions = WordDirections.all}) {
     final date = '${day.year.toString().padLeft(4, '0')}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-    final id = 'wordsearch/$date/$salt/$language';
-    final rng = SeededRandom.fromString('chronicles-$id');
+    final id = 'wordsearch/$date/$salt/$language/$size/$count/${theme ?? ''}/${directions.name}';
+    final rng = SeededRandom.fromString('chronicles-wordsearch/$date/$salt/$language');
     final themes = language == 'it' ? _it : _en;
     final names = themes.keys.toList();
-    final theme = names[rng.nextInt(names.length)];
+    final picked = names[rng.nextInt(names.length)];
+    theme = themes.containsKey(theme) ? theme! : picked;
     final pool = [for (final w in themes[theme]!) if (w.length <= size) w];
     rng.shuffle(pool);
 
@@ -40,7 +59,11 @@ class WordSearch {
       if (placed.length >= count) break;
       for (var attempt = 0; attempt < 200; attempt++) {
         // Easier directions (left to right, top to bottom) come up more often.
-        final (dr, dc) = dirs[attempt < 120 ? rng.nextInt(4) : rng.nextInt(8)];
+        final (dr, dc) = dirs[switch (directions) {
+          WordDirections.simple => rng.nextInt(2),
+          WordDirections.forward => rng.nextInt(4),
+          WordDirections.all => attempt < 120 ? rng.nextInt(4) : rng.nextInt(8),
+        }];
         final r0 = rng.nextInt(size), c0 = rng.nextInt(size);
         final r1 = r0 + dr * (word.length - 1), c1 = c0 + dc * (word.length - 1);
         if (r1 < 0 || r1 >= size || c1 < 0 || c1 >= size) continue;
