@@ -10,3 +10,4 @@ export 'src/escpos.dart';
 export 'src/printer.dart';
 export 'src/profile.dart';
 export 'src/protocol.dart';
+export 'src/tspl.dart';

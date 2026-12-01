@@ -127,4 +127,17 @@ void main() {
     expect(progress.last, 1.0);
     expect(transport.opened && transport.closed, isTrue);
   });
+
+  test('TSPL: a continuous label per piece, bitmap inverted', () {
+    final image = MonoBitmap(16, 3)..set(0, 0, true);
+    final chunks = const TsplProtocol().encode(PrintJob(image), Profiles.label58);
+    final header = String.fromCharCodes(chunks.first);
+    expect(header, startsWith('SIZE 48 mm,1 mm'));
+    expect(header, endsWith('BITMAP 0,0,48,3,0,'));
+    expect(chunks[1].length, 48 * 3);
+    // The one black dot (the image is centred on the label) is the one cleared bit.
+    final cleared = [for (final b in chunks[1]) 8 - (b & 0xFF).toRadixString(2).replaceAll('0', '').length].fold(0, (a, b) => a + b);
+    expect(cleared, 1);
+    expect(String.fromCharCodes(chunks.last), contains('PRINT 1,1'));
+  });
 }

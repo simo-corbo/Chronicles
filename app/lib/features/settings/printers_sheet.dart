@@ -287,7 +287,8 @@ class _AddPrinterSheetState extends State<_AddPrinterSheet> {
         FilledButton(
           onPressed: () => Navigator.of(context).pop(PrinterSetup(
             name: _name.text.trim().isEmpty ? widget.name : _name.text.trim(),
-            profile: _mm == 58 ? Profiles.generic58 : Profiles.generic80,
+            // Label printers speak TSPL, the others ESC/POS.
+            profile: _kind == PrinterKind.label ? (_mm == 58 ? Profiles.label58 : Profiles.label80) : (_mm == 58 ? Profiles.generic58 : Profiles.generic80),
             address: widget.address,
             kind: _kind,
           )),

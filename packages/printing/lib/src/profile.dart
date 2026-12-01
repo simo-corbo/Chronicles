@@ -58,5 +58,8 @@ abstract final class Profiles {
   static const generic58 = PrinterProfile(id: 'generic-58', name: 'Termica 58 mm', widthDots: 384, protocol: 'escpos');
   static const generic80 = PrinterProfile(id: 'generic-80', name: 'Termica 80 mm', widthDots: 576, protocol: 'escpos', supportsCut: true);
 
-  static const all = [generic58, generic80];
+  static const label58 = PrinterProfile(id: 'label-58', name: 'Etichette 58 mm', widthDots: 384, protocol: 'tspl');
+  static const label80 = PrinterProfile(id: 'label-80', name: 'Etichette 80 mm', widthDots: 576, protocol: 'tspl');
+
+  static const all = [generic58, generic80, label58, label80];
 }

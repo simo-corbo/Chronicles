@@ -10,7 +10,7 @@ import '../printing/universal_ble_link.dart';
 import '../storage/local_store.dart';
 
 /// The protocols the app can speak. A new printer family = one more entry.
-final protocolRegistryProvider = Provider<ProtocolRegistry>((_) => ProtocolRegistry([const EscPosProtocol()]));
+final protocolRegistryProvider = Provider<ProtocolRegistry>((_) => ProtocolRegistry([const EscPosProtocol(), const TsplProtocol()]));
 
 /// What a printer is, for how the paper comes out of it on screen: a counter receipt
 /// printer, a small portable one, a label printer, an office printer, or a PDF file.
