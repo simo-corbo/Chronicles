@@ -299,7 +299,7 @@ Everything except mail works without accounts, keys or servers.
 ```
 
 **Debug-only switches**, for `flutter run`:
-- `--dart-define=CHRONICLES_START=home|print|reader|games|write-sample|settings|settings-<object>|ob<N>` opens a screen. The `<object>` is one of `paper`, `printer`, `window`, `calendar`, `radio`, `notebook`, `ticket`, `chart`, `phone`, `coffee`; `ob<N>` opens setup step N.
+- `--dart-define=CHRONICLES_START=home|print|reader|games|game-<game>|write-sample|settings|settings-<object>|ob<N>` opens a screen. `<game>` is `sudoku`, `wordsearch`, `maze`, `chess` or `riddle`; `<object>` is one of `paper`, `scissors`, `stamp`, `printer`, `window`, `calendar`, `phone`, `notebook`, `radio`, `ticket`, `chart`, `coffee`; `ob<N>` opens setup step N.
 - `CHRONICLES_LOCALE=it|en` forces the language.
 - `CHRONICLES_SAMPLE=true` uses an invented edition and fetches nothing.
 - `CHRONICLES_SNAPSHOT=<seconds>` makes the app save a PNG of its own window (desktop screenshots without screen-recording rights). `tools/mac_snapshot.sh <start> <out.png>` wraps it for macOS.

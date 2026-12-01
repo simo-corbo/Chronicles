@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 import '../core/theme/tokens.dart';
+import '../core/ui/chess_pieces.dart';
 import '../core/ui/halftone.dart';
 import 'edition_data.dart';
 import 'template.dart';
@@ -720,14 +721,6 @@ List<ReceiptPart> _renderMaze(Maze mz, ReceiptContext ctx) {
   return [b.finish(bottomGap: 6)];
 }
 
-/// Chess pieces as type: white pieces outlined, black ones filled. The black pawn asks
-/// for text presentation, or some systems draw it as an emoji.
-String chessGlyph(String piece) => switch (piece) {
-      'K' => '♔', 'Q' => '♕', 'R' => '♖', 'B' => '♗', 'N' => '♘', 'P' => '♙',
-      'k' => '♚', 'q' => '♛', 'r' => '♜', 'b' => '♝', 'n' => '♞', 'p' => '\u265F\uFE0E',
-      _ => '',
-    };
-
 /// The problem as a diagram: dark squares in a light dot screen, the pieces, files and
 /// ranks around, the task underneath and yesterday's solution.
 List<ReceiptPart> _renderChess(ChessProblem problem, ChessProblem? previous, ReceiptContext ctx) {
@@ -745,9 +738,8 @@ List<ReceiptPart> _renderChess(ChessProblem problem, ChessProblem? previous, Rec
     final piece = squares[i];
     if (piece.isEmpty) continue;
     // A white disc behind each piece keeps it readable on the dots.
-    if ((r + c).isOdd) b.canvas.drawCircle(rect.center, cell * 0.4, Paint()..color = const Color(0xFFFFFFFF));
-    final tp = b.measure(chessGlyph(piece), TextStyle(fontSize: cell * 0.82, height: 1, color: const Color(0xFF000000)));
-    b.paintText(tp, Offset(rect.left + (cell - tp.width) / 2, rect.top + (cell - tp.height) / 2));
+    if ((r + c).isOdd) b.canvas.drawCircle(rect.center, cell * 0.42, Paint()..color = const Color(0xFFFFFFFF));
+    ChessPieces.paint(b.canvas, rect.deflate(cell * 0.06), piece, ink: const Color(0xFF000000), paper: const Color(0xFFFFFFFF));
   }
   b.canvas
     ..drawRect(Rect.fromLTWH(left - 2, top - 2, cell * 8 + 4, 2), black)

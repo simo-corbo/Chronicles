@@ -6,6 +6,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 
 import '../features/edition/edition_screen.dart';
 import '../state/print_state.dart';
+import '../features/games/game_page.dart';
 import '../features/print/print_theatre.dart';
 import '../core/ui/desk.dart';
 import '../features/settings/settings_screen.dart';
@@ -40,6 +41,11 @@ class _DevStartState extends ConsumerState<DevStart> {
         // `settings-radio` opens the section of that object of the desk.
         final item = DeskItem.values.where((d) => d.name == devStart.replaceFirst('settings-', '')).firstOrNull;
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(initial: item)));
+        return;
+      }
+      if (devStart.startsWith('game-')) {
+        // `game-chess` opens that game to play.
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GamePage(game: devStart.substring(5))));
         return;
       }
       if (devStart == 'games' || devStart.startsWith('write')) {

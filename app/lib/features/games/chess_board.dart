@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../receipt/blocks.dart' show chessGlyph;
+import '../../core/ui/chess_pieces.dart';
 
 /// A chess board in ink: dark squares as a dot screen, the pieces as type. Squares are
 /// indexed a8 = 0 … h1 = 63. [onTap] makes it playable.
@@ -41,8 +41,7 @@ class ChessBoardView extends StatelessWidget {
                           child: CustomPaint(
                             painter: _Square(dark: (r + c).isOdd, selected: selected == r * 8 + c, mark: marks.contains(r * 8 + c)),
                             child: Stack(alignment: Alignment.center, children: [
-                              if (squares[r * 8 + c].isNotEmpty)
-                                Text(chessGlyph(squares[r * 8 + c]), style: TextStyle(fontSize: cell * 0.92, height: 1, color: _ink)),
+                              if (squares[r * 8 + c].isNotEmpty) Positioned.fill(child: Padding(padding: EdgeInsets.all(cell * 0.06), child: CustomPaint(painter: ChessPiecePainter(squares[r * 8 + c])))),
                               if (targets.contains(r * 8 + c))
                                 Container(
                                   width: cell * (squares[r * 8 + c].isEmpty ? 0.26 : 0.9),
