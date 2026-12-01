@@ -14,14 +14,50 @@ import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/print_state.dart';
 import '../../state/settings_state.dart';
-import '../print/print_screen.dart';
 import 'edition_view.dart';
+
+/// The edition editor on its own page (debug shortcut).
+class EditionScreen extends ConsumerWidget {
+  const EditionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final layout = ref.watch(editionLayoutProvider);
+    final rendered = ref.watch(renderedEditionProvider).value;
+    return Scaffold(
+      backgroundColor: p.paper,
+      body: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: PageHeader(
+              title: l.edition,
+              overline: rendered == null ? null : '${l.mm(rendered.lengthMm.round())} ${l.lengthLimit(layout.maxLengthMm)}',
+              onClose: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Expanded(child: EditionEditor()),
+        ]),
+      ),
+    );
+  }
+}
 
 /// The edition, edited on the page itself: each block is a cutting of today's page with
 /// its real content. Drag a cutting to move it, switch it off to take it out of the
 /// edition (it stays at the bottom, dimmed, ready to come back). The length updates live.
-class EditionScreen extends ConsumerWidget {
-  const EditionScreen({super.key});
+/// The order is the paper's, on the printer and on screen.
+class EditionEditor extends ConsumerWidget {
+  const EditionEditor({super.key, this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 16), this.header});
+
+  final EdgeInsets padding;
+
+  /// Shown above the cuttings, scrolling with them.
+  final Widget? header;
 
   static const _fixed = {'masthead', 'footer'};
 
@@ -69,23 +105,11 @@ class EditionScreen extends ConsumerWidget {
         ? null
         : {for (final r in rendered.reductions) r.blockId: r}.values.map((r) => r.removed ? l.blockRemoved(l.blockName(r.blockId)) : l.blockShortened(l.blockName(r.blockId))).join(' · ');
 
-    return Scaffold(
-      backgroundColor: p.paper,
-      body: Padding(
-        padding: EdgeInsets.only(top: insets.top + 8),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: PageHeader(
-              title: l.edition,
-              overline: rendered == null ? null : '${l.mm(rendered.lengthMm.round())} ${l.lengthLimit(layout.maxLengthMm)}',
-              onClose: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-          const SizedBox(height: 10),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: ReorderableListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              padding: padding,
+              header: header,
               buildDefaultDragHandles: false,
               itemCount: layout.slots.length,
               onReorderStart: (_) => HapticFeedback.selectionClick(),
@@ -140,24 +164,15 @@ class EditionScreen extends ConsumerWidget {
             ),
           ),
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
+            margin: EdgeInsets.symmetric(horizontal: padding.left),
             padding: EdgeInsets.only(top: 12, bottom: insets.bottom + 12),
             decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ruleSoft))),
-            child: Row(children: [
-              Expanded(
-                child: Text(reduced ?? l.lengthNote(layout.maxLengthMm), style: TextStyles.body(p, size: 12.5, color: reduced == null ? p.inkSoft : p.crimson)),
-              ),
-              const SizedBox(width: 14),
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 22)),
-                onPressed: () => showPrintSheet(context, renderedEditionProvider),
-                child: Text(l.print),
-              ),
-            ]),
+            child: Text(
+              '${rendered == null ? '' : '${l.mm(rendered.lengthMm.round())} ${l.lengthLimit(layout.maxLengthMm)} · '}${reduced ?? l.lengthNote(layout.maxLengthMm)}',
+              style: TextStyles.body(p, size: 12.5, color: reduced == null ? p.inkSoft : p.crimson),
+            ),
           ),
-        ]),
-      ),
-    );
+        ]);
   }
 }
 

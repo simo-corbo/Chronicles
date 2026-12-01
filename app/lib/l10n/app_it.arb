@@ -479,5 +479,14 @@
   "mailHighPriority": "Alta priorità",
   "mailSenders": "Mittenti scelti",
   "mailSubjects": "Stampa anche l'oggetto",
-  "todaysPage": "La pagina di oggi"
+  "todaysPage": "La pagina di oggi",
+  "deskLayout": "Impaginazione",
+  "deskMasthead": "Testata",
+  "deskLight": "Luce",
+  "themeLabel": "Aspetto",
+  "themeSystem": "Come il sistema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
+  "themeNote": "Il giornale stampato non cambia: è l'aspetto dell'app.",
+  "layoutNote": "Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L'ordine vale per la carta e per lo schermo."
 }

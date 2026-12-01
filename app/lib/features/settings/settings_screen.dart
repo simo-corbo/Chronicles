@@ -28,12 +28,17 @@ import 'pickers.dart';
 import 'places_sheet.dart';
 import 'printers_sheet.dart';
 
-/// Settings as the desk seen from above: each object leads to its section (the paper
-/// to the edition, the printer, the window to the weather, the calendar to the agenda,
-/// the phone to the accounts, the notebook to the small modules, the coffee to the app).
-/// Everything here is saved on the phone only.
+/// Settings as the desk seen from above, the one place for every setting: each object
+/// leads to its section (the paper to its look, the scissors to the order of the blocks,
+/// the stamp to the masthead, the printer, the window to the weather, the calendar to
+/// the agenda, the phone to the accounts, the notebook to the small modules, the lamp
+/// to light and dark, the coffee to the app). Everything here is saved on the device.
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key, this.inSheet = false, this.initial});
+  const SettingsScreen({super.key, this.inSheet = false, this.initial, this.embedded = false});
+
+  /// Shown as a section of the app (tab or sidebar) rather than as a page on top: no
+  /// back control on the desk itself.
+  final bool embedded;
 
   /// A section open from the start (debug shortcut for screenshots).
   final DeskItem? initial;
@@ -50,7 +55,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late DeskItem? _open = widget.initial;
 
   /// Objects that lead somewhere, in reading order.
-  static const sections = [DeskItem.paper, DeskItem.printer, DeskItem.window, DeskItem.calendar, DeskItem.radio, DeskItem.notebook, DeskItem.ticket, DeskItem.chart, DeskItem.phone, DeskItem.coffee];
+  static const sections = [
+    DeskItem.paper,
+    DeskItem.scissors,
+    DeskItem.stamp,
+    DeskItem.printer,
+    DeskItem.window,
+    DeskItem.calendar,
+    DeskItem.phone,
+    DeskItem.notebook,
+    DeskItem.lamp,
+    DeskItem.radio,
+    DeskItem.ticket,
+    DeskItem.chart,
+    DeskItem.coffee,
+  ];
 
   static String deskName(AppLocalizations l, DeskItem item) => switch (item) {
     DeskItem.paper => l.deskEdition,
@@ -63,6 +82,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     DeskItem.chart => l.deskMarkets,
     DeskItem.phone => l.deskAccounts,
     DeskItem.coffee => l.deskApp,
+    DeskItem.scissors => l.deskLayout,
+    DeskItem.stamp => l.deskMasthead,
+    DeskItem.lamp => l.deskLight,
     _ => '',
   };
 
@@ -94,11 +116,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: const EdgeInsets.fromLTRB(8, 4, 20, 0),
                 child: Row(
                   children: [
-                    IconButton(
-                      onPressed: () => open != null ? _focus(null) : Navigator.of(context).maybePop(),
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                      icon: Icon(widget.inSheet && open == null ? Icons.close_rounded : Icons.arrow_back_rounded, color: p.ink),
-                    ),
+                    if (open != null || !widget.embedded)
+                      IconButton(
+                        onPressed: () => open != null ? _focus(null) : Navigator.of(context).maybePop(),
+                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                        icon: Icon(widget.inSheet && open == null ? Icons.close_rounded : Icons.arrow_back_rounded, color: p.ink),
+                      )
+                    else
+                      const SizedBox(height: 48),
                     const Spacer(),
                     if (open != null) Text('${sections.indexOf(open) + 1}/${sections.length}', style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
                   ],
@@ -181,7 +206,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         ),
                                       ),
                                     )
-                                  : ListView(key: ValueKey(open), padding: EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom), children: _section(open)),
+                                  : _body(open, EdgeInsets.fromLTRB(24, 8, 24, 32 + MediaQuery.paddingOf(context).bottom)),
                             ),
                           ),
                         ],
@@ -245,12 +270,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                   )
-                : ListView(key: ValueKey(open), padding: const EdgeInsets.fromLTRB(28, 8, 28, 32), children: _section(open)),
+                : _body(open, const EdgeInsets.fromLTRB(28, 8, 28, 32)),
           ),
         ),
       ],
     );
   }
+
+  /// An open section: a list of settings, or for the scissors the cuttings of the paper.
+  Widget _body(DeskItem item, EdgeInsets padding) => item == DeskItem.scissors
+      ? EditionEditor(
+          key: ValueKey(item),
+          padding: EdgeInsets.fromLTRB(padding.left - 8, 0, padding.right - 8, 16),
+          header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _section(item)),
+        )
+      : ListView(key: ValueKey(item), padding: padding, children: _section(item));
 
   /// The settings behind one object of the desk.
   List<Widget> _section(DeskItem item) {
@@ -278,16 +312,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return switch (item) {
       DeskItem.paper => [
-        SettingsRow(
-          label: l.masthead,
-          value: settings.title,
-          onTap: () => editText(l.masthead, settings.title, (v) => s.update((e) => e.copyWith(title: v))),
-        ),
-        SettingsRow(
-          label: l.yourName,
-          value: settings.reader,
-          onTap: () => editText(l.yourName, settings.reader, (v) => s.update((e) => e.copyWith(reader: v))),
-        ),
         // The template in use, drawn on today's page.
         GestureDetector(
           onTap: () => showSheet<void>(context, const TemplateSheet()),
@@ -319,36 +343,69 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ),
-        SettingsRow(label: l.customTemplate, comingSoon: true),
-        ReceiptStrip(onTap: () => showSheet<void>(context, const EditionScreen())),
         SwitchRow(
           label: l.dayHeadline,
           value: extras.headline,
           onChanged: (v) => x.update((e) => e.copyWith(headline: v)),
         ),
         SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
+      ],
+      DeskItem.scissors => [
+        _Padded(_Note(l.layoutNote)),
+        _Padded(
+          SettingsRow(
+            label: l.maxLength,
+            value: l.mm(layout.maxLengthMm),
+            onTap: () async {
+              final v = await showSheet<int>(
+                context,
+                ChoiceSheet(
+                  title: l.maxLength,
+                  choices: [
+                    for (final mm in const [200, 250, 300, 350, 450, 600]) (mm, l.mm(mm)),
+                  ],
+                  selected: layout.maxLengthMm,
+                ),
+              );
+              if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      DeskItem.stamp => [
         SettingsRow(
-          label: l.maxLength,
-          value: l.mm(layout.maxLengthMm),
-          onTap: () async {
-            final v = await showSheet<int>(
-              context,
-              ChoiceSheet(
-                title: l.maxLength,
-                choices: [
-                  for (final mm in const [200, 250, 300, 350, 450, 600]) (mm, l.mm(mm)),
-                ],
-                selected: layout.maxLengthMm,
-              ),
-            );
-            if (v != null) ref.read(editionLayoutProvider.notifier).setMaxLength(v);
-          },
+          label: l.masthead,
+          value: settings.title,
+          onTap: () => editText(l.masthead, settings.title, (v) => s.update((e) => e.copyWith(title: v))),
+        ),
+        SettingsRow(
+          label: l.yourName,
+          value: settings.reader,
+          onTap: () => editText(l.yourName, settings.reader, (v) => s.update((e) => e.copyWith(reader: v))),
         ),
         SettingsRow(
           label: l.receiptLanguage,
           value: lang(settings.receiptLanguage),
           onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((e) => e.copyWith(receiptLanguage: v))),
         ),
+      ],
+      DeskItem.lamp => [
+        Text(l.themeLabel.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (id, label) in [('system', l.themeSystem), ('light', l.themeLight), ('dark', l.themeDark)])
+              Tag(
+                label: label,
+                selected: extras.theme == id,
+                onTap: () => x.update((e) => e.copyWith(theme: id)),
+              ),
+          ],
+        ),
+        _Note(l.themeNote),
       ],
       DeskItem.printer => [SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet()))],
       DeskItem.window => [
@@ -569,6 +626,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _ => const [],
     };
   }
+}
+
+/// Inside the scissors' list the cuttings have their own margin: settings above them
+/// keep the section's.
+class _Padded extends StatelessWidget {
+  const _Padded(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: child);
 }
 
 /// A short explanation in the section, in italic.

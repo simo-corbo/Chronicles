@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +12,8 @@ import 'games/games_screen.dart';
 import 'today/today_screen.dart';
 import 'write/write_screen.dart';
 
-/// Three sections. Each keeps its state; switching turns the page slightly in depth
+/// Four sections: today's paper, quick prints, games and the settings (the desk). Each
+/// keeps its state; switching turns the page slightly in depth
 /// toward the side it comes from (2.5D), instead of a flat cut.
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
@@ -25,14 +25,14 @@ class Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<Shell> {
   var _previous = 0;
 
-  static const _pages = [TodayScreen(), WriteScreen(), GamesScreen()];
+  static const _pages = [TodayScreen(), WriteScreen(), GamesScreen(), SettingsScreen(embedded: true)];
 
   @override
   Widget build(BuildContext context) {
     final index = ref.watch(tabProvider);
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
-    final tabs = [l.tabToday, l.tabWrite, l.tabGames];
+    final tabs = [l.tabToday, l.tabWrite, l.tabGames, l.settings];
     final status = ref.watch(printControllerProvider);
     final printing = index == 0 && (status is PrintSending || status is PrintDone);
     final direction = index >= _previous ? 1.0 : -1.0;
@@ -48,7 +48,7 @@ class _ShellState extends ConsumerState<Shell> {
             key: ValueKey(i),
             active: i == index,
             direction: direction,
-            child: i == 0 ? _pages[i] : _Column(child: _pages[i]),
+            child: i == 0 || i == 3 ? _pages[i] : _Column(child: _pages[i]),
           ),
       ],
     );
@@ -101,13 +101,20 @@ class _ShellState extends ConsumerState<Shell> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      label,
-                                      style: TextStyles.title(
-                                        p,
-                                        size: 17,
-                                        color: i == index ? p.ink : p.inkSoft,
-                                      ).copyWith(fontWeight: i == index ? FontWeight.w700 : FontWeight.w400, fontStyle: i == index ? FontStyle.normal : FontStyle.italic),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          label,
+                                          maxLines: 1,
+                                          style: TextStyles.title(
+                                            p,
+                                            size: 17,
+                                            color: i == index ? p.ink : p.inkSoft,
+                                          ).copyWith(fontWeight: i == index ? FontWeight.w700 : FontWeight.w400, fontStyle: i == index ? FontStyle.normal : FontStyle.italic),
+                                        ),
+                                      ),
                                     ),
                                     const SizedBox(height: 5),
                                     AnimatedContainer(duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic, width: i == index ? 22 : 0, height: 2, color: p.ink),
@@ -135,8 +142,7 @@ class _Column extends StatelessWidget {
   Widget build(BuildContext context) => isWide(context) ? ReadingColumn(child: child) : child;
 }
 
-/// Desktop sidebar: the masthead, the three sections in the type of the tabs, the
-/// settings at the bottom.
+/// Desktop sidebar: the masthead, then the sections in the type of the tabs.
 class _Sidebar extends ConsumerWidget {
   const _Sidebar({required this.tabs, required this.index, required this.onSelect});
   final List<String> tabs;
@@ -146,7 +152,6 @@ class _Sidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ChroniclesTheme.of(context);
-    final l = AppLocalizations.of(context);
     return SizedBox(
       width: 220,
       child: Padding(
@@ -189,13 +194,6 @@ class _Sidebar extends ConsumerWidget {
                   ),
                 ),
               ),
-            const Spacer(),
-            TextButton.icon(
-              style: TextButton.styleFrom(foregroundColor: p.ink, padding: EdgeInsets.zero),
-              onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => const SettingsScreen())),
-              icon: const Icon(Icons.tune_rounded, size: 20),
-              label: Text(l.settings, style: TextStyles.body(p, size: 15).copyWith(fontWeight: FontWeight.w600)),
-            ),
           ],
         ),
       ),

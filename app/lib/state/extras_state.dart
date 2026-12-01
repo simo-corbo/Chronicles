@@ -53,6 +53,7 @@ class ExtrasSettings {
     this.strikeRegions = const [],
     this.strikeProvinces = const [],
     this.receiptStyle = 'newspaper',
+    this.theme = 'system',
     this.game = 'rotate',
     this.sudokuLevel = 'medium',
     this.rotation = const ['sudoku', 'wordsearch', 'maze'],
@@ -96,6 +97,9 @@ class ExtrasSettings {
   /// `newspaper`, `paper` (scientific article), `minimal`.
   final String receiptStyle;
 
+  /// How the app looks: `system`, `light` or `dark` (the desk lamp).
+  final String theme;
+
   /// Game of the edition: `sudoku`, `wordsearch`, `maze`, or `rotate` (one per day).
   final String game;
 
@@ -137,6 +141,7 @@ class ExtrasSettings {
     List<String>? strikeRegions,
     List<String>? strikeProvinces,
     String? receiptStyle,
+    String? theme,
     String? game,
     String? sudokuLevel,
     List<String>? rotation,
@@ -165,6 +170,7 @@ class ExtrasSettings {
         strikeRegions: strikeRegions ?? this.strikeRegions,
         strikeProvinces: strikeProvinces ?? this.strikeProvinces,
         receiptStyle: receiptStyle ?? this.receiptStyle,
+        theme: theme ?? this.theme,
         game: game ?? this.game,
         sudokuLevel: sudokuLevel ?? this.sudokuLevel,
         rotation: rotation ?? this.rotation,
@@ -194,6 +200,7 @@ class ExtrasSettings {
         'strikeRegions': strikeRegions,
         'strikeProvinces': strikeProvinces,
         'receiptStyle': receiptStyle,
+        'theme': theme,
         'game': game,
         'sudokuLevel': sudokuLevel,
         'rotation': rotation,
@@ -228,6 +235,7 @@ class ExtrasSettings {
           (j['strikeProvince'] is String && (j['strikeProvince']! as String).isNotEmpty ? const [] : [if (j['strikeRegion'] case final String r when r.isNotEmpty) r]),
       strikeProvinces: (j['strikeProvinces'] as List?)?.cast<String>() ?? [if (j['strikeProvince'] case final String p when p.isNotEmpty) p],
       receiptStyle: j['receiptStyle'] as String? ?? d.receiptStyle,
+      theme: j['theme'] as String? ?? d.theme,
       game: j['game'] as String? ?? d.game,
       sudokuLevel: j['sudokuLevel'] as String? ?? d.sudokuLevel,
       rotation: (j['rotation'] as List?)?.cast<String>() ?? d.rotation,

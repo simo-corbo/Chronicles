@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart' show CupertinoPageRoute, CupertinoSheetRoute;
+import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,10 +19,8 @@ import '../../state/edition_state.dart';
 import '../../state/print_state.dart';
 import '../../state/printer_state.dart';
 import '../../state/settings_state.dart';
-import '../edition/edition_screen.dart';
 import '../print/print_screen.dart';
 import '../settings/printers_sheet.dart';
-import '../settings/settings_screen.dart';
 import 'newspaper.dart';
 import 'reader_page.dart';
 
@@ -128,15 +126,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                         children: [
                           Expanded(child: Text(DateFormat('EEE d MMM · HH:mm', locale).format(now).toUpperCase(), style: TextStyles.kicker(p, size: 11))),
                           const _PrinterChip(),
-                          // On desktop the settings are in the sidebar.
-                          if (!wide) ...[
-                            const SizedBox(width: 4),
-                            IconButton(
-                              tooltip: l.settings,
-                              onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => const SettingsScreen())),
-                              icon: Icon(Icons.tune_rounded, color: p.ink, size: 22),
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -295,15 +284,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(child: Text(l.todaysPage.toUpperCase(), style: TextStyles.kicker(p, size: 11))),
-                          TextButton(
-                            onPressed: () => Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen())),
-                            child: Text(l.editHere),
-                          ),
-                        ],
-                      ),
+                      SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: Text(l.todaysPage.toUpperCase(), style: TextStyles.kicker(p, size: 11)))),
                       const SizedBox(height: 6),
                       const Expanded(child: ReadingColumn(maxWidth: 560, child: TodayPage())),
                     ],

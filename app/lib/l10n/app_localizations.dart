@@ -2059,6 +2059,60 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'La pagina di oggi'**
   String get todaysPage;
+
+  /// No description provided for @deskLayout.
+  ///
+  /// In it, this message translates to:
+  /// **'Impaginazione'**
+  String get deskLayout;
+
+  /// No description provided for @deskMasthead.
+  ///
+  /// In it, this message translates to:
+  /// **'Testata'**
+  String get deskMasthead;
+
+  /// No description provided for @deskLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Luce'**
+  String get deskLight;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Aspetto'**
+  String get themeLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Come il sistema'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiaro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scuro'**
+  String get themeDark;
+
+  /// No description provided for @themeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il giornale stampato non cambia: è l\'aspetto dell\'app.'**
+  String get themeNote;
+
+  /// No description provided for @layoutNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L\'ordine vale per la carta e per lo schermo.'**
+  String get layoutNote;
 }
 
 class _AppLocalizationsDelegate

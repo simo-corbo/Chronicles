@@ -7,6 +7,7 @@ import 'core/theme/theme.dart';
 import 'core/theme/tokens.dart';
 import 'dev/dev_start.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'state/extras_state.dart';
 import 'state/onboarding_state.dart';
 import 'state/sources_state.dart';
 import 'features/shell.dart';
@@ -16,20 +17,24 @@ import 'l10n/app_localizations.dart';
 /// set to another one.
 const _debugLocale = String.fromEnvironment('CHRONICLES_LOCALE');
 
-class ChroniclesApp extends StatelessWidget {
+class ChroniclesApp extends ConsumerWidget {
   const ChroniclesApp({super.key, this.locale});
 
   /// Forces the app language; null follows the system.
   final Locale? locale;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
         title: 'Chronicles',
         locale: locale ?? (kDebugMode && _debugLocale.isNotEmpty ? Locale(_debugLocale) : null),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Palette.light, Brightness.light),
         darkTheme: buildTheme(Palette.dark, Brightness.dark),
-        themeMode: ThemeMode.system,
+        themeMode: switch (ref.watch(extrasProvider.select((e) => e.theme))) {
+          'light' => ThemeMode.light,
+          'dark' => ThemeMode.dark,
+          _ => ThemeMode.system,
+        },
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

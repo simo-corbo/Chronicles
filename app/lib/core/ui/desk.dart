@@ -6,12 +6,12 @@ import '../theme/tokens.dart';
 import 'halftone.dart';
 
 /// The objects on the desk; each one stands for an area of the app.
-enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee, radio, ticket, chart }
+enum DeskItem { window, plant, calendar, phone, printer, paper, notebook, coffee, radio, ticket, chart, stamp, lamp, scissors }
 
 /// A desk seen from above, drawn in ink and halftone: the window with today's sky,
 /// a plant, the calendar, the phone, the printer with its receipt, today's paper, a
-/// notebook, a coffee, and further down a radio, a train ticket and a note with a
-/// chart. The camera can glide to one object ([focus]) and back to [overview].
+/// notebook, a coffee; then a rubber stamp, a lamp, scissors on a ruler; further down a
+/// radio, a train ticket and a note with a chart. The camera can glide to one object ([focus]) and back to [overview].
 /// Shared by the setup and by the settings.
 class Desk extends StatelessWidget {
   const Desk({
@@ -50,7 +50,7 @@ class Desk extends StatelessWidget {
   /// A slight perspective, as if looking at the desk from a chair.
   final bool tilt;
 
-  static const scene = Size(720, 980);
+  static const scene = Size(720, 1040);
 
   /// The upper part of the desk, the classic view (window to paper).
   static const top = Rect.fromLTWH(0, 0, 720, 540);
@@ -63,10 +63,13 @@ class Desk extends StatelessWidget {
     DeskItem.printer: Rect.fromLTWH(46, 250, 226, 236),
     DeskItem.paper: Rect.fromLTWH(306, 222, 210, 278),
     DeskItem.notebook: Rect.fromLTWH(546, 290, 148, 200),
-    DeskItem.coffee: Rect.fromLTWH(590, 850, 86, 86),
-    DeskItem.radio: Rect.fromLTWH(40, 700, 250, 150),
-    DeskItem.ticket: Rect.fromLTWH(326, 718, 196, 104),
-    DeskItem.chart: Rect.fromLTWH(560, 660, 136, 136),
+    DeskItem.stamp: Rect.fromLTWH(58, 548, 132, 96),
+    DeskItem.lamp: Rect.fromLTWH(262, 530, 150, 128),
+    DeskItem.scissors: Rect.fromLTWH(452, 556, 244, 84),
+    DeskItem.coffee: Rect.fromLTWH(590, 910, 86, 86),
+    DeskItem.radio: Rect.fromLTWH(40, 760, 250, 150),
+    DeskItem.ticket: Rect.fromLTWH(326, 778, 196, 104),
+    DeskItem.chart: Rect.fromLTWH(560, 720, 136, 136),
   };
 
   @override
@@ -196,6 +199,9 @@ class Desk extends StatelessWidget {
         place(DeskItem.printer, const _Printer()),
         place(DeskItem.paper, _Paper(masthead: masthead, weatherCode: weatherCode), angle: -0.06),
         place(DeskItem.notebook, const _Notebook(), angle: 0.07),
+        place(DeskItem.stamp, const _Stamp(), angle: -0.05),
+        place(DeskItem.lamp, const _Lamp()),
+        place(DeskItem.scissors, const _Scissors(), angle: 0.04),
         place(DeskItem.coffee, const _Coffee()),
         place(DeskItem.radio, const _Radio(), angle: 0.03),
         place(DeskItem.ticket, const _Ticket(), angle: -0.09),
@@ -809,4 +815,294 @@ class _Lines extends CustomPainter {
 
   @override
   bool shouldRepaint(_Lines old) => false;
+}
+
+/// A rubber stamp for the masthead: the wooden knob on its block, and beside it the
+/// red imprint of the paper's name.
+class _Stamp extends StatelessWidget {
+  const _Stamp();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // The imprint, slightly crooked, as stamps are.
+      Positioned(
+        left: 0,
+        top: 6,
+        width: 74,
+        height: 58,
+        child: Transform.rotate(
+          angle: -0.14,
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: _red, width: 2.4),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Container(
+              decoration: BoxDecoration(border: Border.all(color: _red, width: 1)),
+              alignment: Alignment.center,
+              child: const Text(
+                'C',
+                style: TextStyle(fontFamily: Fonts.masthead, fontSize: 30, height: 1, color: _red),
+              ),
+            ),
+          ),
+        ),
+      ),
+      // The stamp: a block with its knob, seen from above.
+      Positioned(
+        right: 0,
+        top: 20,
+        width: 66,
+        height: 66,
+        child: Container(
+          decoration: _object(color: const Color(0xFFD9C7A4), radius: 8, lift: 1.4),
+          alignment: Alignment.center,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF8C5A33),
+              border: Border.all(color: _ink, width: 1.6),
+              boxShadow: const [BoxShadow(color: Color(0x4017150F), blurRadius: 6, offset: Offset(2, 4))],
+            ),
+            child: ClipOval(
+              child: Opacity(opacity: 0.35, child: Halftone(pitch: 4, density: (x, y, a) => 0.6 * (1 - (x + y) / 2))),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// A desk lamp from above, for light and dark: an arm on a heavy base, the shade
+/// tilted down, a warm pool of light on the desk.
+class _Lamp extends StatelessWidget {
+  const _Lamp();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      // The pool of light on the desk.
+      Positioned(
+        left: -34,
+        top: 4,
+        width: 150,
+        height: 130,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(colors: [const Color(0xFFFFF7DC), const Color(0xFFFFF7DC).withValues(alpha: 0.55), const Color(0x00FFF7DC)], stops: const [0, 0.55, 1]),
+          ),
+        ),
+      ),
+      Positioned.fill(child: CustomPaint(painter: _LampArm())),
+      // The base.
+      Positioned(
+        right: 4,
+        bottom: 2,
+        width: 46,
+        height: 46,
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: _ink,
+            boxShadow: const [BoxShadow(color: Color(0x4017150F), blurRadius: 8, offset: Offset(3, 5))],
+          ),
+          alignment: Alignment.center,
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF3A372F),
+              border: Border.all(color: _sheet, width: 1.2),
+            ),
+          ),
+        ),
+      ),
+      // The shade: a dome, lit from inside at its rim.
+      Positioned(
+        left: 4,
+        top: 26,
+        width: 76,
+        height: 64,
+        child: Transform.rotate(angle: -0.5, child: CustomPaint(painter: _Shade())),
+      ),
+    ],
+  );
+}
+
+class _LampArm extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final base = Offset(size.width - 27, size.height - 25), elbow = Offset(size.width - 8, 26), head = const Offset(58, 40);
+    final arm = Path()
+      ..moveTo(base.dx, base.dy)
+      ..lineTo(elbow.dx, elbow.dy)
+      ..lineTo(head.dx, head.dy);
+    canvas
+      ..drawPath(
+        arm,
+        Paint()
+          ..color = _ink
+          ..strokeWidth = 7
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke,
+      )
+      ..drawPath(
+        arm,
+        Paint()
+          ..color = const Color(0xFF5E5A51)
+          ..strokeWidth = 2.2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke,
+      )
+      ..drawCircle(elbow, 6.5, Paint()..color = _ink)
+      ..drawCircle(elbow, 2.5, Paint()..color = _sheet);
+  }
+
+  @override
+  bool shouldRepaint(_LampArm old) => false;
+}
+
+class _Shade extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    final dome = Path()
+      ..moveTo(r.left, r.bottom * 0.78)
+      ..quadraticBezierTo(r.left, r.top, r.center.dx, r.top)
+      ..quadraticBezierTo(r.right, r.top, r.right, r.bottom * 0.78)
+      ..close();
+    canvas.drawShadow(dome, _ink, 6, false);
+    canvas.drawPath(dome, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE04A30), _red, Color(0xFF8E2213)]).createShader(r));
+    // The rim and the bulb's glow inside it.
+    final rim = Rect.fromLTRB(r.left, r.bottom * 0.62, r.right, r.bottom);
+    canvas
+      ..drawOval(rim, Paint()..color = const Color(0xFFFFF4D6))
+      ..drawOval(rim.deflate(7), Paint()..color = const Color(0xFFFFE7A8))
+      ..drawOval(
+        rim,
+        Paint()
+          ..color = _ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8,
+      )
+      ..drawPath(
+        dome,
+        Paint()
+          ..color = _ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_Shade old) => false;
+}
+
+/// Scissors on a ruler: cutting and ordering the paper, and its length.
+class _Scissors extends StatelessWidget {
+  const _Scissors();
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        left: 0,
+        right: 0,
+        top: 22,
+        height: 46,
+        child: Container(
+          decoration: _object(color: const Color(0xFFEFE6CF), radius: 3),
+          child: CustomPaint(painter: _RulerMarks()),
+        ),
+      ),
+      Positioned(left: 46, top: -6, width: 150, height: 96, child: CustomPaint(painter: _ScissorsPainter())),
+    ],
+  );
+}
+
+class _RulerMarks extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = _ink
+      ..strokeWidth = 1.2;
+    final step = (size.width - 16) / 40;
+    for (var i = 0; i <= 40; i++) {
+      final x = 8 + i * step;
+      canvas.drawLine(Offset(x, 0), Offset(x, i % 10 == 0 ? 18 : (i % 5 == 0 ? 12 : 7)), paint);
+      if (i % 10 == 0) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '${i ~/ 10 * 5}',
+            style: const TextStyle(fontFamily: Fonts.ui, fontSize: 9, fontWeight: FontWeight.w700, color: _ink),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(x + 2, 18));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RulerMarks old) => false;
+}
+
+class _ScissorsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ink = Paint()
+      ..color = _ink
+      ..strokeWidth = 1.8
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round;
+    final steel = Paint()..color = const Color(0xFFB9B5AC);
+    final pivot = Offset(size.width * 0.52, size.height * 0.5);
+    // Two blades, slightly open, crossing at the pivot.
+    for (final sign in const [-1.0, 1.0]) {
+      final tip = Offset(size.width, size.height * 0.5 + sign * 9);
+      final back = Offset(size.width * 0.3, size.height * 0.5 - sign * 12);
+      final blade = Path()
+        ..moveTo(back.dx, back.dy)
+        ..quadraticBezierTo(pivot.dx, pivot.dy - sign * 9, tip.dx, tip.dy)
+        ..quadraticBezierTo(pivot.dx + 10, pivot.dy + sign * 2, back.dx + 6, back.dy + sign * 8)
+        ..close();
+      canvas
+        ..drawPath(blade, steel)
+        ..drawPath(blade, ink);
+      // The handle loop, in red.
+      final loop = Rect.fromCenter(center: Offset(size.width * 0.15, size.height * 0.5 - sign * 22), width: 40, height: 30);
+      canvas
+        ..drawOval(loop, Paint()..color = _red)
+        ..drawOval(loop, ink)
+        ..drawOval(loop.deflate(8), Paint()..color = const Color(0xFFEFE6CF))
+        ..drawOval(loop.deflate(8), ink)
+        ..drawLine(Offset(loop.right - 4, loop.center.dy + sign * 4), back, ink..strokeWidth = 5)
+        ..drawLine(
+          Offset(loop.right - 4, loop.center.dy + sign * 4),
+          back,
+          Paint()
+            ..color = _red
+            ..strokeWidth = 2.5,
+        );
+      ink.strokeWidth = 1.8;
+    }
+    canvas
+      ..drawCircle(pivot, 4.5, Paint()..color = _sheet)
+      ..drawCircle(pivot, 4.5, ink);
+  }
+
+  @override
+  bool shouldRepaint(_ScissorsPainter old) => false;
 }

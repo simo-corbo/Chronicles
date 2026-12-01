@@ -48,21 +48,14 @@ void main() {
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.tap(find.text('Impostazioni'));
     await tester.pumpAndSettle();
-    // The paper on the desk opens the edition section.
-    await tester.tap(find.byKey(const ValueKey('desk-paper')));
+    // The scissors on the desk open the cuttings of the paper.
+    await tester.tap(find.byKey(const ValueKey('desk-scissors')));
     await tester.pumpAndSettle();
-    for (var i = 0; i < 60 && find.text('Ordina e scegli i blocchi').evaluate().isEmpty; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.scrollUntilVisible(find.text('Ordina e scegli i blocchi'), 200);
-    await tester.ensureVisible(find.text('Ordina e scegli i blocchi'));
+    expect(find.byType(EditionEditor), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('toggle-weather')), 200, scrollable: find.descendant(of: find.byType(EditionEditor), matching: find.byType(Scrollable)).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ordina e scegli i blocchi'));
-    await tester.pumpAndSettle();
-    expect(find.byType(EditionScreen), findsOneWidget);
 
     bool weatherOn() => container.read(editionLayoutProvider).slots.firstWhere((s) => s.blockId == 'weather').enabled;
     expect(weatherOn(), isTrue);
@@ -162,10 +155,10 @@ void main() {
     phone(tester);
     await tester.pumpWidget(ProviderScope(overrides: [offline, storeProvider.overrideWithValue(setUpStore())], child: const ChroniclesApp(locale: it)));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.tap(find.text('Impostazioni'));
     await tester.pumpAndSettle();
     // Every object on the desk opens its section, the back arrow returns to the desk.
-    for (final item in ['paper', 'printer', 'window', 'calendar', 'radio', 'notebook', 'ticket', 'chart', 'phone']) {
+    for (final item in ['paper', 'scissors', 'stamp', 'printer', 'window', 'calendar', 'phone', 'notebook', 'lamp', 'radio', 'ticket', 'chart']) {
       await tester.tap(find.byKey(ValueKey('desk-$item')));
       await tester.pumpAndSettle();
       expect(find.text('Tocca un oggetto sulla scrivania.'), findsNothing, reason: item);

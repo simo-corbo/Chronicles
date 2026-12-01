@@ -326,5 +326,14 @@
   "mailHighPriority": "High priority",
   "mailSenders": "Chosen senders",
   "mailSubjects": "Print the subject too",
-  "todaysPage": "Today's page"
+  "todaysPage": "Today's page",
+  "deskLayout": "Layout",
+  "deskMasthead": "Masthead",
+  "deskLight": "Light",
+  "themeLabel": "Appearance",
+  "themeSystem": "Match the system",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeNote": "The printed paper does not change: this is how the app looks.",
+  "layoutNote": "Drag a cutting to move it, switch it off to take it out of the paper. The order holds on paper and on screen."
 }

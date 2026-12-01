@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoSheetRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +9,6 @@ import '../../state/extras_state.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/settings_state.dart';
-import '../edition/edition_screen.dart';
 import '../edition/edition_view.dart';
 
 /// Today's page on the phone, for a look before printing: the page, edit, print.
@@ -31,12 +29,6 @@ class ReaderPage extends ConsumerWidget {
             height: 48,
             child: Row(children: [
               IconButton(onPressed: () => Navigator.of(context).pop(), icon: Icon(Icons.arrow_back_rounded, color: p.ink), tooltip: MaterialLocalizations.of(context).backButtonTooltip),
-              const Spacer(),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(CupertinoSheetRoute<void>(showDragHandle: true, scrollableBuilder: (_, _) => const EditionScreen())),
-                child: Text(l.editHere),
-              ),
-              const SizedBox(width: 8),
             ]),
           ),
           const Expanded(child: Padding(padding: EdgeInsets.fromLTRB(14, 0, 14, 0), child: TodayPage(bottomPadding: 120))),

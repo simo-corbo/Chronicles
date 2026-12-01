@@ -1071,4 +1071,33 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get todaysPage => 'La pagina di oggi';
+
+  @override
+  String get deskLayout => 'Impaginazione';
+
+  @override
+  String get deskMasthead => 'Testata';
+
+  @override
+  String get deskLight => 'Luce';
+
+  @override
+  String get themeLabel => 'Aspetto';
+
+  @override
+  String get themeSystem => 'Come il sistema';
+
+  @override
+  String get themeLight => 'Chiaro';
+
+  @override
+  String get themeDark => 'Scuro';
+
+  @override
+  String get themeNote =>
+      'Il giornale stampato non cambia: è l\'aspetto dell\'app.';
+
+  @override
+  String get layoutNote =>
+      'Trascina un ritaglio per spostarlo, spegnilo per toglierlo dal giornale. L\'ordine vale per la carta e per lo schermo.';
 }

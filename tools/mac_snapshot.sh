@@ -10,3 +10,5 @@ for _ in $(seq 1 600); do grep -qE "SNAPSHOT: |rror:" "$log" && break; sleep 1; 
 path=$(grep -o "SNAPSHOT: .*" "$log" | head -1 | cut -d' ' -f2)
 cp "$path" "$2" && echo "$2"
 pkill -f "flutter_tools.snapshot run -d macos" 2>/dev/null || true
+# The debug app carries sample data: remove it so it is never mistaken for the real one.
+rm -rf build/macos/Build/Products/Debug
