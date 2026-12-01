@@ -103,17 +103,37 @@ class YahooQuotes implements QuotesSource {
   }
 }
 
-/// One chart response: the last close, the one before and the month of closes.
+/// One chart response: the last price, the close of the trading day before it and the
+/// month of closes.
 Quote? parseChart(Map<String, Object?> json, StockPick pick) {
   final result = ((json['chart'] as Map?)?['result'] as List?)?.firstOrNull as Map?;
   if (result == null) return null;
   final meta = (result['meta'] as Map).cast<String, Object?>();
   final quote = (((result['indicators'] as Map?)?['quote'] as List?)?.firstOrNull as Map?)?.cast<String, Object?>();
-  final closes = [for (final c in (quote?['close'] as List? ?? const [])) if (c is num) c.toDouble()];
+  final stamps = result['timestamp'] as List? ?? const [];
+  final rawCloses = quote?['close'] as List? ?? const [];
+  // Exchange-local trading day of a Unix time.
+  final offset = (meta['gmtoffset'] as num?)?.toInt() ?? 0;
+  DateTime day(num t) {
+    final d = DateTime.fromMillisecondsSinceEpoch((t.toInt() + offset) * 1000, isUtc: true);
+    return DateTime.utc(d.year, d.month, d.day);
+  }
+
+  // Bars with a close (today's may still be empty), oldest first.
+  final bars = <(DateTime, double)>[
+    for (var i = 0; i < rawCloses.length && i < stamps.length; i++)
+      if (rawCloses[i] is num && stamps[i] is num) (day(stamps[i] as num), (rawCloses[i] as num).toDouble()),
+  ];
+  final closes = [for (final b in bars) b.$2];
   final price = (meta['regularMarketPrice'] as num?)?.toDouble() ?? (closes.isEmpty ? null : closes.last);
   if (price == null) return null;
-  // The last close may be today's (same as the price): the change is against the one before.
-  final previous = closes.length >= 2 ? ((closes.last - price).abs() < 1e-9 ? closes[closes.length - 2] : closes.last) : (meta['chartPreviousClose'] as num?)?.toDouble();
-  final time = meta['regularMarketTime'] is num ? DateTime.fromMillisecondsSinceEpoch((meta['regularMarketTime']! as num).toInt() * 1000) : DateTime.now();
+  final marketTime = meta['regularMarketTime'] is num ? meta['regularMarketTime']! as num : null;
+  // The change is against the last close of a day before the price's own day. Today's
+  // bar, when present, closes at the price only approximately, so days are compared,
+  // not values.
+  final today = marketTime != null ? day(marketTime) : (bars.isEmpty ? null : bars.last.$1);
+  final before = [for (final b in bars) if (today == null || b.$1.isBefore(today)) b.$2];
+  final previous = before.isNotEmpty ? before.last : (meta['chartPreviousClose'] as num?)?.toDouble();
+  final time = marketTime != null ? DateTime.fromMillisecondsSinceEpoch(marketTime.toInt() * 1000) : DateTime.now();
   return Quote(pick: pick, currency: meta['currency'] as String? ?? '', price: price, previous: previous, closes: closes, time: time);
 }

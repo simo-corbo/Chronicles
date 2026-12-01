@@ -5,11 +5,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
-Map<String, Object?> chart(List<num?> closes, num price) => {
+const marketTime = 1796055167; // a Monday afternoon
+
+/// Daily bars ending on the price's own day ([lastIsToday]) or on the day before.
+Map<String, Object?> chart(List<num?> closes, num price, {bool lastIsToday = true}) => {
       'chart': {
         'result': [
           {
-            'meta': {'currency': 'EUR', 'symbol': 'ENEL.MI', 'regularMarketPrice': price, 'regularMarketTime': 1796055167},
+            'meta': {'currency': 'EUR', 'symbol': 'ENEL.MI', 'regularMarketPrice': price, 'regularMarketTime': marketTime, 'gmtoffset': 3600},
+            'timestamp': [for (var i = 0; i < closes.length; i++) marketTime - (closes.length - i - (lastIsToday ? 1 : 0)) * 86400],
             'indicators': {
               'quote': [
                 {'close': closes},
@@ -32,8 +36,18 @@ void main() {
   });
 
   test('a price newer than the last close compares with that close', () {
-    final q = parseChart(chart([9.0, 9.5], 10.0), enel)!;
+    final q = parseChart(chart([9.0, 9.5], 10.0, lastIsToday: false), enel)!;
     expect(q.previous, 9.5);
+  });
+
+  test("today's bar closes at the price only approximately: still the day before", () {
+    final q = parseChart(chart([7297.49, 7344.72998046875], 7344.73), enel)!;
+    expect(q.previous, 7297.49);
+    expect(q.changePercent!.toStringAsFixed(2), '0.65');
+  });
+
+  test("today's bar still empty: the last close is the previous one", () {
+    expect(parseChart(chart([24.1, 24.485, null], 24.675), enel)!.previous, 24.485);
   });
 
   test('sends only the symbol; a missing quote is skipped', () async {
