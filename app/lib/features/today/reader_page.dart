@@ -1,15 +1,10 @@
 import 'package:flutter/material.dart';
+
+import 'newspaper_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../../receipt/edition_data.dart';
-import '../../receipt/template.dart';
-import '../../state/extras_state.dart';
-import '../../state/edition_data_state.dart';
-import '../../state/edition_state.dart';
-import '../../state/settings_state.dart';
-import '../edition/edition_view.dart';
 
 /// Today's page on the phone, for a look before printing: the page, edit, print.
 /// Pops `true` when the user asks to print.
@@ -31,7 +26,8 @@ class ReaderPage extends ConsumerWidget {
               IconButton(onPressed: () => Navigator.of(context).pop(), icon: Icon(Icons.arrow_back_rounded, color: p.ink), tooltip: MaterialLocalizations.of(context).backButtonTooltip),
             ]),
           ),
-          const Expanded(child: Padding(padding: EdgeInsets.fromLTRB(14, 0, 14, 0), child: TodayPage(bottomPadding: 120))),
+          // The page as on a desk: zoom with two fingers or a double tap.
+          const Expanded(child: NewspaperViewer()),
         ]),
       ),
       bottomNavigationBar: SafeArea(
@@ -44,28 +40,6 @@ class ReaderPage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Today's page as it will print, in the chosen template; scrolls. Shared by the reader
-/// and by the desktop home, where it sits beside the paper.
-class TodayPage extends ConsumerWidget {
-  const TodayPage({super.key, this.bottomPadding = 24});
-  final double bottomPadding;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(editionDataProvider).value;
-    final settings = ref.watch(editionSettingsProvider);
-    final blocks = pageBlocks(ref.watch(editionLayoutProvider), ref.watch(catalogueProvider));
-    if (data == null) return const Center(child: CircularProgressIndicator(strokeWidth: 2));
-    return EditionPage(
-      data: data,
-      strings: ReceiptStrings.of(settings.receiptLanguage),
-      blocks: blocks,
-      bottomPadding: bottomPadding,
-      template: Templates.byId(ref.watch(extrasProvider).receiptStyle),
     );
   }
 }

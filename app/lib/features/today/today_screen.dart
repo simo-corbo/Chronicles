@@ -24,6 +24,7 @@ import '../../state/settings_state.dart';
 import '../print/print_theatre.dart';
 import '../settings/printers_sheet.dart';
 import 'newspaper.dart';
+import 'newspaper_page.dart';
 import 'reader_page.dart';
 
 /// Home. Today's paper, delivered in its plastic sleeve the first time it is opened
@@ -234,7 +235,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                     children: [
                       SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: Text(l.todaysPage.toUpperCase(), style: TextStyles.kicker(p, size: 11)))),
                       const SizedBox(height: 6),
-                      const Expanded(child: ReadingColumn(maxWidth: 560, child: TodayPage())),
+                      const Expanded(child: NewspaperViewer(padding: EdgeInsets.fromLTRB(8, 8, 8, 40))),
                     ],
                   ),
                 ),
