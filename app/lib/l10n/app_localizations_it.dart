@@ -1058,6 +1058,56 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get gateYes => 'Sì';
+
+  @override
+  String get gateNo => 'No, grazie';
+
+  @override
+  String get gateNews => 'Vuoi le notizie?';
+
+  @override
+  String get gateNewsBody =>
+      'Titoli e prime righe dai giornali che scegli, ogni mattina.';
+
+  @override
+  String get gateStrikes => 'Vuoi sapere degli scioperi?';
+
+  @override
+  String get gateStrikesBody =>
+      'Quelli nazionali e quelli della tua zona, dal calendario del Ministero dei Trasporti.';
+
+  @override
+  String get gateRates => 'Vuoi cambi e borsa?';
+
+  @override
+  String get gateRatesBody =>
+      'Il cambio dell’euro e i titoli che segui, con l’andamento dell’ultimo mese.';
+
+  @override
+  String get gateGames => 'Vuoi un gioco ogni mattina?';
+
+  @override
+  String get gateGamesBody =>
+      'Sudoku, crucipuzzle, labirinto e scacchi, a turno; si gioca sulla carta o sul telefono.';
+
+  @override
+  String get gateLayout => 'Vuoi cambiare l’ordine del giornale?';
+
+  @override
+  String get gateLayoutBody =>
+      'Si parte con un ordine pronto: meteo e agenda in alto, giochi in fondo. Si cambia anche dopo, dalle forbici sulla scrivania.';
+
+  @override
+  String get gateLayoutYes => 'Sì, lo sistemo';
+
+  @override
+  String get gateLayoutNo => 'Va bene così';
+
+  @override
+  String get obKickerGames => 'I giochi';
+
+  @override
   String get none => 'Nessuno';
 
   @override

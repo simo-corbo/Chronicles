@@ -17,6 +17,7 @@ import '../../dev/dev_start.dart' show devStart;
 import '../../l10n/app_localizations.dart';
 import '../../state/accounts_state.dart';
 import '../../state/edition_data_state.dart';
+import '../../state/edition_state.dart';
 import '../../state/extras_state.dart';
 import '../../state/onboarding_state.dart';
 import '../../state/printer_state.dart';
@@ -27,7 +28,17 @@ import '../settings/extras_sheets.dart' show CoverPicker;
 import '../settings/pickers.dart';
 import '../settings/printers_sheet.dart';
 
-enum _Step { welcome, name, cover, agenda, accounts, weather, news, strikes, rates, layout, printer, ready }
+enum _Step { welcome, name, cover, agenda, accounts, weather, news, strikes, rates, games, layout, printer, ready }
+
+/// Steps that start with a question: yes opens their setup and switches their blocks
+/// on, no switches them off and goes on. The layout only opens the cuttings.
+const _gates = {
+  _Step.news: ['news'],
+  _Step.strikes: ['strikes'],
+  _Step.rates: ['rates', 'stocks'],
+  _Step.games: ['game'],
+  _Step.layout: <String>[],
+};
 
 /// First run, on the desk: each step brings the camera to its object (the paper for
 /// the name, the calendar, the window for the weather, the printer), the words and the
@@ -40,6 +51,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  /// Steps whose question was answered yes: their setup is showing.
+  final _opened = <_Step>{};
+
   // Debug: CHRONICLES_START=ob<N> opens step N (simulator screenshots).
   late var _index = kDebugMode && devStart.startsWith('ob') ? (int.tryParse(devStart.substring(2)) ?? 0) : 0;
   var _forward = true;
@@ -75,6 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     _Step.news => DeskItem.radio,
     _Step.strikes => DeskItem.ticket,
     _Step.rates => DeskItem.chart,
+    _Step.games => DeskItem.notebook,
     _Step.layout => DeskItem.scissors,
     _Step.printer => DeskItem.printer,
   };
@@ -96,7 +111,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
   }
 
+  /// The answer to a step's question: yes switches its blocks on and opens its setup
+  /// (a step with nothing to set goes straight on); no switches them off and goes on.
+  void _answer(_Step step, bool yes) {
+    final layout = ref.read(editionLayoutProvider.notifier);
+    for (final id in _gates[step]!) {
+      layout.setEnabled(id, yes);
+    }
+    if (yes && step != _Step.games) {
+      HapticFeedback.selectionClick();
+      setState(() {
+        _forward = true;
+        _opened.add(step);
+      });
+    } else {
+      _next();
+    }
+  }
+
   void _back() {
+    final step = _steps[_index];
+    // From a step's setup, back to its question.
+    if (_opened.remove(step)) {
+      HapticFeedback.selectionClick();
+      setState(() => _forward = false);
+      return;
+    }
     if (_index == 0) return;
     FocusScope.of(context).unfocus();
     HapticFeedback.selectionClick();
@@ -134,7 +174,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, a) {
-        final incoming = child.key == ValueKey(step);
+        final incoming = child.key == ValueKey((step, _opened.contains(step)));
         final dir = (_forward ? 1.0 : -1.0) * (incoming ? 1 : -1);
         return FadeTransition(
           opacity: a,
@@ -144,10 +184,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         );
       },
-      child: KeyedSubtree(key: ValueKey(step), child: _panel(step, l)),
+      child: KeyedSubtree(key: ValueKey((step, _opened.contains(step))), child: _panel(step, l)),
     );
     return PopScope(
-      canPop: _index == 0,
+      canPop: _index == 0 && !_opened.contains(step),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
@@ -231,7 +271,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _panel(_Step step, AppLocalizations l) => switch (step) {
+  Widget _panel(_Step step, AppLocalizations l) {
+    if (_gates.containsKey(step) && !_opened.contains(step)) {
+      final (kicker, question, body, yes, no) = switch (step) {
+        _Step.news => (l.obKickerNews, l.gateNews, l.gateNewsBody, l.gateYes, l.gateNo),
+        _Step.strikes => (l.obKickerStrikes, l.gateStrikes, l.gateStrikesBody, l.gateYes, l.gateNo),
+        _Step.rates => (l.obKickerRates, l.gateRates, l.gateRatesBody, l.gateYes, l.gateNo),
+        _Step.games => (l.obKickerGames, l.gateGames, l.gateGamesBody, l.gateYes, l.gateNo),
+        _ => (l.deskLayout, l.gateLayout, l.gateLayoutBody, l.gateLayoutYes, l.gateLayoutNo),
+      };
+      return _Panel(kicker: kicker, title: question, body: body, primary: yes, onPrimary: () => _answer(step, true), secondary: no, onSecondary: () => _answer(step, false), secondaryOutlined: true);
+    }
+    return _setup(step, l);
+  }
+
+  Widget _setup(_Step step, AppLocalizations l) => switch (step) {
     _Step.welcome => _Panel(kicker: l.obKickerWelcome, title: l.obWelcomeTitle, body: l.obWelcomeBody, primary: l.obStart, onPrimary: _next),
     _Step.name => _Panel(
       kicker: l.obKickerMasthead,
@@ -277,6 +331,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ],
       ),
     ),
+    _Step.games => const SizedBox.shrink(),
     _Step.layout => _LayoutPanel(onNext: _next),
     _Step.printer => _PrinterPanel(onNext: _next, onBack: _back),
     _Step.ready => _Panel(kicker: l.obKickerReady, title: l.obReadyTitle, body: l.obReadyBody, primary: l.obOpen, onPrimary: _next, accent: true),
@@ -297,6 +352,7 @@ class _Panel extends StatelessWidget {
     this.onBack,
     this.child,
     this.accent = false,
+    this.secondaryOutlined = false,
   });
   final String kicker;
   final String title;
@@ -308,6 +364,9 @@ class _Panel extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? child;
   final bool accent;
+
+  /// The second command as a full button (a yes/no question), not a quiet link.
+  final bool secondaryOutlined;
 
   @override
   Widget build(BuildContext context) {
@@ -339,6 +398,11 @@ class _Panel extends StatelessWidget {
                   onPressed: onPrimary,
                   child: Text(primary),
                 ),
+                if (secondaryOutlined && secondary != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton(onPressed: onSecondary, child: Text(secondary!)),
+                  const SizedBox(height: 16),
+                ] else
                 SizedBox(
                   height: 46,
                   child: secondary == null

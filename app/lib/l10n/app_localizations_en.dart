@@ -1054,6 +1054,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gateYes => 'Yes';
+
+  @override
+  String get gateNo => 'No, thanks';
+
+  @override
+  String get gateNews => 'Do you want the news?';
+
+  @override
+  String get gateNewsBody =>
+      'Headlines and first lines from the papers you pick, every morning.';
+
+  @override
+  String get gateStrikes => 'Do you want to know about strikes?';
+
+  @override
+  String get gateStrikesBody =>
+      'National ones and those of your area, from the Ministry of Transport calendar.';
+
+  @override
+  String get gateRates => 'Do you want rates and markets?';
+
+  @override
+  String get gateRatesBody =>
+      'The euro’s exchange rates and the stocks you follow, with the last month’s trend.';
+
+  @override
+  String get gateGames => 'Do you want a game every morning?';
+
+  @override
+  String get gateGamesBody =>
+      'Sudoku, word search, maze and chess, in turn; played on paper or on the phone.';
+
+  @override
+  String get gateLayout => 'Do you want to change the order of the paper?';
+
+  @override
+  String get gateLayoutBody =>
+      'It starts in a ready order: weather and agenda at the top, games at the end. It can be changed later too, from the scissors on the desk.';
+
+  @override
+  String get gateLayoutYes => 'Yes, let me arrange it';
+
+  @override
+  String get gateLayoutNo => 'It is fine as it is';
+
+  @override
+  String get obKickerGames => 'Games';
+
+  @override
   String get none => 'None';
 
   @override

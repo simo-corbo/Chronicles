@@ -2012,6 +2012,96 @@ abstract class AppLocalizations {
   /// **'{version}, aggiornata'**
   String updateUpToDate(String version);
 
+  /// No description provided for @gateYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì'**
+  String get gateYes;
+
+  /// No description provided for @gateNo.
+  ///
+  /// In it, this message translates to:
+  /// **'No, grazie'**
+  String get gateNo;
+
+  /// No description provided for @gateNews.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi le notizie?'**
+  String get gateNews;
+
+  /// No description provided for @gateNewsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Titoli e prime righe dai giornali che scegli, ogni mattina.'**
+  String get gateNewsBody;
+
+  /// No description provided for @gateStrikes.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi sapere degli scioperi?'**
+  String get gateStrikes;
+
+  /// No description provided for @gateStrikesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Quelli nazionali e quelli della tua zona, dal calendario del Ministero dei Trasporti.'**
+  String get gateStrikesBody;
+
+  /// No description provided for @gateRates.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi cambi e borsa?'**
+  String get gateRates;
+
+  /// No description provided for @gateRatesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il cambio dell’euro e i titoli che segui, con l’andamento dell’ultimo mese.'**
+  String get gateRatesBody;
+
+  /// No description provided for @gateGames.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi un gioco ogni mattina?'**
+  String get gateGames;
+
+  /// No description provided for @gateGamesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sudoku, crucipuzzle, labirinto e scacchi, a turno; si gioca sulla carta o sul telefono.'**
+  String get gateGamesBody;
+
+  /// No description provided for @gateLayout.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi cambiare l’ordine del giornale?'**
+  String get gateLayout;
+
+  /// No description provided for @gateLayoutBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Si parte con un ordine pronto: meteo e agenda in alto, giochi in fondo. Si cambia anche dopo, dalle forbici sulla scrivania.'**
+  String get gateLayoutBody;
+
+  /// No description provided for @gateLayoutYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì, lo sistemo'**
+  String get gateLayoutYes;
+
+  /// No description provided for @gateLayoutNo.
+  ///
+  /// In it, this message translates to:
+  /// **'Va bene così'**
+  String get gateLayoutNo;
+
+  /// No description provided for @obKickerGames.
+  ///
+  /// In it, this message translates to:
+  /// **'I giochi'**
+  String get obKickerGames;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:

@@ -6,8 +6,8 @@ import '../storage/local_store.dart';
 /// User settings that feed the edition, kept on the phone.
 class EditionSettings {
   const EditionSettings({
-    this.title = "Simone's Chronicles",
-    this.reader = 'Simone',
+    this.title = 'Chronicles',
+    this.reader = '',
     this.receiptLanguage = 'it',
     this.places = const [Place('Milano', 45.4642, 9.19)],
     this.newsSections = const [

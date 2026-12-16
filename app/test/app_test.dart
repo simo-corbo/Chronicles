@@ -124,11 +124,18 @@ void main() {
       await tester.tap(find.text(text));
       await tester.pumpAndSettle();
     }
+    // Each optional part starts with a question: yes opens its setup.
+    expect(find.text('Vuoi le notizie?'), findsOneWidget);
+    await tapVisible('Sì');
     await tapVisible('Corriere della Sera');
     await tapVisible('Avanti');
+    expect(find.text('Vuoi sapere degli scioperi?'), findsOneWidget);
+    await tapVisible('Sì');
     await tapVisible('Lombardia');
     await tapVisible('Bergamo');
     await tapVisible('Avanti');
+    expect(find.text('Vuoi cambi e borsa?'), findsOneWidget);
+    await tapVisible('Sì');
     await tapVisible('JPY');
     final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
     expect(container.read(extrasProvider).strikeProvinces, ['Bergamo']);
@@ -137,10 +144,18 @@ void main() {
     expect(container.read(editionLayoutProvider.notifier).isEnabled('rates'), isTrue);
     expect(container.read(editionSettingsProvider).newsSections.first.$2, contains('corriere'));
     await tapVisible('Avanti');
-    // The order of the paper: the cuttings, then on.
+    // No game: the block goes off and the setup goes on.
+    expect(find.text('Vuoi un gioco ogni mattina?'), findsOneWidget);
+    await tapVisible('No, grazie');
+    expect(container.read(editionLayoutProvider.notifier).isEnabled('game'), isFalse);
+    // The order of the paper: yes opens the cuttings, back returns to the question.
+    expect(find.text('Vuoi cambiare l’ordine del giornale?'), findsOneWidget);
+    await tapVisible('Sì, lo sistemo');
     expect(find.text("L'ordine del giornale"), findsOneWidget);
-    await tester.tap(find.text('Avanti'));
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
+    expect(find.text('Vuoi cambiare l’ordine del giornale?'), findsOneWidget);
+    await tapVisible('Va bene così');
     await tester.tap(find.text('Più tardi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vai al giornale'));
