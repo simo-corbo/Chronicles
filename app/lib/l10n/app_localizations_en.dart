@@ -1104,6 +1104,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get obKickerGames => 'Games';
 
   @override
+  String get blockQuote => 'Quote of the day';
+
+  @override
+  String get detailQuote => 'From Wikiquote, or the English word of the day';
+
+  @override
+  String get blockAlmanac => 'Saints and horoscope';
+
+  @override
+  String get detailAlmanac => 'Saints from Wikipedia, horoscope in English';
+
+  @override
+  String get blockFuel => 'Fuel prices';
+
+  @override
+  String get detailFuel => 'Regional averages, from the ministry';
+
+  @override
+  String get quoteKind => 'Quote or word';
+
+  @override
+  String get quoteKindQuote => 'Quote of the day';
+
+  @override
+  String get quoteKindWord => 'English word of the day';
+
+  @override
+  String get saintsSwitch => 'Saints of the day';
+
+  @override
+  String get zodiac => 'Sign for the horoscope';
+
+  @override
+  String get fuelRegion => 'Region for fuel prices';
+
+  @override
+  String get fuelRegionAuto => 'As for strikes';
+
+  @override
+  String get sAries => 'Aries';
+
+  @override
+  String get sTaurus => 'Taurus';
+
+  @override
+  String get sGemini => 'Gemini';
+
+  @override
+  String get sCancer => 'Cancer';
+
+  @override
+  String get sLeo => 'Leo';
+
+  @override
+  String get sVirgo => 'Virgo';
+
+  @override
+  String get sLibra => 'Libra';
+
+  @override
+  String get sScorpio => 'Scorpio';
+
+  @override
+  String get sSagittarius => 'Sagittarius';
+
+  @override
+  String get sCapricorn => 'Capricorn';
+
+  @override
+  String get sAquarius => 'Aquarius';
+
+  @override
+  String get sPisces => 'Pisces';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
   String get none => 'None';
 
   @override

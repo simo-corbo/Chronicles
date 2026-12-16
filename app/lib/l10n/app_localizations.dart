@@ -2102,6 +2102,162 @@ abstract class AppLocalizations {
   /// **'I giochi'**
   String get obKickerGames;
 
+  /// No description provided for @blockQuote.
+  ///
+  /// In it, this message translates to:
+  /// **'Citazione del giorno'**
+  String get blockQuote;
+
+  /// No description provided for @detailQuote.
+  ///
+  /// In it, this message translates to:
+  /// **'Da Wikiquote, o la parola inglese del giorno'**
+  String get detailQuote;
+
+  /// No description provided for @blockAlmanac.
+  ///
+  /// In it, this message translates to:
+  /// **'Santi e oroscopo'**
+  String get blockAlmanac;
+
+  /// No description provided for @detailAlmanac.
+  ///
+  /// In it, this message translates to:
+  /// **'Santi da Wikipedia, oroscopo in inglese'**
+  String get detailAlmanac;
+
+  /// No description provided for @blockFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Carburanti'**
+  String get blockFuel;
+
+  /// No description provided for @detailFuel.
+  ///
+  /// In it, this message translates to:
+  /// **'Prezzi medi della regione, dal Ministero'**
+  String get detailFuel;
+
+  /// No description provided for @quoteKind.
+  ///
+  /// In it, this message translates to:
+  /// **'Citazione o parola'**
+  String get quoteKind;
+
+  /// No description provided for @quoteKindQuote.
+  ///
+  /// In it, this message translates to:
+  /// **'Citazione del giorno'**
+  String get quoteKindQuote;
+
+  /// No description provided for @quoteKindWord.
+  ///
+  /// In it, this message translates to:
+  /// **'Parola inglese del giorno'**
+  String get quoteKindWord;
+
+  /// No description provided for @saintsSwitch.
+  ///
+  /// In it, this message translates to:
+  /// **'Santi del giorno'**
+  String get saintsSwitch;
+
+  /// No description provided for @zodiac.
+  ///
+  /// In it, this message translates to:
+  /// **'Segno per l’oroscopo'**
+  String get zodiac;
+
+  /// No description provided for @fuelRegion.
+  ///
+  /// In it, this message translates to:
+  /// **'Regione per i carburanti'**
+  String get fuelRegion;
+
+  /// No description provided for @fuelRegionAuto.
+  ///
+  /// In it, this message translates to:
+  /// **'Come gli scioperi'**
+  String get fuelRegionAuto;
+
+  /// No description provided for @sAries.
+  ///
+  /// In it, this message translates to:
+  /// **'Ariete'**
+  String get sAries;
+
+  /// No description provided for @sTaurus.
+  ///
+  /// In it, this message translates to:
+  /// **'Toro'**
+  String get sTaurus;
+
+  /// No description provided for @sGemini.
+  ///
+  /// In it, this message translates to:
+  /// **'Gemelli'**
+  String get sGemini;
+
+  /// No description provided for @sCancer.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancro'**
+  String get sCancer;
+
+  /// No description provided for @sLeo.
+  ///
+  /// In it, this message translates to:
+  /// **'Leone'**
+  String get sLeo;
+
+  /// No description provided for @sVirgo.
+  ///
+  /// In it, this message translates to:
+  /// **'Vergine'**
+  String get sVirgo;
+
+  /// No description provided for @sLibra.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilancia'**
+  String get sLibra;
+
+  /// No description provided for @sScorpio.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorpione'**
+  String get sScorpio;
+
+  /// No description provided for @sSagittarius.
+  ///
+  /// In it, this message translates to:
+  /// **'Sagittario'**
+  String get sSagittarius;
+
+  /// No description provided for @sCapricorn.
+  ///
+  /// In it, this message translates to:
+  /// **'Capricorno'**
+  String get sCapricorn;
+
+  /// No description provided for @sAquarius.
+  ///
+  /// In it, this message translates to:
+  /// **'Acquario'**
+  String get sAquarius;
+
+  /// No description provided for @sPisces.
+  ///
+  /// In it, this message translates to:
+  /// **'Pesci'**
+  String get sPisces;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In it, this message translates to:
+  /// **'Più tardi'**
+  String get updateLater;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:

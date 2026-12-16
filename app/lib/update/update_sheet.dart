@@ -89,6 +89,8 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                   onPressed: () => _update(r),
                   child: Text(l.updateNow),
                 ),
+              if (_progress == null && r.download != null)
+                TextButton(onPressed: () => Navigator.of(context).pop(), style: TextButton.styleFrom(foregroundColor: p.inkSoft), child: Text(l.updateLater)),
               if (_error != null) ...[const SizedBox(height: 10), Text(_error!, style: body.copyWith(color: p.crimson))],
             ],
           AsyncData(value: _?) => [Text(l.updateLatest, style: body)],

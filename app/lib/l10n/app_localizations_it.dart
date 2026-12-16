@@ -1108,6 +1108,84 @@ class AppLocalizationsIt extends AppLocalizations {
   String get obKickerGames => 'I giochi';
 
   @override
+  String get blockQuote => 'Citazione del giorno';
+
+  @override
+  String get detailQuote => 'Da Wikiquote, o la parola inglese del giorno';
+
+  @override
+  String get blockAlmanac => 'Santi e oroscopo';
+
+  @override
+  String get detailAlmanac => 'Santi da Wikipedia, oroscopo in inglese';
+
+  @override
+  String get blockFuel => 'Carburanti';
+
+  @override
+  String get detailFuel => 'Prezzi medi della regione, dal Ministero';
+
+  @override
+  String get quoteKind => 'Citazione o parola';
+
+  @override
+  String get quoteKindQuote => 'Citazione del giorno';
+
+  @override
+  String get quoteKindWord => 'Parola inglese del giorno';
+
+  @override
+  String get saintsSwitch => 'Santi del giorno';
+
+  @override
+  String get zodiac => 'Segno per l’oroscopo';
+
+  @override
+  String get fuelRegion => 'Regione per i carburanti';
+
+  @override
+  String get fuelRegionAuto => 'Come gli scioperi';
+
+  @override
+  String get sAries => 'Ariete';
+
+  @override
+  String get sTaurus => 'Toro';
+
+  @override
+  String get sGemini => 'Gemelli';
+
+  @override
+  String get sCancer => 'Cancro';
+
+  @override
+  String get sLeo => 'Leone';
+
+  @override
+  String get sVirgo => 'Vergine';
+
+  @override
+  String get sLibra => 'Bilancia';
+
+  @override
+  String get sScorpio => 'Scorpione';
+
+  @override
+  String get sSagittarius => 'Sagittario';
+
+  @override
+  String get sCapricorn => 'Capricorno';
+
+  @override
+  String get sAquarius => 'Acquario';
+
+  @override
+  String get sPisces => 'Pesci';
+
+  @override
+  String get updateLater => 'Più tardi';
+
+  @override
   String get none => 'Nessuno';
 
   @override

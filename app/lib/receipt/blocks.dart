@@ -59,6 +59,9 @@ const Map<String, BlockRenderer> blockRenderers = {
   'game': renderGame,
   'mail': renderMail,
   'footer': renderFooter,
+  'quote': renderQuote,
+  'almanac': renderAlmanac,
+  'fuel': renderFuel,
 };
 
 String _two(int n) => n.toString().padLeft(2, '0');
@@ -931,5 +934,77 @@ List<ReceiptPart> renderFooter(EditionData data, ReceiptContext ctx) {
   }
   final credits = data.sources.isEmpty ? '' : ' · ${s['sources']}: ${data.sources.join(', ')}';
   b.text('${s['printed']} ${_two(t.day)}/${_two(t.month)}/${t.year} ${s['at']} ${_hm(t)}$credits', b.bodyStyle(b.type.small), align: TextAlign.center);
+  return [b.finish(bottomGap: 4)];
+}
+
+/// The quote of the day and who said it, or the English word of the day and its meaning.
+List<ReceiptPart> renderQuote(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, q = data.quote, w = data.word;
+  if (q == null && w == null) return const [];
+  ReceiptPart variant(int lines) {
+    if (q != null) {
+      final b = ctx.builder()..section(s['quote']);
+      b
+        ..text('«${q.text}»', b.bodyStyle(b.type.body).copyWith(fontStyle: FontStyle.italic), maxLines: lines)
+        ..gap(3);
+      if (q.author.isNotEmpty) b.text('— ${q.author}', b.labelStyle(b.type.small, weight: 600), align: TextAlign.right);
+      return b.finish(bottomGap: 4);
+    }
+    final b = ctx.builder()..section(s['word'], right: s['wordEnglish']);
+    b
+      ..text(w!.word, b.headlineStyle(b.type.headline + 4))
+      ..gap(2);
+    if (w.partOfSpeech.isNotEmpty) b.text(w.partOfSpeech, b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic));
+    b
+      ..gap(3)
+      ..text(w.meaning, b.bodyStyle(b.type.small + 2), maxLines: lines);
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(8), variant(3)];
+}
+
+String _signName(ReceiptStrings s, String sign) => s['sign.$sign'];
+
+/// The saints of the day and the reader's horoscope.
+List<ReceiptPart> renderAlmanac(EditionData data, ReceiptContext ctx) {
+  final s = ctx.strings, h = data.horoscope;
+  if (data.saints.isEmpty && h == null) return const [];
+  ReceiptPart variant({required int saints, required int lines}) {
+    final b = ctx.builder()..section(s['almanac']);
+    if (data.saints.isNotEmpty) {
+      b
+        ..text(s['saints'].toUpperCase(), b.labelStyle(b.type.label, weight: 600, tracking: 0.16))
+        ..gap(3)
+        ..text(data.saints.take(saints).join(' · '), b.bodyStyle(b.type.small + 2), maxLines: 3)
+        ..gap(8);
+    }
+    if (h != null) {
+      b
+        ..row('${s['horoscope']} · ${_signName(s, h.sign)}'.toUpperCase(), b.labelStyle(b.type.label, weight: 600, tracking: 0.16), s['horoscopeEnglish'], b.bodyStyle(b.type.small))
+        ..gap(3)
+        ..text(h.text, b.bodyStyle(b.type.small + 1), maxLines: lines);
+    }
+    return b.finish(bottomGap: 4);
+  }
+
+  return [variant(saints: 4, lines: 8), variant(saints: 2, lines: 3)];
+}
+
+/// The region's average fuel prices, self-service where there is one.
+List<ReceiptPart> renderFuel(EditionData data, ReceiptContext ctx) {
+  final f = data.fuel;
+  if (f == null) return const [];
+  final s = ctx.strings;
+  final b = ctx.builder()..section(s['fuel'], right: f.region);
+  for (final p in f.prices) {
+    final unit = p.fuel == 'Metano' ? s['fuelUnitKg'] : s['fuelUnit'];
+    b
+      ..row('${s['fuel.${p.fuel}']} ${s['fuel.${p.service}']}', b.bodyStyle(b.type.body), '${p.price.toStringAsFixed(3).replaceAll('.', s.code == 'it' ? ',' : '.')} $unit', b.bodyStyle(b.type.body, 700))
+      ..gap(3);
+  }
+  b
+    ..gap(2)
+    ..text(s['fuelSource'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic));
   return [b.finish(bottomGap: 4)];
 }

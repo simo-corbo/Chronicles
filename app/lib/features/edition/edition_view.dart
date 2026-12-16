@@ -101,6 +101,9 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
               : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
       'mail' => data.mail.isEmpty ? null : _mail(data, s, st),
       'footer' => data.sources.isEmpty ? null : _footer(data, s, st),
+      'quote' => data.quote == null && data.word == null ? null : _quote(data, s, st),
+      'almanac' => data.saints.isEmpty && data.horoscope == null ? null : _almanac(data, s, st),
+      'fuel' => data.fuel == null ? null : _fuel(data, s, st),
       _ => null,
     };
 
@@ -820,4 +823,57 @@ class LogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(LogoPainter old) => old.logo != logo;
+}
+
+Widget _quote(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final q = data.quote, w = data.word;
+  if (q != null) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['quote']),
+      Text('«${q.text}»', style: st.body(14).copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+      if (q.author.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('— ${q.author}', textAlign: TextAlign.right, style: st.label(Paper.soft))),
+    ]);
+  }
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(st, s['word'], right: s['wordEnglish']),
+    Text(w!.word, style: st.head(20)),
+    if (w.partOfSpeech.isNotEmpty) Text(w.partOfSpeech, style: st.body(11.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    const SizedBox(height: 3),
+    Text(w.meaning, style: st.body(12.5)),
+  ]);
+}
+
+Widget _almanac(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final h = data.horoscope;
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(st, s['almanac']),
+    if (data.saints.isNotEmpty) ...[
+      Text(s['saints'].toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9.5)),
+      const SizedBox(height: 2),
+      Text(data.saints.take(4).join(' · '), style: st.body(12.5)),
+      const SizedBox(height: 8),
+    ],
+    if (h != null) ...[
+      Text('${s['horoscope']} · ${s['sign.${h.sign}']}'.toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9.5)),
+      const SizedBox(height: 2),
+      Text(h.text, style: st.body(12.5)),
+      Text(s['horoscopeEnglish'], style: st.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    ],
+  ]);
+}
+
+Widget _fuel(EditionData data, ReceiptStrings s, PaperStyle st) {
+  final f = data.fuel!;
+  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    _section(st, s['fuel'], right: f.region),
+    for (final p in f.prices)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child: Row(children: [
+          Expanded(child: Text('${s['fuel.${p.fuel}']} ${s['fuel.${p.service}']}', style: st.body(12.5))),
+          Text('${p.price.toStringAsFixed(3).replaceAll('.', s.code == 'it' ? ',' : '.')} ${p.fuel == 'Metano' ? s['fuelUnitKg'] : s['fuelUnit']}', style: st.body(12.5).copyWith(fontWeight: FontWeight.w700)),
+        ]),
+      ),
+    Text(s['fuelSource'], style: st.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+  ]);
 }

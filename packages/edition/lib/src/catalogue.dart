@@ -73,7 +73,16 @@ abstract final class Blocks {
   static const notion = BlockDefinition(id: 'notion', priority: 9, enabledByDefault: false, availability: Availability.comingSoon);
   static const footer = BlockDefinition(id: 'footer', priority: 0, droppable: false);
 
+  /// The quote of the day (Wikiquote), or the word of the day (Wiktionary).
+  static const quote = BlockDefinition(id: 'quote', priority: 8, enabledByDefault: false);
+
+  /// The saints of the day (Wikipedia) and a horoscope.
+  static const almanac = BlockDefinition(id: 'almanac', priority: 8, enabledByDefault: false);
+
+  /// Average fuel prices of the region (MIMIT).
+  static const fuel = BlockDefinition(id: 'fuel', priority: 9, enabledByDefault: false);
+
   static final catalogue = BlockCatalogue([
-    masthead, weather, agenda, reminders, bins, birthdays, countdowns, tomorrow, strikes, discord, news, rates, stocks, wikipedia, curiosities, game, riddle, notes, mail, notion, footer,
+    masthead, weather, agenda, reminders, bins, birthdays, countdowns, tomorrow, strikes, fuel, discord, news, rates, stocks, wikipedia, curiosities, quote, almanac, game, riddle, notes, mail, notion, footer,
   ]);
 }

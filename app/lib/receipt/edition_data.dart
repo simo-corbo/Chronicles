@@ -59,7 +59,23 @@ class EditionData {
     this.logo,
     this.headlineOrder = const [],
     this.customHeadline,
+    this.quote,
+    this.word,
+    this.saints = const [],
+    this.horoscope,
+    this.fuel,
   });
+
+  /// The quote of the day, or the word of the day instead.
+  final DailyQuote? quote;
+  final DailyWord? word;
+
+  /// The saints of the day and the reader's horoscope.
+  final List<String> saints;
+  final Horoscope? horoscope;
+
+  /// Average fuel prices of the reader's region.
+  final FuelPrices? fuel;
 
   /// The order in which headline topics are tried (see headlineTopics); empty for the default.
   final List<String> headlineOrder;
@@ -203,6 +219,11 @@ class ReceiptStrings {
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
       'ear.sun': 'Sole', 'ear.for': 'Per',
+      'quote': 'Citazione del giorno', 'word': 'Parola del giorno', 'wordEnglish': 'in inglese, da Wiktionary', 'almanac': 'Santi e oroscopo', 'saints': 'Santi del giorno',
+      'horoscope': 'Oroscopo', 'horoscopeEnglish': 'in inglese, per gioco', 'fuel': 'Carburanti', 'fuel.Benzina': 'Benzina', 'fuel.Gasolio': 'Gasolio', 'fuel.GPL': 'GPL',
+      'fuel.Metano': 'Metano', 'fuel.SELF': 'self', 'fuel.SERVITO': 'servito', 'fuelUnit': '€/l', 'fuelUnitKg': '€/kg', 'fuelSource': 'media regionale MIMIT',
+      'sign.aries': 'Ariete', 'sign.taurus': 'Toro', 'sign.gemini': 'Gemelli', 'sign.cancer': 'Cancro', 'sign.leo': 'Leone', 'sign.virgo': 'Vergine',
+      'sign.libra': 'Bilancia', 'sign.scorpio': 'Scorpione', 'sign.sagittarius': 'Sagittario', 'sign.capricorn': 'Capricorno', 'sign.aquarius': 'Acquario', 'sign.pisces': 'Pesci',
       'wind': 'Vento', 'gusts': 'raffiche', 'humidity': 'Umidità', 'uv': 'UV', 'uv.low': 'basso', 'uv.moderate': 'moderato', 'uv.high': 'alto',
       'uv.veryHigh': 'molto alto', 'uv.extreme': 'estremo', 'rainHours': 'Pioggia',
       'air': 'Aria', 'aqi.good': 'buona', 'aqi.fair': 'discreta', 'aqi.moderate': 'mediocre', 'aqi.poor': 'scadente', 'aqi.veryPoor': 'pessima',
@@ -235,6 +256,11 @@ class ReceiptStrings {
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
       'ear.sun': 'Sun', 'ear.for': 'For',
+      'quote': 'Quote of the day', 'word': 'Word of the day', 'wordEnglish': 'from Wiktionary', 'almanac': 'Saints and horoscope', 'saints': 'Saints of the day',
+      'horoscope': 'Horoscope', 'horoscopeEnglish': 'for fun', 'fuel': 'Fuel', 'fuel.Benzina': 'Petrol', 'fuel.Gasolio': 'Diesel', 'fuel.GPL': 'LPG',
+      'fuel.Metano': 'Methane', 'fuel.SELF': 'self-service', 'fuel.SERVITO': 'served', 'fuelUnit': '€/l', 'fuelUnitKg': '€/kg', 'fuelSource': 'regional average, MIMIT',
+      'sign.aries': 'Aries', 'sign.taurus': 'Taurus', 'sign.gemini': 'Gemini', 'sign.cancer': 'Cancer', 'sign.leo': 'Leo', 'sign.virgo': 'Virgo',
+      'sign.libra': 'Libra', 'sign.scorpio': 'Scorpio', 'sign.sagittarius': 'Sagittarius', 'sign.capricorn': 'Capricorn', 'sign.aquarius': 'Aquarius', 'sign.pisces': 'Pisces',
       'wind': 'Wind', 'gusts': 'gusts', 'humidity': 'Humidity', 'uv': 'UV', 'uv.low': 'low', 'uv.moderate': 'moderate', 'uv.high': 'high',
       'uv.veryHigh': 'very high', 'uv.extreme': 'extreme', 'rainHours': 'Rain',
       'air': 'Air', 'aqi.good': 'good', 'aqi.fair': 'fair', 'aqi.moderate': 'moderate', 'aqi.poor': 'poor', 'aqi.veryPoor': 'very poor',

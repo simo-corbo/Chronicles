@@ -94,6 +94,10 @@ class ExtrasSettings {
     this.headlineOrder = const [],
     this.headlineToday = '',
     this.headlineTodayDate = '',
+    this.quoteKind = 'quote',
+    this.saints = true,
+    this.zodiac = '',
+    this.fuelRegion = '',
   });
 
   final List<CustomFeed> customFeeds;
@@ -239,6 +243,21 @@ class ExtrasSettings {
   /// `yyyy-mm-dd` of [headlineToday].
   final String headlineTodayDate;
 
+  /// The quote block prints the quote of the day (`quote`) or the English word of the day (`word`).
+  final String quoteKind;
+
+  /// The almanac prints the saints of the day (Italian papers).
+  final bool saints;
+
+  /// The reader's sign for the horoscope (`aries`…`pisces`), or empty for none.
+  final String zodiac;
+
+  /// Region for fuel prices; empty takes the strikes' region.
+  final String fuelRegion;
+
+  /// The region of the fuel prices: the one chosen, or the strikes' one.
+  String get fuelArea => fuelRegion.isNotEmpty ? fuelRegion : (strikeRegions.firstOrNull ?? '');
+
   /// The reader's headline if it was written for [day], else null.
   String? headlineFor(DateTime day) {
     final iso = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -307,6 +326,10 @@ class ExtrasSettings {
     List<String>? headlineOrder,
     String? headlineToday,
     String? headlineTodayDate,
+    String? quoteKind,
+    bool? saints,
+    String? zodiac,
+    String? fuelRegion,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -365,6 +388,10 @@ class ExtrasSettings {
         headlineOrder: headlineOrder ?? this.headlineOrder,
         headlineToday: headlineToday ?? this.headlineToday,
         headlineTodayDate: headlineTodayDate ?? this.headlineTodayDate,
+        quoteKind: quoteKind ?? this.quoteKind,
+        saints: saints ?? this.saints,
+        zodiac: zodiac ?? this.zodiac,
+        fuelRegion: fuelRegion ?? this.fuelRegion,
       );
 
   Map<String, Object?> toJson() => {
@@ -424,6 +451,10 @@ class ExtrasSettings {
         'headlineOrder': headlineOrder,
         'headlineToday': headlineToday,
         'headlineTodayDate': headlineTodayDate,
+        'quoteKind': quoteKind,
+        'saints': saints,
+        'zodiac': zodiac,
+        'fuelRegion': fuelRegion,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -488,6 +519,10 @@ class ExtrasSettings {
       headlineOrder: (j['headlineOrder'] as List?)?.cast<String>() ?? d.headlineOrder,
       headlineToday: j['headlineToday'] as String? ?? d.headlineToday,
       headlineTodayDate: j['headlineTodayDate'] as String? ?? d.headlineTodayDate,
+      quoteKind: j['quoteKind'] as String? ?? d.quoteKind,
+      saints: j['saints'] as bool? ?? d.saints,
+      zodiac: j['zodiac'] as String? ?? d.zodiac,
+      fuelRegion: j['fuelRegion'] as String? ?? d.fuelRegion,
     );
   }
 }

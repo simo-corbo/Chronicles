@@ -19,6 +19,8 @@ final newsSourceProvider = Provider<NewsSource>((ref) => RssNews(ref.watch(httpC
 final geocodingProvider = Provider<GeocodingSource>((ref) => OpenMeteoGeocoding(ref.watch(httpClientProvider)));
 final wikipediaSourceProvider = Provider<WikipediaSource>((ref) => WikimediaFeed(ref.watch(httpClientProvider)));
 final airSourceProvider = Provider<OpenMeteoAir>((ref) => OpenMeteoAir(ref.watch(httpClientProvider)));
+final almanacSourceProvider = Provider<AlmanacSource>((ref) => AlmanacSource(ref.watch(httpClientProvider)));
+final fuelSourceProvider = Provider<FuelSource>((ref) => FuelSource(ref.watch(httpClientProvider)));
 final ratesSourceProvider = Provider<FrankfurterRates>((ref) => FrankfurterRates(ref.watch(httpClientProvider)));
 final quotesSourceProvider = Provider<QuotesSource>((ref) => YahooQuotes(ref.watch(httpClientProvider)));
 final strikesSourceProvider = Provider<MitStrikes>((ref) => MitStrikes(ref.watch(httpClientProvider)));

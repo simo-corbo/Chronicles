@@ -119,6 +119,17 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     <Strike>[],
   );
 
+  final almanac = ref.read(almanacSourceProvider);
+  final wantQuote = enabled.contains(Blocks.quote.id), wantAlmanac = enabled.contains(Blocks.almanac.id);
+  final quote = safe(wantQuote && extras.quoteKind != 'word', () => almanac.quote(start, settings.receiptLanguage), null);
+  final word = safe(wantQuote && extras.quoteKind == 'word', () => almanac.word(start), null);
+  final saints = safe(wantAlmanac && extras.saints && settings.receiptLanguage == 'it', () => almanac.saints(start), <String>[]);
+  final horoscope = safe(wantAlmanac && extras.zodiac.isNotEmpty, () => almanac.horoscope(extras.zodiac), null);
+  final fuel = safe(
+    enabled.contains(Blocks.fuel.id) && extras.fuelArea.isNotEmpty,
+    () => ref.read(fuelSourceProvider).region(extras.fuelArea, province: extras.strikeProvinces.firstOrNull ?? ''),
+    null,
+  );
   final didYouKnow = safe(enabled.contains(Blocks.curiosities.id), () => wiki.didYouKnow(start), <String>[]);
   final riddleSource = RiddleSource.values.byName(const {'riddles', 'quiz', 'mixed'}.contains(extras.riddleSource) ? extras.riddleSource : 'mixed');
   final riddle = enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day, language: settings.receiptLanguage, source: riddleSource) : null;
@@ -205,16 +216,25 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     logo: extras.logo == 'none' ? null : extras.logo,
     headlineOrder: extras.headlineOrder,
     customHeadline: extras.headlineFor(day),
+    quote: await quote,
+    word: await word,
+    saints: await saints,
+    horoscope: await horoscope,
+    fuel: await fuel,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       if (coverPicture != null && extras.cover == 'painting') 'Art Institute of Chicago',
       ?riddle?.source,
       ...{for (final s in n) for (final i in s.items) i.source},
-      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await didYouKnow).isNotEmpty) 'Wikipedia',
+      if (f != null || o.isNotEmpty || we.mostRead.isNotEmpty || (await didYouKnow).isNotEmpty || (await saints).isNotEmpty) 'Wikipedia',
       if (await air != null) 'CAMS',
       if (await rates != null) 'BCE',
       if ((await quotes).isNotEmpty) 'Yahoo Finance',
       if ((await strikes).isNotEmpty) 'MIT',
+      if (await quote != null) 'Wikiquote',
+      if (await word != null) 'Wiktionary',
+      if (await horoscope != null) 'freehoroscopeapi.com',
+      if (await fuel != null) 'MIMIT',
     ],
   );
   return sampleMode ? withSample(data) : data;

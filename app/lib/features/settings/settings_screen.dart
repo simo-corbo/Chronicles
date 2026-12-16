@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:chronicles_sources/chronicles_sources.dart' show italianProvinces;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -347,6 +348,39 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         )
       : ListView(key: ValueKey(item), padding: padding, children: _section(item));
 
+  /// The quote, the saints and the horoscope, the region of the fuel prices.
+  List<Widget> _almanacRows() {
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final x = ref.read(extrasProvider.notifier);
+    final kinds = [('quote', l.quoteKindQuote), ('word', l.quoteKindWord)];
+    final signs = [
+      ('', l.none),
+      for (final (id, name) in [
+        ('aries', l.sAries), ('taurus', l.sTaurus), ('gemini', l.sGemini), ('cancer', l.sCancer), ('leo', l.sLeo), ('virgo', l.sVirgo),
+        ('libra', l.sLibra), ('scorpio', l.sScorpio), ('sagittarius', l.sSagittarius), ('capricorn', l.sCapricorn), ('aquarius', l.sAquarius), ('pisces', l.sPisces),
+      ])
+        (id, name),
+    ];
+    final regions = [('', l.fuelRegionAuto), for (final r in italianProvinces.keys) (r, r)];
+    String name(List<(String, String)> list, String v) => list.firstWhere((c) => c.$1 == v, orElse: () => list.first).$2;
+    Future<void> pick(String title, List<(String, String)> choices, String current, ExtrasSettings Function(ExtrasSettings, String) apply) async {
+      final v = await showSheet<String>(context, ChoiceSheet(title: title, choices: choices, selected: current));
+      if (v != null) x.update((e) => apply(e, v));
+    }
+
+    return [
+      SettingsRow(label: l.quoteKind, value: name(kinds, extras.quoteKind), onTap: () => pick(l.quoteKind, kinds, extras.quoteKind, (e, v) => e.copyWith(quoteKind: v))),
+      SwitchRow(label: l.saintsSwitch, value: extras.saints, onChanged: (v) => x.update((e) => e.copyWith(saints: v))),
+      SettingsRow(label: l.zodiac, value: name(signs, extras.zodiac), onTap: () => pick(l.zodiac, signs, extras.zodiac, (e, v) => e.copyWith(zodiac: v))),
+      SettingsRow(
+        label: l.fuelRegion,
+        value: extras.fuelRegion.isEmpty ? '${l.fuelRegionAuto}${extras.fuelArea.isEmpty ? '' : ' · ${extras.fuelArea}'}' : extras.fuelRegion,
+        onTap: () => pick(l.fuelRegion, regions, extras.fuelRegion, (e, v) => e.copyWith(fuelRegion: v)),
+      ),
+    ];
+  }
+
   /// The masthead's extras, each optional: motto, ears, logo.
   List<Widget> _mastheadRows() {
     final l = AppLocalizations.of(context);
@@ -678,6 +712,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ],
       DeskItem.notebook => [
+        ..._almanacRows(),
         SettingsRow(label: l.countdowns, value: extras.countdowns.isEmpty ? l.none : '${extras.countdowns.length}', onTap: () => showSheet<void>(context, const CountdownsSheet())),
         SettingsRow(label: l.bins, value: extras.bins.isEmpty ? l.none : '${extras.bins.length}', onTap: () => showSheet<void>(context, const BinsSheet())),
         SettingsRow(

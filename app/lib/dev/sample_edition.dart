@@ -84,5 +84,10 @@ EditionData withSample(EditionData d) {
     logo: d.logo,
     headlineOrder: d.headlineOrder,
     customHeadline: d.customHeadline,
+    quote: d.quote,
+    word: d.word,
+    saints: d.saints,
+    horoscope: d.horoscope,
+    fuel: d.fuel,
   );
 }

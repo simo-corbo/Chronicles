@@ -31,15 +31,12 @@ class _ShellState extends ConsumerState<Shell> {
   @override
   void initState() {
     super.initState();
-    // Once a run: a newer version is said quietly, with the way to get it.
+    // Once a run: a newer version opens its update, to install at once or later.
     ref.read(latestReleaseProvider.future).then((r) {
-      if (!mounted || r == null || !r.isNewer) return;
-      final l = AppLocalizations.of(context);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-        content: Text(l.updateAvailable(r.version)),
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(label: l.updateNow, onPressed: () => showSheet<void>(context, const UpdateSheet())),
-      ));
+      // Only where the app can update itself: an iPhone sees it in the settings.
+      if (!mounted || r == null || !r.isNewer || r.download == null) return;
+      // The update itself opens: what is new, Update now, or close it for later.
+      showSheet<void>(context, const UpdateSheet());
     });
   }
 
