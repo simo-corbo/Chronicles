@@ -44,13 +44,14 @@ abstract final class Modules {
   static const note = AppModule('note', ModuleKind.print);
   static const list = AppModule('list', ModuleKind.print);
   static const qr = AppModule('qr', ModuleKind.print);
+  static const blank = AppModule('blank', ModuleKind.print);
   static const photo = AppModule('photo', ModuleKind.print, availability: Availability.comingSoon);
   static const label = AppModule('label', ModuleKind.print, availability: Availability.comingSoon);
 
   static const all = [
     weather, deviceAgenda, news, wikipedia, discord, google, microsoft, notion, obsidian,
     sudoku, crossword, wordSearch, maze, nonogram, kakuro, chess, photoCheck,
-    note, list, qr, photo, label,
+    note, list, qr, blank, photo, label,
   ];
 
   static Iterable<AppModule> ofKind(ModuleKind kind) => all.where((m) => m.kind == kind);

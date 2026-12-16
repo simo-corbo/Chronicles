@@ -194,6 +194,24 @@ abstract class AppLocalizations {
   /// **'Lista'**
   String get list;
 
+  /// No description provided for @blankPaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Carta bianca'**
+  String get blankPaper;
+
+  /// No description provided for @blankHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Un pezzo di carta vuoto, per appunti al volo.'**
+  String get blankHint;
+
+  /// No description provided for @cmValue.
+  ///
+  /// In it, this message translates to:
+  /// **'{cm} cm'**
+  String cmValue(String cm);
+
   /// No description provided for @qr.
   ///
   /// In it, this message translates to:

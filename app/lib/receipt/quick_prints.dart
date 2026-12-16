@@ -18,12 +18,14 @@ Future<RenderedEdition> renderQuickPrint({
   required DateTime now,
 }) async {
   final width = profile.widthDots;
+  if (draft.kind == DraftKind.blank) return _blank(draft.blankMm, profile);
   final parts = <ReceiptPart>[
     if (draft.withMasthead) _masthead(width, title, strings, now),
     switch (draft.kind) {
       DraftKind.note => _note(width, draft.paragraphs),
       DraftKind.list => _list(width, draft.listTitle, draft.items),
       DraftKind.qr => _qr(width, draft.qrText, draft.qrCaption),
+      DraftKind.blank => throw StateError('blank paper is not drawn'),
     },
   ];
   final bitmap = await rasterize(parts, width);
@@ -33,6 +35,25 @@ Future<RenderedEdition> renderQuickPrint({
     dotsPerMm: profile.dotsPerMm,
     fits: true,
     blocks: [for (final (i, p) in parts.indexed) (id: i == 0 && draft.withMasthead ? 'masthead' : draft.kind.name, height: p.height)],
+  );
+}
+
+/// Paper a printer feeds by itself after an image, so the print clears the tear bar.
+double feedAfterMm(PrinterProfile p) => switch (p.protocol) {
+      'labelnize' => LabelnizeProtocol.tearMm.toDouble(),
+      'escpos' => p.feedLinesAfter * 25.4 / 6, // ESC d n: lines of 1/6 inch
+      _ => 0,
+    };
+
+/// Blank paper, [mm] long once torn: the printer's own feed counts towards it.
+RenderedEdition _blank(int mm, PrinterProfile profile) {
+  final rows = ((mm - feedAfterMm(profile)) * profile.dotsPerMm).round().clamp(0, 1 << 16);
+  return RenderedEdition(
+    bitmap: MonoBitmap(profile.widthDots, rows),
+    reductions: const [],
+    dotsPerMm: profile.dotsPerMm,
+    fits: true,
+    blocks: [(id: 'blank', height: rows)],
   );
 }
 

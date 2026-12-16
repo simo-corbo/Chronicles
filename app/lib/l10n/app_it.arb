@@ -23,6 +23,16 @@
   "write": "Scrivi",
   "note": "Nota",
   "list": "Lista",
+  "blankPaper": "Carta bianca",
+  "blankHint": "Un pezzo di carta vuoto, per appunti al volo.",
+  "cmValue": "{cm} cm",
+  "@cmValue": {
+    "placeholders": {
+      "cm": {
+        "type": "String"
+      }
+    }
+  },
   "qr": "QR",
   "photo": "Foto",
   "label": "Etichetta",

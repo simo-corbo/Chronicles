@@ -38,6 +38,7 @@ extension Names on AppLocalizations {
         'note' => note,
         'list' => list,
         'qr' => qr,
+        'blank' => blankPaper,
         'photo' => photo,
         'label' => label,
         'photo-check' => gamePhotoCheck,

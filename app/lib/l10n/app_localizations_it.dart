@@ -60,6 +60,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get list => 'Lista';
 
   @override
+  String get blankPaper => 'Carta bianca';
+
+  @override
+  String get blankHint => 'Un pezzo di carta vuoto, per appunti al volo.';
+
+  @override
+  String cmValue(String cm) {
+    return '$cm cm';
+  }
+
+  @override
   String get qr => 'QR';
 
   @override

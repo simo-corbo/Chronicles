@@ -17,7 +17,7 @@ import '../print/print_theatre.dart';
 class WriteScreen extends ConsumerWidget {
   const WriteScreen({super.key});
 
-  static const _kinds = {'note': DraftKind.note, 'list': DraftKind.list, 'qr': DraftKind.qr};
+  static const _kinds = {'note': DraftKind.note, 'list': DraftKind.list, 'qr': DraftKind.qr, 'blank': DraftKind.blank};
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,18 +88,27 @@ class WriteScreen extends ConsumerWidget {
             DraftKind.note => const _NoteEditor(),
             DraftKind.list => const _ListEditor(),
             DraftKind.qr => const _QrEditor(),
+            DraftKind.blank => const _BlankEditor(),
           },
         ),
         const SizedBox(height: 14),
         Container(
           decoration: BoxDecoration(border: Border(top: BorderSide(color: p.ruleSoft), bottom: BorderSide(color: p.ruleSoft))),
           child: Column(children: [
+            // Blank paper has no masthead, and its length is the one chosen.
+            if (draft.kind != DraftKind.blank)
+              LeaderRow(
+                label: l.styleRow,
+                onTap: notifier.toggleMasthead,
+                value: Text(draft.withMasthead ? l.withMasthead : l.withoutMasthead, style: TextStyles.body(p, size: 14, color: p.cobalt)),
+              ),
             LeaderRow(
-              label: l.styleRow,
-              onTap: notifier.toggleMasthead,
-              value: Text(draft.withMasthead ? l.withMasthead : l.withoutMasthead, style: TextStyles.body(p, size: 14, color: p.cobalt)),
+              label: l.lengthRow,
+              value: Text(
+                draft.kind == DraftKind.blank ? l.cmValue(_cm(l, draft.blankMm)) : (lengthMm == null ? '—' : l.aboutMm(lengthMm)),
+                style: TextStyles.body(p, size: 14),
+              ),
             ),
-            LeaderRow(label: l.lengthRow, value: Text(lengthMm == null ? '—' : l.aboutMm(lengthMm), style: TextStyles.body(p, size: 14))),
           ]),
         ),
         const SizedBox(height: 14),
@@ -115,6 +124,97 @@ class WriteScreen extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// Centimetres from millimetres, with a decimal only when there is one ("4", "4,5").
+String _cm(AppLocalizations l, int mm) => mm % 10 == 0 ? '${mm ~/ 10}' : (mm / 10).toStringAsFixed(1).replaceAll('.', l.localeName == 'it' ? ',' : '.');
+
+/// Blank paper: a piece of the roll as long as chosen, for quick notes. Common sizes
+/// at a tap, half centimetres with − and +; the piece is drawn to scale beside.
+class _BlankEditor extends ConsumerWidget {
+  const _BlankEditor();
+
+  static const sizes = [20, 40, 60, 80, 100, 150];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final mm = ref.watch(writeDraftProvider.select((d) => d.blankMm));
+    final notifier = ref.read(writeDraftProvider.notifier);
+    Widget step(IconData icon, int delta, String tip) => IconButton(
+          key: ValueKey('blank$delta'),
+          onPressed: () => notifier.setBlankMm(mm + delta),
+          tooltip: tip,
+          icon: Icon(icon, color: p.ink),
+          style: IconButton.styleFrom(side: BorderSide(color: p.ruleSoft)),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // The piece of paper, a millimetre to a point up to the frame, a tear line at the end.
+        SizedBox(
+          width: 76,
+          height: 160,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: 76,
+              height: (mm * 1.0).clamp(14.0, 160.0),
+              decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x2617150F), blurRadius: 6, offset: Offset(0, 2))]),
+              alignment: Alignment.bottomCenter,
+              child: CustomPaint(size: const Size(76, 2), painter: _TearLine(p.inkSoft)),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Kicker(l.blankPaper, color: p.crimson),
+            const SizedBox(height: 6),
+            Text(l.blankHint, style: TextStyles.body(p, size: 14, color: p.inkSoft)),
+            const SizedBox(height: 12),
+            Row(children: [
+              step(Icons.remove_rounded, -5, '−0,5 cm'),
+              Expanded(child: Text(l.cmValue(_cm(l, mm)), key: const ValueKey('blank-size'), textAlign: TextAlign.center, style: TextStyles.headline(p, size: 26))),
+              step(Icons.add_rounded, 5, '+0,5 cm'),
+            ]),
+            const SizedBox(height: 12),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              for (final s in sizes)
+                ChoiceChip(
+                  label: Text(l.cmValue(_cm(l, s))),
+                  selected: mm == s,
+                  showCheckmark: false,
+                  onSelected: (_) => notifier.setBlankMm(s),
+                ),
+            ]),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _TearLine extends CustomPainter {
+  _TearLine(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var x = 4.0; x < size.width - 4; x += 7) {
+      canvas.drawLine(Offset(x, 1), Offset(x + 3.5, 1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TearLine old) => old.color != color;
 }
 
 /// A note as paragraphs, each with its own style; the bar restyles the focused one.

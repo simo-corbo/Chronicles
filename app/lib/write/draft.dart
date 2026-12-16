@@ -13,7 +13,7 @@ class Paragraph {
 }
 
 /// The quick prints that work today. Photo and label are modules still to come.
-enum DraftKind { note, list, qr }
+enum DraftKind { note, list, qr, blank }
 
 /// What is being written in Scrivi: one draft per kind, kept while switching tabs.
 class WriteDraft {
@@ -25,6 +25,7 @@ class WriteDraft {
     this.qrText = '',
     this.qrCaption = '',
     this.withMasthead = true,
+    this.blankMm = 40,
   });
 
   final DraftKind kind;
@@ -37,10 +38,14 @@ class WriteDraft {
   /// Prints the small masthead (title, rules, date) above the content.
   final bool withMasthead;
 
+  /// Blank paper: how long the piece is, tear to tear, in millimetres.
+  final int blankMm;
+
   bool get isEmpty => switch (kind) {
         DraftKind.note => paragraphs.every((p) => p.text.trim().isEmpty),
         DraftKind.list => listTitle.trim().isEmpty && items.every((i) => i.trim().isEmpty),
         DraftKind.qr => qrText.trim().isEmpty,
+        DraftKind.blank => false,
       };
 
   WriteDraft copyWith({
@@ -51,6 +56,7 @@ class WriteDraft {
     String? qrText,
     String? qrCaption,
     bool? withMasthead,
+    int? blankMm,
   }) =>
       WriteDraft(
         kind: kind ?? this.kind,
@@ -60,6 +66,7 @@ class WriteDraft {
         qrText: qrText ?? this.qrText,
         qrCaption: qrCaption ?? this.qrCaption,
         withMasthead: withMasthead ?? this.withMasthead,
+        blankMm: blankMm ?? this.blankMm,
       );
 }
 
@@ -73,6 +80,9 @@ class WriteDraftNotifier extends Notifier<WriteDraft> {
 
   void select(DraftKind kind) => state = state.copyWith(kind: kind);
   void toggleMasthead() => state = state.copyWith(withMasthead: !state.withMasthead);
+
+  /// Blank paper from 1 to 30 cm.
+  void setBlankMm(int mm) => state = state.copyWith(blankMm: mm.clamp(10, 300));
 
   void setText(int id, String text) => state = state.copyWith(paragraphs: [for (final p in state.paragraphs) p.id == id ? p.copyWith(text: text) : p]);
   void setStyle(int id, ParagraphStyle style) =>
