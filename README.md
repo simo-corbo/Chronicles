@@ -51,6 +51,7 @@ Chronicles is a Flutter app for iOS, Android, macOS, Windows and Linux. On compu
 - **Printer:** any of these (debug builds also include a simulated one):
   - a thermal receipt or portable printer, 58 or 80 mm, speaking ESC/POS, over Bluetooth LE or the network (raw TCP, port 9100);
   - a label printer speaking TSPL, same connections (best effort, untested on hardware);
+  - the ETIKEZ PM290C sticker printer (54 mm, the Labelnize app's printers), over Bluetooth LE, recognised by its name and tested on hardware;
   - an office printer known to the system (AirPrint, Windows, CUPS);
   - or none: the paper as a PDF.
 - **To build for iPhone:** a Mac with Xcode and a free Apple ID.
@@ -149,7 +150,7 @@ The app asks for each permission at the step that needs it, during setup or in s
    - **Network:** enter its IP address, optionally with `:port` (the default port is 9100).
    - **Office printer:** pick it once from the system's printers. Afterwards it prints straight away, without a dialog (AirPrint on iPhone and Mac, the installed printers on Windows, CUPS `lp` on Linux). On Android the system shows its print screen each time.
    - **PDF file:** the paper in A4, to save or share.
-3. For thermal printers, say what kind it is (receipt, portable, label) and the paper width (58 or 80 mm). The kind decides how the printing looks on screen; label printers are driven with TSPL.
+3. For thermal printers, say what kind it is (receipt, portable, label) and the paper width (58 or 80 mm). The kind decides how the printing looks on screen; label printers are driven with TSPL. A model the app knows by its Bluetooth name (the PM290C) brings its own paper and way of printing, and only the kind is asked.
 4. To test, print a short note from *Write*.
 
 Thermal printers get the receipt, cut to the maximum length set with the scissors on the desk (blocks are shortened or dropped by priority); they must speak ESC/POS raster graphics (`GS v 0`), as most generic thermal printers do. Office printers and PDF get the newspaper page in A4, in columns.
@@ -289,7 +290,7 @@ Everything except mail works without accounts, keys or servers.
 | `packages/edition` | block catalogue, layout, fit-to-length composition |
 | `packages/sources` | data sources behind small interfaces (pure Dart, tested) |
 | `packages/games` | sudoku, word search, maze, riddles and quiz data |
-| `packages/printing` | ESC/POS, 1-bit bitmaps, printer profiles, transport interface |
+| `packages/printing` | ESC/POS, TSPL and the Labelnize printers' protocol, 1-bit bitmaps, printer profiles, transport interfaces |
 | `relay/` | Cloudflare Worker for Discord (paused) |
 | `tools/` | install scripts, screenshots, icon, quiz download |
 | `.github/workflows/` | tests and builds for every platform |
@@ -323,8 +324,9 @@ Everything except mail works without accounts, keys or servers.
 
 **Adding a printer:**
 - Most generic printers only need a `PrinterProfile`.
-- A different protocol implements `PrinterProtocol`.
+- A different protocol implements `PrinterProtocol`; one that waits for the printer's replies (like `LabelnizeProtocol`) implements `ConversationalProtocol` and needs a `TwoWayTransport`.
 - A different connection type implements `PrinterTransport`.
+- A model with its own protocol is recognised by its Bluetooth name in `Profiles.forDeviceName`.
 
 ## Automatic builds
 

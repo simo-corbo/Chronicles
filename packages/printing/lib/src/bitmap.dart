@@ -2,9 +2,7 @@ import 'dart:typed_data';
 
 /// A 1-bit image as thermal printers expect it: rows packed MSB-first, bit set = black dot.
 class MonoBitmap {
-  MonoBitmap(this.width, this.height)
-      : bytesPerRow = (width + 7) >> 3,
-        data = Uint8List(((width + 7) >> 3) * height) {
+  MonoBitmap(this.width, this.height) : bytesPerRow = (width + 7) >> 3, data = Uint8List(((width + 7) >> 3) * height) {
     _checkSize();
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:universal_ble/universal_ble.dart';
@@ -13,15 +14,16 @@ class UniversalBleLink implements BleLink {
 
   @override
   Future<List<GattCharacteristic>> characteristics(String deviceId) async => [
-        for (final s in await UniversalBle.discoverServices(deviceId))
-          for (final c in s.characteristics)
-            GattCharacteristic(
-              s.uuid,
-              c.uuid,
-              write: c.properties.contains(CharacteristicProperty.write),
-              writeWithoutResponse: c.properties.contains(CharacteristicProperty.writeWithoutResponse),
-            ),
-      ];
+    for (final s in await UniversalBle.discoverServices(deviceId))
+      for (final c in s.characteristics)
+        GattCharacteristic(
+          s.uuid,
+          c.uuid,
+          write: c.properties.contains(CharacteristicProperty.write),
+          writeWithoutResponse: c.properties.contains(CharacteristicProperty.writeWithoutResponse),
+          notify: c.properties.contains(CharacteristicProperty.notify) || c.properties.contains(CharacteristicProperty.indicate),
+        ),
+  ];
 
   @override
   Future<int> requestMtu(String deviceId, int mtu) => UniversalBle.requestMtu(deviceId, mtu);
@@ -29,6 +31,31 @@ class UniversalBleLink implements BleLink {
   @override
   Future<void> write(String deviceId, GattCharacteristic c, Uint8List bytes, {required bool withoutResponse}) =>
       UniversalBle.write(deviceId, c.service, c.uuid, bytes, withoutResponse: withoutResponse);
+
+  @override
+  Stream<Uint8List> notifications(String deviceId, GattCharacteristic c) {
+    StreamSubscription<Uint8List>? values;
+    late final StreamController<Uint8List> out;
+    out = StreamController<Uint8List>(
+      onListen: () async {
+        values = UniversalBle.characteristicValueStream(deviceId, c.uuid, serviceId: c.service).listen(out.add, onError: out.addError);
+        try {
+          await UniversalBle.subscribeNotifications(deviceId, c.service, c.uuid);
+        } on Object catch (e) {
+          out.addError(e);
+        }
+      },
+      onCancel: () async {
+        await values?.cancel();
+        try {
+          await UniversalBle.unsubscribe(deviceId, c.service, c.uuid);
+        } on Object {
+          // already disconnected
+        }
+      },
+    );
+    return out.stream;
+  }
 
   @override
   Future<void> disconnect(String deviceId) async {

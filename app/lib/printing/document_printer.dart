@@ -20,7 +20,10 @@ Future<List<ui.Image>> renderNewspaperPages(ProviderContainer container, {double
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   final renderView = RenderView(
     view: view,
-    configuration: const ViewConfiguration(logicalConstraints: BoxConstraints(minWidth: width, maxWidth: width, maxHeight: width * 6), devicePixelRatio: 1),
+    configuration: const ViewConfiguration(
+      logicalConstraints: BoxConstraints(minWidth: width, maxWidth: width, maxHeight: width * 6),
+      devicePixelRatio: 1,
+    ),
     child: RenderPositionedBox(alignment: Alignment.topLeft, child: boundary),
   );
   final pipeline = PipelineOwner()..rootNode = renderView;
@@ -34,7 +37,10 @@ Future<List<ui.Image>> renderNewspaperPages(ProviderContainer container, {double
         data: MediaQueryData(),
         child: Directionality(
           textDirection: TextDirection.ltr,
-          child: DefaultTextStyle(style: TextStyle(), child: SizedBox(width: width, child: NewspaperSheet())),
+          child: DefaultTextStyle(
+            style: TextStyle(),
+            child: SizedBox(width: width, child: NewspaperSheet()),
+          ),
         ),
       ),
     ),
@@ -80,7 +86,13 @@ Future<Uint8List> pagesToPdf(List<ui.Image> pages, {String title = 'Chronicles'}
   final doc = pw.Document(title: title, creator: 'Chronicles');
   for (final page in pages) {
     final png = (await page.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
-    doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain)));
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: pw.EdgeInsets.zero,
+        build: (_) => pw.Image(pw.MemoryImage(png), fit: pw.BoxFit.contain),
+      ),
+    );
   }
   return doc.save();
 }
@@ -96,12 +108,22 @@ Future<void> sendDocument(PrinterAddress address, Uint8List pdf, {required Strin
       if (!kIsWeb && Platform.isLinux) {
         final file = File('${Directory.systemTemp.path}/$name.pdf');
         await file.writeAsBytes(pdf);
-        final result = await Process.run('lp', [if (url.isNotEmpty) ...['-d', url], '-t', name, file.path]);
+        final result = await Process.run('lp', [
+          if (url.isNotEmpty) ...['-d', url],
+          '-t',
+          name,
+          file.path,
+        ]);
         if (result.exitCode != 0) throw PrinterException('${result.stderr}');
       } else if (!kIsWeb && Platform.isAndroid || url.isEmpty) {
         await Printing.layoutPdf(name: name, format: PdfPageFormat.a4, onLayout: (_) async => pdf);
       } else {
-        final ok = await Printing.directPrintPdf(printer: Printer(url: url, name: printer), name: name, format: PdfPageFormat.a4, onLayout: (_) async => pdf);
+        final ok = await Printing.directPrintPdf(
+          printer: Printer(url: url, name: printer),
+          name: name,
+          format: PdfPageFormat.a4,
+          onLayout: (_) async => pdf,
+        );
         if (!ok) throw const PrinterException('refused');
       }
     default:

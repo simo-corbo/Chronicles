@@ -500,6 +500,17 @@
   "addOfficeAndroid": "Su Android il sistema mostra la sua schermata di stampa ogni volta.",
   "addPdf": "File PDF",
   "addPdfNote": "Il giornale in A4, da salvare o condividere.",
+  "printerModelKnown": "Modello riconosciuto: {model}, carta da {mm} mm",
+  "@printerModelKnown": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "mm": {
+        "type": "int"
+      }
+    }
+  },
   "printerKind": "Che stampante è",
   "noSystemPrinters": "Nessuna stampante installata sul sistema.",
   "gamesIntro": "Giochi nuovi ogni giorno. Si risolvono sulla carta o qui, come sulla carta.",

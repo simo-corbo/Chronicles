@@ -27,8 +27,7 @@ class ProtocolRegistry {
 
   void register(PrinterProtocol protocol) => _byId[protocol.id] = protocol;
 
-  PrinterProtocol forProfile(PrinterProfile profile) =>
-      _byId[profile.protocol] ?? (throw StateError('no protocol "${profile.protocol}" for ${profile.id}'));
+  PrinterProtocol forProfile(PrinterProfile profile) => _byId[profile.protocol] ?? (throw StateError('no protocol "${profile.protocol}" for ${profile.id}'));
 
   Iterable<String> get ids => _byId.keys;
 }

@@ -8,12 +8,12 @@ sealed class PrinterAddress {
   String get label;
 
   static PrinterAddress fromJson(Map<String, Object?> json) => switch (json['kind']) {
-        'ble' => BleAddress(json['device']! as String),
-        'tcp' => TcpAddress(json['host']! as String, port: json['port'] as int? ?? 9100),
-        'system' => SystemPrinterAddress(json['url'] as String? ?? '', json['name'] as String? ?? ''),
-        'pdf' => const PdfFileAddress(),
-        _ => const SimulatedAddress(),
-      };
+    'ble' => BleAddress(json['device']! as String),
+    'tcp' => TcpAddress(json['host']! as String, port: json['port'] as int? ?? 9100),
+    'system' => SystemPrinterAddress(json['url'] as String? ?? '', json['name'] as String? ?? ''),
+    'pdf' => const PdfFileAddress(),
+    _ => const SimulatedAddress(),
+  };
 }
 
 /// A Bluetooth LE printer, by the platform's device id (MAC on Android, UUID on iOS).

@@ -6,11 +6,14 @@ import 'package:chronicles_printing/chronicles_printing.dart';
 
 /// A GATT characteristic as far as printing cares.
 class GattCharacteristic {
-  const GattCharacteristic(this.service, this.uuid, {this.write = false, this.writeWithoutResponse = false});
+  const GattCharacteristic(this.service, this.uuid, {this.write = false, this.writeWithoutResponse = false, this.notify = false});
   final String service;
   final String uuid;
   final bool write;
   final bool writeWithoutResponse;
+
+  /// Sends notifications (or indications): how a printer talks back.
+  final bool notify;
   bool get writable => write || writeWithoutResponse;
 }
 
@@ -20,6 +23,9 @@ abstract interface class BleLink {
   Future<List<GattCharacteristic>> characteristics(String deviceId);
   Future<int> requestMtu(String deviceId, int mtu);
   Future<void> write(String deviceId, GattCharacteristic c, Uint8List bytes, {required bool withoutResponse});
+
+  /// What [c] notifies, subscribed while listened to.
+  Stream<Uint8List> notifications(String deviceId, GattCharacteristic c);
   Future<void> disconnect(String deviceId);
 }
 
@@ -38,6 +44,21 @@ bool _sameUuid(String full, String short) {
   final f = full.toLowerCase();
   final s = short.toLowerCase();
   return f == s || (s.length == 4 && f.length >= 8 && f.substring(4, 8) == s);
+}
+
+/// Where printers that talk back answer, for the characteristic they are written on.
+const knownReplyCharacteristics = {'ff02': 'ff01', 'ae01': 'ae02', '2af1': '2af0'};
+
+/// The characteristic a printer answers on, for the one print data goes to: the known
+/// partner if present, otherwise the first that notifies in the same service.
+GattCharacteristic? pickReplyCharacteristic(List<GattCharacteristic> all, GattCharacteristic target) {
+  final sameService = all.where((c) => c.notify && c.service.toLowerCase() == target.service.toLowerCase());
+  for (final MapEntry(key: write, value: reply) in knownReplyCharacteristics.entries) {
+    if (!_sameUuid(target.uuid, write)) continue;
+    final known = sameService.where((c) => _sameUuid(c.uuid, reply)).firstOrNull;
+    if (known != null) return known;
+  }
+  return sameService.firstOrNull;
 }
 
 /// Picks the characteristic to send print data to: a known printer pair if present,
@@ -59,14 +80,16 @@ class NoPrintCharacteristic implements Exception {
 
 /// Bluetooth LE transport. Chunks follow the negotiated MTU; writes go with response
 /// when the printer allows it (slower but never overruns its buffer), otherwise
-/// without response with a short pause between chunks.
-class BleTransport implements PrinterTransport {
+/// without response with a short pause between chunks. For printers that talk back,
+/// [incoming] carries their replies; nothing is subscribed until it is listened to.
+class BleTransport implements TwoWayTransport {
   BleTransport(this.link, this.deviceId, {this.pause = const Duration(milliseconds: 8)});
 
   final BleLink link;
   final String deviceId;
   final Duration pause;
   GattCharacteristic? _target;
+  GattCharacteristic? _reply;
   int _chunk = 20;
 
   @override
@@ -75,12 +98,14 @@ class BleTransport implements PrinterTransport {
   @override
   Future<void> open() async {
     await link.connect(deviceId);
-    final target = pickPrintCharacteristic(await link.characteristics(deviceId));
+    final all = await link.characteristics(deviceId);
+    final target = pickPrintCharacteristic(all);
     if (target == null) {
       await link.disconnect(deviceId);
       throw const NoPrintCharacteristic();
     }
     _target = target;
+    _reply = pickReplyCharacteristic(all, target);
     int mtu;
     try {
       mtu = await link.requestMtu(deviceId, 247);
@@ -100,8 +125,16 @@ class BleTransport implements PrinterTransport {
   }
 
   @override
+  Stream<Uint8List> get incoming {
+    final reply = _reply;
+    if (_target == null) throw StateError('not open');
+    return reply == null ? const Stream.empty() : link.notifications(deviceId, reply);
+  }
+
+  @override
   Future<void> close() async {
     _target = null;
+    _reply = null;
     await link.disconnect(deviceId);
   }
 }

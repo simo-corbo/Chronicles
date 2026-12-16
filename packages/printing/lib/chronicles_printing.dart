@@ -7,6 +7,7 @@ library;
 export 'src/bitmap.dart';
 export 'src/dither.dart';
 export 'src/escpos.dart';
+export 'src/labelnize.dart';
 export 'src/printer.dart';
 export 'src/profile.dart';
 export 'src/protocol.dart';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -24,8 +25,15 @@ class FakeLink implements BleLink {
   @override
   Future<int> requestMtu(String deviceId, int mtu) async => this.mtu;
   @override
-  Future<void> write(String deviceId, GattCharacteristic c, Uint8List bytes, {required bool withoutResponse}) async =>
-      writes.add((c.uuid, withoutResponse, bytes.length));
+  Future<void> write(String deviceId, GattCharacteristic c, Uint8List bytes, {required bool withoutResponse}) async => writes.add((c.uuid, withoutResponse, bytes.length));
+  final replies = StreamController<Uint8List>.broadcast();
+  final listened = <String>[];
+  @override
+  Stream<Uint8List> notifications(String deviceId, GattCharacteristic c) {
+    listened.add(c.uuid);
+    return replies.stream;
+  }
+
   @override
   Future<void> disconnect(String deviceId) async => connected = false;
 }
@@ -52,6 +60,43 @@ void main() {
     expect(link.connected, isFalse, reason: 'the printer is released after the job');
   });
 
+  test('a PM290C is written on ff02 and heard on ff01, its partner', () async {
+    String u(String short) => '0000$short-0000-1000-8000-00805f9b34fb';
+    final ff = u('ff00'), ae = u('ae00');
+    final chars = [
+      GattCharacteristic(ff, u('ff02'), writeWithoutResponse: true),
+      GattCharacteristic(ff, u('ff01'), notify: true),
+      GattCharacteristic(ff, u('ff03'), notify: true),
+      GattCharacteristic(ff, u('ff10'), write: true),
+      GattCharacteristic(ae, u('ae01'), writeWithoutResponse: true),
+      GattCharacteristic(ae, u('ae02'), notify: true),
+    ];
+    final target = pickPrintCharacteristic(chars)!;
+    expect(target.uuid, u('ff02'));
+    expect(pickReplyCharacteristic(chars, target)!.uuid, u('ff01'));
+
+    final link = FakeLink(chars);
+    final t = BleTransport(link, 'dev');
+    await t.open();
+    final heard = <List<int>>[];
+    final sub = t.incoming.listen(heard.add);
+    link.replies.add(Uint8List.fromList([0x63, 0x00]));
+    await Future<void>.delayed(Duration.zero);
+    expect(link.listened, [u('ff01')]);
+    expect(heard, [
+      [0x63, 0x00],
+    ]);
+    await sub.cancel();
+    await t.close();
+  });
+
+  test('a generic printer is never subscribed to', () async {
+    final link = FakeLink([battery, printer]);
+    final t = BleTransport(link, 'dev');
+    await Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: t).print(PrintJob(MonoBitmap(384, 8)));
+    expect(link.listened, isEmpty);
+  });
+
   test('BLE transport refuses a device with nothing to write to', () async {
     final link = FakeLink([battery]);
     await expectLater(BleTransport(link, 'dev').open(), throwsA(isA<NoPrintCharacteristic>()));
@@ -63,7 +108,11 @@ void main() {
     final received = BytesBuilder();
     final done = server.first.then((s) => s.forEach(received.add));
     final job = PrintJob(MonoBitmap(384, 24));
-    await Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: TcpTransport('127.0.0.1', port: server.port)).print(job);
+    await Printer(
+      profile: Profiles.generic58,
+      protocol: const EscPosProtocol(),
+      transport: TcpTransport('127.0.0.1', port: server.port),
+    ).print(job);
     await done;
     await server.close();
     expect(received.toBytes(), [for (final c in const EscPosProtocol().encode(job, Profiles.generic58)) ...c]);

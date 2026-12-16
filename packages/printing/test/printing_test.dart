@@ -106,10 +106,7 @@ void main() {
     final transport = RecordingTransport(8);
     final printer = Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: transport);
     var writes = 0;
-    await expectLater(
-      printer.print(PrintJob(MonoBitmap(384, 40)), onProgress: (_) => writes++, isCancelled: () => writes >= 3),
-      throwsA(isA<PrintCancelled>()),
-    );
+    await expectLater(printer.print(PrintJob(MonoBitmap(384, 40)), onProgress: (_) => writes++, isCancelled: () => writes >= 3), throwsA(isA<PrintCancelled>()));
     expect(transport.writes.length, 3);
     expect(transport.closed, isTrue);
   });

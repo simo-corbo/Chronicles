@@ -16,10 +16,10 @@ class EscPosProtocol implements PrinterProtocol {
 
   /// GS v 0 m xL xH yL yH, followed by the packed rows.
   static Uint8List rasterHeader(int bytesPerRow, int rows) => Uint8List.fromList([
-        0x1D, 0x76, 0x30, 0x00, //
-        bytesPerRow & 0xFF, bytesPerRow >> 8,
-        rows & 0xFF, rows >> 8,
-      ]);
+    0x1D, 0x76, 0x30, 0x00, //
+    bytesPerRow & 0xFF, bytesPerRow >> 8,
+    rows & 0xFF, rows >> 8,
+  ]);
 
   @override
   List<Uint8List> encode(PrintJob job, PrinterProfile profile) {

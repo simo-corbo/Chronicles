@@ -2180,6 +2180,12 @@ abstract class AppLocalizations {
   /// **'Il giornale in A4, da salvare o condividere.'**
   String get addPdfNote;
 
+  /// No description provided for @printerModelKnown.
+  ///
+  /// In it, this message translates to:
+  /// **'Modello riconosciuto: {model}, carta da {mm} mm'**
+  String printerModelKnown(String model, int mm);
+
   /// No description provided for @printerKind.
   ///
   /// In it, this message translates to:

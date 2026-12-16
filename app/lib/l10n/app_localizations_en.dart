@@ -1139,6 +1139,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addPdfNote => 'The paper in A4, to save or share.';
 
   @override
+  String printerModelKnown(String model, int mm) {
+    return 'Recognised model: $model, $mm mm paper';
+  }
+
+  @override
   String get printerKind => 'What kind';
 
   @override

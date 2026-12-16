@@ -347,6 +347,7 @@
   "addOfficeAndroid": "On Android the system shows its print screen each time.",
   "addPdf": "PDF file",
   "addPdfNote": "The paper in A4, to save or share.",
+  "printerModelKnown": "Recognised model: {model}, {mm} mm paper",
   "printerKind": "What kind",
   "noSystemPrinters": "No printers installed on the system.",
   "gamesIntro": "New games every day. Solve them on paper, or here as on paper.",
