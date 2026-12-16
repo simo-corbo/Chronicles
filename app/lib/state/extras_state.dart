@@ -98,6 +98,10 @@ class ExtrasSettings {
     this.saints = true,
     this.zodiac = '',
     this.fuelRegion = '',
+    this.gamesPerPaper = 1,
+    this.solutionSudoku = true,
+    this.solutionChess = true,
+    this.solutionRiddle = true,
   });
 
   final List<CustomFeed> customFeeds;
@@ -255,6 +259,18 @@ class ExtrasSettings {
   /// Region for fuel prices; empty takes the strikes' region.
   final String fuelRegion;
 
+  /// How many games the paper carries, taken in turn from the rotation.
+  final int gamesPerPaper;
+
+  /// Yesterday's sudoku solved, next to today's.
+  final bool solutionSudoku;
+
+  /// Yesterday's chess solution.
+  final bool solutionChess;
+
+  /// Yesterday's riddle answer.
+  final bool solutionRiddle;
+
   /// The region of the fuel prices: the one chosen, or the strikes' one.
   String get fuelArea => fuelRegion.isNotEmpty ? fuelRegion : (strikeRegions.firstOrNull ?? '');
 
@@ -330,6 +346,10 @@ class ExtrasSettings {
     bool? saints,
     String? zodiac,
     String? fuelRegion,
+    int? gamesPerPaper,
+    bool? solutionSudoku,
+    bool? solutionChess,
+    bool? solutionRiddle,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -392,6 +412,10 @@ class ExtrasSettings {
         saints: saints ?? this.saints,
         zodiac: zodiac ?? this.zodiac,
         fuelRegion: fuelRegion ?? this.fuelRegion,
+        gamesPerPaper: gamesPerPaper ?? this.gamesPerPaper,
+        solutionSudoku: solutionSudoku ?? this.solutionSudoku,
+        solutionChess: solutionChess ?? this.solutionChess,
+        solutionRiddle: solutionRiddle ?? this.solutionRiddle,
       );
 
   Map<String, Object?> toJson() => {
@@ -455,6 +479,10 @@ class ExtrasSettings {
         'saints': saints,
         'zodiac': zodiac,
         'fuelRegion': fuelRegion,
+        'gamesPerPaper': gamesPerPaper,
+        'solutionSudoku': solutionSudoku,
+        'solutionChess': solutionChess,
+        'solutionRiddle': solutionRiddle,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -523,6 +551,10 @@ class ExtrasSettings {
       saints: j['saints'] as bool? ?? d.saints,
       zodiac: j['zodiac'] as String? ?? d.zodiac,
       fuelRegion: j['fuelRegion'] as String? ?? d.fuelRegion,
+      gamesPerPaper: (j['gamesPerPaper'] as int? ?? d.gamesPerPaper).clamp(1, 4),
+      solutionSudoku: j['solutionSudoku'] as bool? ?? d.solutionSudoku,
+      solutionChess: j['solutionChess'] as bool? ?? d.solutionChess,
+      solutionRiddle: j['solutionRiddle'] as bool? ?? d.solutionRiddle,
     );
   }
 }
@@ -561,3 +593,26 @@ String gameFor(String choice, DateTime day, {List<String> rotation = const ['sud
   final games = rotation.isEmpty ? const ['sudoku'] : rotation;
   return games[DateTime.utc(day.year, day.month, day.day).difference(DateTime.utc(2026)).inDays % games.length];
 }
+
+/// The games printed on [day]: the day's game first, then the next ones of the
+/// rotation, [count] in all (as many as there are).
+List<String> gamesFor(String choice, DateTime day, {List<String> rotation = const ['sudoku', 'wordsearch', 'maze', 'chess'], int count = 1}) {
+  final first = gameFor(choice, day, rotation: rotation);
+  final pool = rotation.isEmpty ? const ['sudoku'] : rotation;
+  final start = pool.indexOf(first);
+  final rest = start < 0 ? pool : [...pool.sublist(start + 1), ...pool.sublist(0, start)];
+  return [first, for (final g in rest) if (g != first) g].take(count.clamp(1, 4)).toList();
+}
+
+/// One difficulty for every game: sudoku level, word search grid, maze size, chess.
+ExtrasSettings withDifficulty(ExtrasSettings e, String level) => switch (level) {
+      'easy' => e.copyWith(sudokuLevel: 'easy', wordSize: 10, wordCount: 6, wordDirections: 'simple', mazeSize: 'small', chessMate: 1),
+      'hard' => e.copyWith(sudokuLevel: 'hard', wordSize: 14, wordCount: 12, wordDirections: 'all', mazeSize: 'large', chessMate: 2),
+      _ => e.copyWith(sudokuLevel: 'medium', wordSize: 12, wordCount: 9, wordDirections: 'forward', mazeSize: 'medium', chessMate: 2),
+    };
+
+/// The difficulty all games are at, or null when they differ.
+String? sharedDifficulty(ExtrasSettings e) => const ['easy', 'medium', 'hard'].where((l) {
+      final d = withDifficulty(e, l);
+      return d.sudokuLevel == e.sudokuLevel && d.wordSize == e.wordSize && d.wordCount == e.wordCount && d.wordDirections == e.wordDirections && d.mazeSize == e.mazeSize && d.chessMate == e.chessMate;
+    }).firstOrNull;

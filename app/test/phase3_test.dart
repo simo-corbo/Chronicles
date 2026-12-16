@@ -2,6 +2,7 @@ import 'package:chronicles/features/edition/edition_view.dart';
 import 'package:chronicles/receipt/blocks.dart';
 import 'package:chronicles/receipt/edition_data.dart';
 import 'package:chronicles/state/extras_state.dart';
+import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,5 +44,35 @@ void main() {
     expect(const ExtrasSettings().fuelArea, '');
     final back = ExtrasSettings.fromJson(const ExtrasSettings(quoteKind: 'word', saints: false, zodiac: 'leo', fuelRegion: 'Lazio').toJson());
     expect([back.quoteKind, back.saints, back.zodiac, back.fuelRegion], ['word', false, 'leo', 'Lazio']);
+  });
+
+  group('games', () {
+    test('several games: the one of the day, then the next ones of the rotation', () {
+      const rotation = ['sudoku', 'wordsearch', 'maze', 'chess'];
+      final first = gameFor('rotate', day, rotation: rotation);
+      final three = gamesFor('rotate', day, rotation: rotation, count: 3);
+      expect(three.first, first);
+      expect(three.toSet(), hasLength(3), reason: 'never the same game twice');
+      expect(gamesFor('rotate', day, rotation: const ['maze', 'chess'], count: 4), hasLength(2), reason: 'as many as there are');
+      expect(gamesFor('chess', day, rotation: rotation, count: 2).first, 'chess', reason: 'a chosen game comes first');
+    });
+
+    test('one difficulty for all games, and back', () {
+      final hard = withDifficulty(const ExtrasSettings(), 'hard');
+      expect([hard.sudokuLevel, hard.mazeSize, hard.chessMate, hard.wordSize], ['hard', 'large', 2, 14]);
+      expect(sharedDifficulty(hard), 'hard');
+      expect(sharedDifficulty(hard.copyWith(mazeSize: 'small')), isNull, reason: 'games at different levels');
+    });
+
+    testWidgets('two games go one under the other on the receipt, and apart on the page', (tester) async {
+      final both = EditionData(date: day, title: 'T', sudoku: Sudoku.forDay(day), maze: Maze.forDay(day, width: 12, height: 12));
+      final ctx = ReceiptContext(width: 384, strings: ReceiptStrings.it, now: day);
+      final parts = renderGame(both, ctx);
+      final alone = renderGame(EditionData(date: day, title: 'T', maze: both.maze), ctx);
+      expect(parts.first.height, greaterThan(alone.first.height));
+      final section = blockSection('game', both, ReceiptStrings.it);
+      expect(section, isA<Column>().having((c) => c.key, 'key', const ValueKey('games')));
+      expect((section! as Column).children, hasLength(2));
+    });
   });
 }

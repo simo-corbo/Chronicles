@@ -163,6 +163,8 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
       }, null),
     _ => null,
   };
+  // Today's games: the day's one and, if asked, the next ones of the rotation.
+  final todays = gamesFor(extras.game, day, rotation: extras.rotation, count: extras.gamesPerPaper);
   final w = await weather, n = await news, f = await featured, o = await onThisDay;
   final data = EditionData(
     date: day,
@@ -174,12 +176,12 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     onThisDay: o,
     events: await events,
     reminders: await reminders,
-    sudoku: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'sudoku' ? ref.watch(dailySudokuProvider) : null,
-    previousSudoku: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'sudoku' ? ref.watch(previousSudokuProvider) : null,
-    wordSearch: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'wordsearch' ? ref.watch(dailyWordSearchProvider) : null,
-    maze: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'maze' ? ref.watch(dailyMazeProvider) : null,
-    chess: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'chess' ? ref.watch(dailyChessProvider) : null,
-    previousChess: enabled.contains(Blocks.game.id) && gameFor(extras.game, day, rotation: extras.rotation) == 'chess' ? ref.watch(previousChessProvider) : null,
+    sudoku: enabled.contains(Blocks.game.id) && todays.contains('sudoku') ? ref.watch(dailySudokuProvider) : null,
+    previousSudoku: enabled.contains(Blocks.game.id) && todays.contains('sudoku') && extras.solutionSudoku ? ref.watch(previousSudokuProvider) : null,
+    wordSearch: enabled.contains(Blocks.game.id) && todays.contains('wordsearch') ? ref.watch(dailyWordSearchProvider) : null,
+    maze: enabled.contains(Blocks.game.id) && todays.contains('maze') ? ref.watch(dailyMazeProvider) : null,
+    chess: enabled.contains(Blocks.game.id) && todays.contains('chess') ? ref.watch(dailyChessProvider) : null,
+    previousChess: enabled.contains(Blocks.game.id) && todays.contains('chess') && extras.solutionChess ? ref.watch(previousChessProvider) : null,
     mail: await mail,
     mailSubjects: extras.mailSubjects,
     tomorrowEvents: await tomorrowEvents,
@@ -200,7 +202,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     coverPicture: coverPicture,
     noteLines: enabled.contains(Blocks.notes.id) ? extras.noteLines : 0,
     riddle: riddle,
-    previousRiddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage, source: riddleSource) : null,
+    previousRiddle: enabled.contains(Blocks.riddle.id) && extras.solutionRiddle ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage, source: riddleSource) : null,
     didYouKnow: await didYouKnow,
     weatherWind: extras.weatherWind,
     weatherHumidity: extras.weatherHumidity,

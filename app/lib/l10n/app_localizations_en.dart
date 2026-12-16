@@ -1182,6 +1182,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateLater => 'Later';
 
   @override
+  String get gamesPerPaper => 'Games in the paper';
+
+  @override
+  String get difficultyAll => 'Difficulty of all games';
+
+  @override
+  String get yesterdaySolution => 'Yesterday’s solution';
+
+  @override
+  String get printIt => 'Print it';
+
+  @override
+  String get hideIt => 'Leave it out';
+
+  @override
   String get none => 'None';
 
   @override

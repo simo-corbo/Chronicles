@@ -2258,6 +2258,36 @@ abstract class AppLocalizations {
   /// **'Più tardi'**
   String get updateLater;
 
+  /// No description provided for @gamesPerPaper.
+  ///
+  /// In it, this message translates to:
+  /// **'Giochi nel giornale'**
+  String get gamesPerPaper;
+
+  /// No description provided for @difficultyAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Difficoltà di tutti i giochi'**
+  String get difficultyAll;
+
+  /// No description provided for @yesterdaySolution.
+  ///
+  /// In it, this message translates to:
+  /// **'Soluzione di ieri'**
+  String get yesterdaySolution;
+
+  /// No description provided for @printIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Stampala'**
+  String get printIt;
+
+  /// No description provided for @hideIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Non stamparla'**
+  String get hideIt;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:

@@ -9,6 +9,7 @@ import '../../core/ui/names.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/pickers.dart' show Tag;
 import '../../state/edition_state.dart';
 import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
@@ -38,6 +39,8 @@ class GamesScreen extends ConsumerWidget {
           PageHeader(title: l.games, overline: capitalised(DateFormat('EEEE d MMMM', locale).format(now))),
           const SizedBox(height: 4),
           Text(l.gamesIntro, style: TextStyles.italic(p, size: 15, color: p.inkSoft)),
+          const SizedBox(height: 16),
+          const _PaperGames(),
           const SizedBox(height: 18),
           Wrap(spacing: gap, runSpacing: gap, children: [
             for (final g in gameIds) SizedBox(width: cardW, child: _GameCard(game: g)),
@@ -46,6 +49,38 @@ class GamesScreen extends ConsumerWidget {
         ],
       );
     });
+  }
+}
+
+/// For all the paper's games at once: how many go in the paper, and how hard they are.
+class _PaperGames extends ConsumerWidget {
+  const _PaperGames();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final x = ref.watch(extrasProvider);
+    final n = ref.read(extrasProvider.notifier);
+    final level = sharedDifficulty(x);
+    Widget line(String title, List<Widget> tags) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title.toUpperCase(), style: TextStyles.kicker(p, size: 11, color: p.inkSoft)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: tags),
+          ]),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      line(l.gamesPerPaper, [
+        for (final c in const [1, 2, 3, 4])
+          Tag(key: ValueKey('games-per-paper-$c'), label: '$c', selected: x.gamesPerPaper == c, onTap: () => n.update((e) => e.copyWith(gamesPerPaper: c))),
+      ]),
+      line(l.difficultyAll, [
+        for (final (id, name) in [('easy', l.levelEasy), ('medium', l.levelMedium), ('hard', l.levelHard)])
+          Tag(key: ValueKey('difficulty-$id'), label: name, selected: level == id, onTap: () => n.update((e) => withDifficulty(e, id))),
+      ]),
+    ]);
   }
 }
 
@@ -63,7 +98,7 @@ class _GameCard extends ConsumerWidget {
     ref.watch(editionLayoutProvider);
     final gameBlockOn = layout.isEnabled('game');
     final inPaper = riddle ? layout.isEnabled('riddle') : gameBlockOn && (x.game == 'rotate' ? x.rotation.contains(game) : x.game == game);
-    final today = riddle ? inPaper : gameBlockOn && gameFor(x.game, ref.watch(todayProvider), rotation: x.rotation) == game;
+    final today = riddle ? inPaper : gameBlockOn && gamesFor(x.game, ref.watch(todayProvider), rotation: x.rotation, count: x.gamesPerPaper).contains(game);
     final solved = switch (game) {
       'sudoku' => ref.watch(dailySudokuProvider).isSolvedBy([for (final v in (ref.watch(gamePlayProvider)[ref.watch(dailySudokuProvider).id] as List? ?? const [])) (v as num).toInt()]),
       'chess' => ref.watch(gamePlayProvider)[ref.watch(dailyChessProvider).id] == true,

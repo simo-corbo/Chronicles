@@ -687,6 +687,8 @@ class GameOptionsSheet extends ConsumerWidget {
               group(l.riddleSourceLabel, [('mixed', l.riddleSourceMixed), ('riddles', l.riddleSourceRiddles), ('quiz', l.riddleSourceQuiz)], x.riddleSource, (v) => set((e) => e.copyWith(riddleSource: v as String))),
             ],
         },
+        if (switch (game) { 'sudoku' => (x.solutionSudoku, (bool v) => set((e) => e.copyWith(solutionSudoku: v))), 'chess' => (x.solutionChess, (bool v) => set((e) => e.copyWith(solutionChess: v))), 'riddle' => (x.solutionRiddle, (bool v) => set((e) => e.copyWith(solutionRiddle: v))), _ => null } case (final on, final change))
+          group(l.yesterdaySolution, [(true, l.printIt), (false, l.hideIt)], on, (v) => change(v as bool)),
         if (game != 'riddle') ...[
           group(l.whoGetsIt, [(true, l.sameForEveryone), (false, l.onlyForMe)], shared, (v) => ref.read(sharedGameProvider.notifier).set(v as bool)),
           Text(l.sharedNote, style: TextStyles.italic(p, size: 13.5, color: p.inkSoft)),

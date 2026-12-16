@@ -1186,6 +1186,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get updateLater => 'Più tardi';
 
   @override
+  String get gamesPerPaper => 'Giochi nel giornale';
+
+  @override
+  String get difficultyAll => 'Difficoltà di tutti i giochi';
+
+  @override
+  String get yesterdaySolution => 'Soluzione di ieri';
+
+  @override
+  String get printIt => 'Stampala';
+
+  @override
+  String get hideIt => 'Non stamparla';
+
+  @override
   String get none => 'Nessuno';
 
   @override

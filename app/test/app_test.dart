@@ -175,6 +175,8 @@ void main() {
     // Chess goes into the paper's rotation with its switch.
     final container = ProviderScope.containerOf(tester.element(find.byType(Shell)));
     await tester.scrollUntilVisible(find.byKey(const ValueKey('in-paper-chess')), 200, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.byKey(const ValueKey('in-paper-chess')));
+    await tester.pumpAndSettle();
     final before = container.read(extrasProvider).rotation.contains('chess');
     await tester.tap(find.byKey(const ValueKey('in-paper-chess')));
     await tester.pumpAndSettle();

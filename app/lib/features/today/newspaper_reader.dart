@@ -237,6 +237,13 @@ List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate t
   var n = 0;
   void add(String id, Widget? block) {
     if (block == null) return;
+    // Several games: each one whole, on its own.
+    if (block is Column && block.key == const ValueKey('games')) {
+      for (final game in block.children) {
+        out.add((child: game, keep: false));
+      }
+      return;
+    }
     if (_lists.contains(id) && block is Column && block.children.length > 1) {
       for (final (i, c) in block.children.indexed) {
         out.add((child: c, keep: i == 0));

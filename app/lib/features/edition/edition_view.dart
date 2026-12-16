@@ -94,11 +94,17 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
       'rates' => data.rates == null || data.rates!.rates.isEmpty ? null : _rates(data, s, st),
       'stocks' => data.quotes.isEmpty ? null : _stocks(data, s, st),
       'strikes' => data.strikes.isEmpty ? null : _strikes(data, s, st),
-      'game' => data.chess != null
-          ? _chess(data, s, st)
-          : data.wordSearch != null
-              ? _wordSearch(data, s, st)
-              : (data.maze != null ? _maze(data, s, st) : (data.sudoku == null ? null : _game(data, s, st))),
+      'game' => switch ([
+          if (data.chess != null) _chess(data, s, st),
+          if (data.wordSearch != null) _wordSearch(data, s, st),
+          if (data.maze != null) _maze(data, s, st),
+          if (data.sudoku != null) _game(data, s, st),
+        ]) {
+          [] => null,
+          [final one] => one,
+          // Several games: one under the other (the reader lays out each on its own).
+          final many => Column(key: const ValueKey('games'), crossAxisAlignment: CrossAxisAlignment.stretch, children: many),
+        },
       'mail' => data.mail.isEmpty ? null : _mail(data, s, st),
       'footer' => data.sources.isEmpty ? null : _footer(data, s, st),
       'quote' => data.quote == null && data.word == null ? null : _quote(data, s, st),

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:chronicles_games/chronicles_games.dart';
 import 'package:chronicles_sources/chronicles_sources.dart';
 import 'package:flutter/painting.dart';
@@ -824,10 +826,36 @@ List<ReceiptPart> _renderChess(ChessProblem problem, ChessProblem? previous, Rec
   return [b.finish(bottomGap: 6)];
 }
 
+/// Today's games, one under the other when the paper carries more than one; each
+/// keeps its own richest and most compact forms.
 List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
-  if (data.chess != null) return _renderChess(data.chess!, data.previousChess, ctx);
-  if (data.wordSearch != null) return _renderWordSearch(data.wordSearch!, ctx);
-  if (data.maze != null) return _renderMaze(data.maze!, ctx);
+  final games = [
+    if (data.chess != null) _renderChess(data.chess!, data.previousChess, ctx),
+    if (data.wordSearch != null) _renderWordSearch(data.wordSearch!, ctx),
+    if (data.maze != null) _renderMaze(data.maze!, ctx),
+    if (data.sudoku != null) _renderSudoku(data, ctx),
+  ].where((v) => v.isNotEmpty).toList();
+  if (games.length <= 1) return games.firstOrNull ?? const [];
+  return [stackParts([for (final g in games) g.first]), stackParts([for (final g in games) g.last])];
+}
+
+/// Parts drawn one under the other, as one.
+ReceiptPart stackParts(List<ReceiptPart> parts) {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  var y = 0;
+  for (final p in parts) {
+    canvas
+      ..save()
+      ..translate(0, y.toDouble())
+      ..drawPicture(p.picture)
+      ..restore();
+    y += p.height;
+  }
+  return ReceiptPart(recorder.endRecording(), y);
+}
+
+List<ReceiptPart> _renderSudoku(EditionData data, ReceiptContext ctx) {
   final sudoku = data.sudoku;
   if (sudoku == null) return const [];
   final s = ctx.strings;
