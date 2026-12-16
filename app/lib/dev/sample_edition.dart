@@ -77,5 +77,12 @@ EditionData withSample(EditionData d) {
     agendaDetails: d.agendaDetails,
     calendarMarks: d.calendarMarks,
     newsTitlesOnly: d.newsTitlesOnly,
+    reader: d.reader,
+    motto: d.motto,
+    earLeft: d.earLeft,
+    earRight: d.earRight,
+    logo: d.logo,
+    headlineOrder: d.headlineOrder,
+    customHeadline: d.customHeadline,
   );
 }

@@ -1,6 +1,8 @@
 import 'package:chronicles_sources/chronicles_sources.dart' show MailRules, StockPick;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../receipt/template.dart';
+
 import '../storage/local_store.dart';
 
 /// A news feed added by the user (any RSS/Atom address).
@@ -82,6 +84,16 @@ class ExtrasSettings {
     this.newsPromote = const [],
     this.printCopies = 1,
     this.printShort = false,
+    this.titleFont = 'style',
+    this.bodyFont = 'style',
+    this.textSize = 'normal',
+    this.motto = '',
+    this.earLeft = 'weather',
+    this.earRight = 'number',
+    this.logo = 'none',
+    this.headlineOrder = const [],
+    this.headlineToday = '',
+    this.headlineTodayDate = '',
   });
 
   final List<CustomFeed> customFeeds;
@@ -197,6 +209,45 @@ class ExtrasSettings {
   /// The short paper: every block at its most compact, half the length.
   final bool printShort;
 
+  /// Font of the titles: `style` (the template's), `serif`, `sans`, `condensed`, `display`.
+  final String titleFont;
+
+  /// Font of the text: `style`, `serif`, `sans`.
+  final String bodyFont;
+
+  /// Text size: `small`, `normal`, `large`, `larger`.
+  final String textSize;
+
+  /// A line under the masthead; empty for none.
+  final String motto;
+
+  /// Masthead ears: `weather`, `number`, `date`, `reader`, `sun` or `none`.
+  final String earLeft;
+
+  /// See [earLeft].
+  final String earRight;
+
+  /// A small ink logo by the masthead (a MastheadLogo name), or `none`.
+  final String logo;
+
+  /// Headline topics in the reader's order (see headlineTopics); empty for the app's.
+  final List<String> headlineOrder;
+
+  /// The reader's own headline, for the day in [headlineTodayDate] only.
+  final String headlineToday;
+
+  /// `yyyy-mm-dd` of [headlineToday].
+  final String headlineTodayDate;
+
+  /// The reader's headline if it was written for [day], else null.
+  String? headlineFor(DateTime day) {
+    final iso = '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    return headlineTodayDate == iso && headlineToday.trim().isNotEmpty ? headlineToday.trim() : null;
+  }
+
+  /// The look of the paper: the chosen template with the reader's fonts and size.
+  ReceiptTemplate get paperTemplate => Templates.byId(receiptStyle).withChoices(titleFont: titleFont, bodyFont: bodyFont, textScale: ReceiptTemplate.textScales[textSize] ?? 1);
+
   MailRules get mailRules => MailRules(marked: mailMarked, flagged: mailFlagged, highPriority: mailHighPriority, senders: mailSenders);
 
   ExtrasSettings copyWith({
@@ -246,6 +297,16 @@ class ExtrasSettings {
     List<String>? newsPromote,
     int? printCopies,
     bool? printShort,
+    String? titleFont,
+    String? bodyFont,
+    String? textSize,
+    String? motto,
+    String? earLeft,
+    String? earRight,
+    String? logo,
+    List<String>? headlineOrder,
+    String? headlineToday,
+    String? headlineTodayDate,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -294,6 +355,16 @@ class ExtrasSettings {
         newsPromote: newsPromote ?? this.newsPromote,
         printCopies: printCopies ?? this.printCopies,
         printShort: printShort ?? this.printShort,
+        titleFont: titleFont ?? this.titleFont,
+        bodyFont: bodyFont ?? this.bodyFont,
+        textSize: textSize ?? this.textSize,
+        motto: motto ?? this.motto,
+        earLeft: earLeft ?? this.earLeft,
+        earRight: earRight ?? this.earRight,
+        logo: logo ?? this.logo,
+        headlineOrder: headlineOrder ?? this.headlineOrder,
+        headlineToday: headlineToday ?? this.headlineToday,
+        headlineTodayDate: headlineTodayDate ?? this.headlineTodayDate,
       );
 
   Map<String, Object?> toJson() => {
@@ -343,6 +414,16 @@ class ExtrasSettings {
         'newsPromote': newsPromote,
         'printCopies': printCopies,
         'printShort': printShort,
+        'titleFont': titleFont,
+        'bodyFont': bodyFont,
+        'textSize': textSize,
+        'motto': motto,
+        'earLeft': earLeft,
+        'earRight': earRight,
+        'logo': logo,
+        'headlineOrder': headlineOrder,
+        'headlineToday': headlineToday,
+        'headlineTodayDate': headlineTodayDate,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -397,6 +478,16 @@ class ExtrasSettings {
       newsPromote: (j['newsPromote'] as List?)?.cast<String>() ?? d.newsPromote,
       printCopies: (j['printCopies'] as int? ?? d.printCopies).clamp(1, 9),
       printShort: j['printShort'] as bool? ?? d.printShort,
+      titleFont: j['titleFont'] as String? ?? d.titleFont,
+      bodyFont: j['bodyFont'] as String? ?? d.bodyFont,
+      textSize: j['textSize'] as String? ?? d.textSize,
+      motto: j['motto'] as String? ?? d.motto,
+      earLeft: j['earLeft'] as String? ?? d.earLeft,
+      earRight: j['earRight'] as String? ?? d.earRight,
+      logo: j['logo'] as String? ?? d.logo,
+      headlineOrder: (j['headlineOrder'] as List?)?.cast<String>() ?? d.headlineOrder,
+      headlineToday: j['headlineToday'] as String? ?? d.headlineToday,
+      headlineTodayDate: j['headlineTodayDate'] as String? ?? d.headlineTodayDate,
     );
   }
 }

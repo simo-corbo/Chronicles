@@ -47,22 +47,33 @@ class PaperStyle {
 
   PaperStyle numbered(int n) => PaperStyle(template, number: n);
 
+  double get _k => template.textScale;
+
   TextStyle label([Color c = Paper.ink]) => switch (template.labelFont) {
-        Fonts.text => TextStyle(fontFamily: Fonts.text, fontSize: 11, fontWeight: FontWeight.w600, color: c),
-        Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontSize: 10.5, fontWeight: FontWeight.w700, letterSpacing: 0.3, color: c),
-        _ => TextStyle(fontFamily: Fonts.ui, fontSize: 10, letterSpacing: 1.7, fontWeight: FontWeight.w700, color: c),
+        Fonts.text => TextStyle(fontFamily: Fonts.text, fontSize: 11 * _k, fontWeight: FontWeight.w600, color: c),
+        Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontSize: 10.5 * _k, fontWeight: FontWeight.w700, letterSpacing: 0.3, color: c),
+        _ => TextStyle(fontFamily: Fonts.ui, fontSize: 10 * _k, letterSpacing: 1.7, fontWeight: FontWeight.w700, color: c),
       };
 
-  TextStyle head(double size) => switch (template.headlineFont) {
-        Fonts.label => TextStyle(fontFamily: Fonts.label, fontWeight: FontWeight.w700, fontSize: size * 1.08, height: 1.02, color: Paper.ink),
-        Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontWeight: FontWeight.w700, fontSize: size * 0.95, height: 1.15, letterSpacing: -size * 0.01, color: Paper.ink),
-        _ => Paper.head(size),
-      };
+  TextStyle head(double size) {
+    size *= _k;
+    if (template.displayTitles) return TextStyle(fontFamily: Fonts.display, fontWeight: FontWeight.w800, fontSize: size * 1.05, height: 1.08, color: Paper.ink);
+    return switch (template.headlineFont) {
+      Fonts.label => TextStyle(fontFamily: Fonts.label, fontWeight: FontWeight.w700, fontSize: size * 1.08, height: 1.02, color: Paper.ink),
+      Fonts.receipt => TextStyle(fontFamily: Fonts.ui, fontWeight: FontWeight.w700, fontSize: size * 0.95, height: 1.15, letterSpacing: -size * 0.01, color: Paper.ink),
+      _ => Paper.head(size),
+    };
+  }
 
-  TextStyle body([double size = 13]) =>
-      template.serifBody || template.bodyFont == Fonts.receipt && template.masthead == MastheadKind.gazette
-          ? Paper.body(size)
-          : (template.bodyFont == Fonts.receipt ? TextStyle(fontFamily: Fonts.ui, fontSize: size * 0.95, height: 1.4, color: Paper.ink) : Paper.body(size));
+  /// The newspaper reads in the serif on the page even though it prints in the sans,
+  /// unless the reader chose the sans.
+  TextStyle body([double size = 13]) {
+    size *= _k;
+    if (template.sansBody) return TextStyle(fontFamily: Fonts.ui, fontSize: size * 0.95, height: 1.4, color: Paper.ink);
+    return template.serifBody || template.bodyFont == Fonts.receipt && template.masthead == MastheadKind.gazette
+        ? Paper.body(size)
+        : (template.bodyFont == Fonts.receipt ? TextStyle(fontFamily: Fonts.ui, fontSize: size * 0.95, height: 1.4, color: Paper.ink) : Paper.body(size));
+  }
 }
 
 /// Section content for one block, or null when there is nothing to print today.
@@ -797,4 +808,16 @@ class MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MarkPainter old) => old.mark != mark || old.color != color;
+}
+
+/// The masthead's logo on the page, in ink.
+class LogoPainter extends CustomPainter {
+  LogoPainter(this.logo);
+  final MastheadLogo logo;
+
+  @override
+  void paint(Canvas canvas, Size size) => logo.paint(canvas, Offset.zero & size, Paper.ink);
+
+  @override
+  bool shouldRepaint(LogoPainter old) => old.logo != logo;
 }

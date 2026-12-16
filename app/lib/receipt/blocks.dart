@@ -102,8 +102,14 @@ List<ReceiptPart> _tabloidFront(EditionData data, ReceiptContext ctx) {
       ..scale(scale);
     title.paint(b.canvas, Offset.zero);
     b.canvas.restore();
+    b.y += band;
+    if (data.motto.isNotEmpty) {
+      b
+        ..gap(3)
+        ..text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
+    }
     b
-      ..y += band + 5
+      ..y += 5
       ..row(_dateLine(s, d).toUpperCase(), b.labelStyle(b.type.small, weight: 600), '${s['number']} ${_dayOfYear(d)}', b.labelStyle(b.type.small, weight: 600))
       ..gap(4)
       ..rule(3);
@@ -152,32 +158,47 @@ String _dateLine(ReceiptStrings s, DateTime d) => '${s.days[d.weekday - 1]} ${d.
 /// A daily's front page: ears either side, the Fraktur masthead, folio line, the day's
 /// headline and sub-line, and the sky of the day as a halftone cover picture.
 List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
-  final s = ctx.strings, d = data.date, w = data.weather.firstOrNull;
+  final s = ctx.strings, d = data.date;
   ReceiptPart variant({required bool headline, required bool cover}) {
     final b = ctx.builder()..gap(6);
     final m = b.type.margin, earW = 74 * b.type.width / 384;
-    // Ears: today's temperature on the left, the issue number on the right.
-    final ear = b.labelStyle(b.type.small, weight: 600, tracking: 0.08);
-    void box(double x, String top, String bottom) {
-      b.canvas.drawRect(Rect.fromLTWH(x, b.y, earW, 34), Paint()
+    // Ears as chosen (by default today's temperature and the issue number), the logo
+    // between them; with neither, the masthead comes up.
+    // The ears have fixed room: their text keeps its size, shrinking only to fit.
+    final ear = b.labelStyle(b.type.small, weight: 600, tracking: 0.08, scaled: false);
+    final earValue = ReceiptBuilder.style(Fonts.text, b.type.body, weight: 700, height: 1.15, opsz: 8);
+    TextPainter fit(String text, TextStyle style) {
+      var tp = b.measure(text, style);
+      for (var size = style.fontSize!; tp.width > earW - 6 && size > 8; size -= 0.5) {
+        tp = b.measure(text, style.copyWith(fontSize: size));
+      }
+      return tp;
+    }
+
+    void box(double x, (String, String) lines) {
+      b.canvas.drawRect(Rect.fromLTWH(x.roundToDouble(), b.y.roundToDouble(), earW.roundToDouble(), 34), Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5);
-      final t = b.measure(top, ear), u = b.measure(bottom, b.headlineStyle(b.type.body));
+      final t = fit(lines.$1, ear), u = fit(lines.$2, earValue);
       b.paintText(t, Offset(x + (earW - t.width) / 2, b.y + 3));
       b.paintText(u, Offset(x + (earW - u.width) / 2, b.y + 14));
     }
 
-    box(m, w == null ? s['morning'].split(' ').first.toUpperCase() : w.place.name.toUpperCase(), w == null ? '—' : '${w.maxTemperature}° / ${w.minTemperature}°');
-    box(b.width - m - earW, '${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}'.toUpperCase(), '${s['number']} ${_dayOfYear(d)}');
+    final left = earLines(data.earLeft, data, s), right = earLines(data.earRight, data, s), logo = MastheadLogo.byName(data.logo);
+    if (left != null) box(m, left);
+    if (right != null) box(b.width - m - earW, right);
+    if (logo != null) logo.paint(b.canvas, Rect.fromCenter(center: Offset((b.width / 2).roundToDouble(), (b.y + 17).roundToDouble()), width: 30, height: 30), const Color(0xFF000000));
     b
-      ..gap(40)
-      ..fitted(data.title, ReceiptBuilder.style(Fonts.masthead, b.type.big, height: 1.15))
+      ..gap(left != null || right != null || logo != null ? 40 : 4)
+      ..fitted(data.title, ReceiptBuilder.style(Fonts.masthead, b.type.big, height: 1.15));
+    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
+    b
       ..gap(2)
       ..rule(3)
       ..gap(2)
       ..rule()
       ..gap(5)
-      ..row(_dateLine(s, d).toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16), s['morning'].toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16))
+      ..row(_dateLine(s, d).toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16, scaled: false), s['morning'].toUpperCase(), b.labelStyle(b.type.small, tracking: 0.16, scaled: false))
       ..gap(4)
       ..rule();
     if (headline && data.headline) {
@@ -204,8 +225,9 @@ List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings, d = data.date;
   ReceiptPart variant({required bool figure}) {
     final b = ctx.builder()..gap(6);
+    b.text('${data.title} · ${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}, ${s['number']} ${_dayOfYear(d)} · ${_dateLine(s, d)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
     b
-      ..text('${data.title} · ${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}, ${s['number']} ${_dayOfYear(d)} · ${_dateLine(s, d)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center)
       ..gap(4)
       ..rule()
       ..gap(14);
@@ -234,7 +256,9 @@ List<ReceiptPart> _minimalTitle(EditionData data, ReceiptContext ctx) {
   final b = ctx.builder()..gap(6);
   b
     ..text(data.title, ReceiptBuilder.style(Fonts.receipt, b.type.headline + 4, weight: 800, height: 1.1))
-    ..gap(2)
+    ..gap(2);
+  if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), maxLines: 2);
+  b
     ..text(_dateLine(s, d), b.bodyStyle(b.type.small + 1))
     ..gap(10);
   if (data.headline) {
@@ -249,7 +273,6 @@ List<ReceiptPart> _minimalTitle(EditionData data, ReceiptContext ctx) {
   return [b.finish(bottomGap: 10)];
 }
 
-/// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
 /// The weather details asked for, for the first place: wind and humidity, UV and
 /// the hours of rain. Empty when none is asked or known.
 List<String> weatherDetailLines(EditionData data, ReceiptStrings s) {
@@ -275,6 +298,7 @@ List<String> weatherDetailLines(EditionData data, ReceiptStrings s) {
   return [if (air.isNotEmpty) air.join(' · '), if (sky.isNotEmpty) sky.join(' · ')];
 }
 
+/// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
 List<String> airAndMoonLines(EditionData data, ReceiptStrings s) {
   final air = data.air;
   final first = [

@@ -116,6 +116,31 @@ void main() {
     expect(Profiles.forDeviceName('BlueTooth Printer'), isNull);
   });
 
+  test('darkness: a density command where there is one, thicker strokes on ESC/POS', () {
+    expect(fast.header(Profiles.pm290c.withDarkness(3), 8), contains('DENSITY 15'));
+    expect(fast.header(Profiles.pm290c.withDarkness(0), 8), contains('DENSITY 6'));
+    expect(fast.header(Profiles.pm290c, 8), contains('DENSITY 10'), reason: 'normal is what the Labelnize app sends');
+    final tspl = const TsplProtocol().encode(PrintJob(MonoBitmap(384, 8)), Profiles.label58.withDarkness(2));
+    expect(String.fromCharCodes(tspl.first), contains('DENSITY 11'));
+
+    final dot = MonoBitmap(384, 4)..set(10, 1, true);
+    int ink(List<int> bytes) => bytes.fold(0, (n, b) => n + b.toRadixString(2).replaceAll('0', '').length);
+    List<int> raster(int darkness) => const EscPosProtocol().encode(PrintJob(dot), Profiles.generic58.withDarkness(darkness))[2];
+    expect(ink(raster(1)), 1);
+    expect(ink(raster(2)), 2, reason: 'one dot to the right');
+    expect(ink(raster(3)), 4, reason: 'and one below');
+    expect(Profiles.generic58.canLighten, isFalse);
+    expect(Profiles.pm290c.canLighten, isTrue);
+    expect(PrinterProfile.fromJson(Profiles.pm290c.withDarkness(2).toJson()).darkness, 2);
+    expect(PrinterProfile.fromJson(const {'id': 'x', 'name': 'x', 'widthDots': 384, 'protocol': 'escpos'}).darkness, 1);
+  });
+
+  test('a thickened stroke carries across byte boundaries', () {
+    final b = MonoBitmap(16, 1)..set(7, 0, true);
+    final t = b.thickened();
+    expect([t.get(7, 0), t.get(8, 0), t.get(9, 0)], [true, true, false]);
+  });
+
   test('the paper width survives a round trip and defaults to 58 or 80 mm', () {
     expect(PrinterProfile.fromJson(Profiles.pm290c.toJson()).paperWidthMm, 54);
     expect(Profiles.generic58.paperWidthMm, 58);

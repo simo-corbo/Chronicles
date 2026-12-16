@@ -66,14 +66,20 @@ class ReceiptBuilder {
         fontVariations: [ui.FontVariation('wght', weight), if (opsz != null) ui.FontVariation('opsz', opsz)],
       );
 
-  TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14}) => switch (template.labelFont) {
+  /// Labels grow half as much as the text with the reader's size (they share lines
+  /// with notes and must not crowd them); [scaled] false keeps them as designed,
+  /// for lines of fixed room like the masthead's.
+  TextStyle labelStyle(double size, {double weight = 500, double tracking = 0.14, bool scaled = true}) =>
+      _label(size * (scaled ? 1 + (template.textScale - 1) / 2 : 1), weight: weight, tracking: tracking);
+
+  TextStyle _label(double size, {double weight = 500, double tracking = 0.14}) => switch (template.labelFont) {
         Fonts.text => style(Fonts.text, size + 1, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15, opsz: 8),
         Fonts.receipt => style(Fonts.receipt, size, weight: weight + 100, tracking: size * tracking * 0.5, height: 1.15),
         final family => style(family, size, weight: weight, tracking: size * tracking, height: 1.1),
       };
   /// Running text never goes below 14 dots: smaller, the dot of the i fuses with the stem.
   TextStyle bodyStyle([double? size, double weight = 450]) {
-    final s = size ?? type.body, floor = 14 * type.width / 384;
+    final s = (size ?? type.body) * template.textScale, floor = 14 * type.width / 384;
     final size_ = s < floor ? floor : s;
     // The scientific style reads in a serif, like a journal; at small optical size it prints.
     return template.serifBody ? style(Fonts.text, size_ + 1, weight: weight + 50, height: 1.25, opsz: 8) : style(template.bodyFont, size_, weight: weight, height: 1.25, opsz: 14);
@@ -83,7 +89,7 @@ class ReceiptBuilder {
   /// below that Source Serif at its caption optical size, which keeps the newspaper
   /// voice with strokes the thermal head can render.
   TextStyle headlineStyle([double? size]) {
-    final s = size ?? type.headline;
+    final s = (size ?? type.headline) * template.textScale;
     return switch (template.headlineFont) {
       Fonts.receipt => style(Fonts.receipt, s, weight: 700, height: 1.15, tracking: -s * 0.01),
       Fonts.text => style(Fonts.text, s, weight: 700, height: 1.15, opsz: s.clamp(8, 30).toDouble()),
@@ -92,17 +98,28 @@ class ReceiptBuilder {
     };
   }
 
-  /// Paints text on whole dots: fractional positions blur glyph edges before the threshold.
-  void paintText(TextPainter tp, Offset at) => tp.paint(_canvas, Offset(at.dx.roundToDouble(), at.dy.roundToDouble()));
+  /// Paints text on the dot grid, the way hinting does on screens: the left edge on a
+  /// whole dot and the baseline on a whole dot, so the feet of the letters are sharp.
+  /// With whole-dot line heights ([_layout]) every line of a paragraph lands the same.
+  void paintText(TextPainter tp, Offset at) {
+    final baseline = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    tp.paint(_canvas, Offset(at.dx.roundToDouble(), (at.dy + baseline).roundToDouble() - baseline));
+  }
 
-  TextPainter _layout(String text, TextStyle s, double maxWidth, {TextAlign align = TextAlign.left, int? maxLines}) =>
-      TextPainter(
-        text: TextSpan(text: text, style: s),
-        textDirection: TextDirection.ltr,
-        textAlign: align,
-        maxLines: maxLines,
-        ellipsis: maxLines == null ? null : '…',
-      )..layout(maxWidth: maxWidth);
+  /// Lays out [text] with every line a whole number of dots tall, so the lines of a
+  /// paragraph fall on the same phase of the dot grid and print alike.
+  TextPainter _layout(String text, TextStyle s, double maxWidth, {TextAlign align = TextAlign.left, int? maxLines}) {
+    final size = s.fontSize ?? 14, line = (size * (s.height ?? 1.2)).roundToDouble();
+    final style = s.copyWith(height: line / size);
+    return TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textAlign: align,
+      maxLines: maxLines,
+      ellipsis: maxLines == null ? null : '…',
+      strutStyle: StrutStyle(fontFamily: s.fontFamily, fontSize: size, height: line / size, forceStrutHeight: true, leading: 0),
+    )..layout(maxWidth: maxWidth);
+  }
 
   /// Lays out a single line without painting it, for custom compositions.
   TextPainter measure(String text, TextStyle s) => _layout(text, s, double.infinity);
@@ -230,7 +247,8 @@ class ReceiptBuilder {
 
   /// An empty square, for reminders and lists.
   void checkbox(double x, double top, double size) {
-    _canvas.drawRect(Rect.fromLTWH(x, top, size, size), Paint()
+    // On whole dots, so the 2-dot border prints as two full rows and columns.
+    _canvas.drawRect(Rect.fromLTWH(x.roundToDouble(), top.roundToDouble(), size.roundToDouble(), size.roundToDouble()), Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..color = _ink);
@@ -241,7 +259,8 @@ class ReceiptBuilder {
   double qrAt(String data, double top, {double module = 2, bool centered = false}) {
     final qr = QrImage(QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.L));
     final size = qr.moduleCount * module;
-    final x = centered ? ((width - size) / 2).roundToDouble() : width - type.margin - size;
+    final x = centered ? ((width - size) / 2).roundToDouble() : (width - type.margin - size).roundToDouble();
+    top = top.roundToDouble();
     final paint = Paint()..color = _ink;
     for (var r = 0; r < qr.moduleCount; r++) {
       for (var c = 0; c < qr.moduleCount; c++) {

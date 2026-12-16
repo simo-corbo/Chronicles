@@ -14,6 +14,19 @@ class Headline {
 
 Headline buildHeadline(EditionData d, ReceiptStrings s) => s.code == 'it' ? _Italian(d, s).build() : _English(d, s).build();
 
+/// What the headline can be about, in the order the app tries them unless the reader
+/// sets another: a countdown ending today, birthdays, severe weather, a strike, the
+/// agenda, the weather.
+const headlineTopics = ['countdown', 'birthday', 'severeWeather', 'strike', 'agenda', 'weather'];
+
+/// [order] with any topic it lacks added at the end, unknown ones dropped.
+List<String> completeTopics(List<String> order) => [
+      for (final t in order)
+        if (headlineTopics.contains(t)) t,
+      for (final t in headlineTopics)
+        if (!order.contains(t)) t,
+    ];
+
 abstract class _Writer {
   _Writer(this.d, this.s);
   final EditionData d;
@@ -41,7 +54,22 @@ abstract class _Writer {
     return null;
   }
 
-  Headline build();
+  /// A title about [topic], with whether it used the agenda or the weather, or null
+  /// when today has nothing on it.
+  (String, bool, bool)? title(String topic);
+  String fallback();
+  String dek({required bool usedAgenda, required bool usedWeather});
+
+  /// The reader's own title for today, or the first topic in their order that has
+  /// something to say; the sub-line says the rest.
+  Headline build() {
+    final own = d.customHeadline?.trim() ?? '';
+    if (own.isNotEmpty) return Headline(own, dek(usedAgenda: false, usedWeather: false));
+    for (final topic in completeTopics(d.headlineOrder)) {
+      if (title(topic) case (final t, final agenda, final weather)) return Headline(t, dek(usedAgenda: agenda, usedWeather: weather));
+    }
+    return Headline(fallback(), dek(usedAgenda: false, usedWeather: false));
+  }
 }
 
 class _Italian extends _Writer {
@@ -82,32 +110,39 @@ class _Italian extends _Writer {
   }
 
   @override
-  Headline build() {
+  (String, bool, bool)? title(String topic) {
     final x = w, place = x?.place.name ?? '';
     final zero = d.countdowns.where((c) => c.$2 == 0).map((c) => c.$1).firstOrNull;
     final strike = strikeSoon;
-    final (String title, bool usedAgenda, bool usedWeather) = switch (true) {
-      _ when zero != null => ('Oggi è il giorno: ${zero.toLowerCase()}', false, false),
-      _ when d.birthdays.isNotEmpty => ('Buon compleanno, ${names(d.birthdays.take(3).toList())}', false, false),
-      _ when snow => ('Neve su $place', false, true),
-      _ when storm => ('Temporali su $place', false, true),
-      _ when heavyRain => ('Pioggia forte su $place', false, true),
-      _ when x != null && x.minTemperature <= -2 => ('Gelo a $place, minima ${x.minTemperature}°', false, true),
-      _ when x != null && x.maxTemperature >= 32 => ('Caldo a $place, ${x.maxTemperature}\u00A0gradi', false, true),
-      _ when strike != null => ('Sciopero ${strikeWhat(strike)} ${when(strike.start)}'.replaceAll('  ', ' '), false, false),
-      _ when d.events.length >= 4 => ('Giornata piena: ${n(d.events.length)} impegni', true, false),
-      _ when timed.isNotEmpty => ('${_Writer.cap(timed.first.title)} alle ${_Writer.hm(timed.first.start)}', true, false),
-      _ when rain => ('Pioggia su $place', false, true),
-      _ when fog => ('Nebbia su $place', false, true),
-      _ when clear && x != null => ('Sole su $place, ${x.maxTemperature}\u00A0gradi', false, true),
-      _ when x != null => ('${s.weatherName(x.code)} a $place, ${x.maxTemperature}\u00A0gradi', false, true),
-      _ => ('Buongiorno', false, false),
+    return switch (topic) {
+      'countdown' when zero != null => ('Oggi è il giorno: ${zero.toLowerCase()}', false, false),
+      'birthday' when d.birthdays.isNotEmpty => ('Buon compleanno, ${names(d.birthdays.take(3).toList())}', false, false),
+      'severeWeather' when snow => ('Neve su $place', false, true),
+      'severeWeather' when storm => ('Temporali su $place', false, true),
+      'severeWeather' when heavyRain => ('Pioggia forte su $place', false, true),
+      'severeWeather' when x != null && x.minTemperature <= -2 => ('Gelo a $place, minima ${x.minTemperature}°', false, true),
+      'severeWeather' when x != null && x.maxTemperature >= 32 => ('Caldo a $place, ${x.maxTemperature}\u00A0gradi', false, true),
+      'strike' when strike != null => ('Sciopero ${strikeWhat(strike)} ${when(strike.start)}'.replaceAll('  ', ' '), false, false),
+      'agenda' when d.events.length >= 4 => ('Giornata piena: ${n(d.events.length)} impegni', true, false),
+      'agenda' when timed.isNotEmpty => ('${_Writer.cap(timed.first.title)} alle ${_Writer.hm(timed.first.start)}', true, false),
+      'weather' when rain => ('Pioggia su $place', false, true),
+      'weather' when fog => ('Nebbia su $place', false, true),
+      'weather' when clear && x != null => ('Sole su $place, ${x.maxTemperature}\u00A0gradi', false, true),
+      'weather' when x != null => ('${s.weatherName(x.code)} a $place, ${x.maxTemperature}\u00A0gradi', false, true),
+      _ => null,
     };
-    final dek = [
+  }
+
+  @override
+  String fallback() => 'Buongiorno';
+
+  @override
+  String dek({required bool usedAgenda, required bool usedWeather}) {
+    final x = w;
+    return [
       if (!usedAgenda) agenda() else if (d.events.length > 1) 'In tutto ${n(d.events.length)} impegni.',
       if (!usedWeather) weatherLine() else if (x != null) 'Massima ${x.maxTemperature}°, minima ${x.minTemperature}°.',
     ].where((l) => l.isNotEmpty).join(' ');
-    return Headline(title, dek);
   }
 }
 
@@ -141,31 +176,38 @@ class _English extends _Writer {
   }
 
   @override
-  Headline build() {
+  (String, bool, bool)? title(String topic) {
     final x = w, place = x?.place.name ?? '';
     final zero = d.countdowns.where((c) => c.$2 == 0).map((c) => c.$1).firstOrNull;
     final strike = strikeSoon;
-    final (String title, bool usedAgenda, bool usedWeather) = switch (true) {
-      _ when zero != null => ('Today is the day: $zero', false, false),
-      _ when d.birthdays.isNotEmpty => ('Happy birthday, ${names(d.birthdays.take(3).toList())}', false, false),
-      _ when snow => ('Snow in $place', false, true),
-      _ when storm => ('Storms over $place', false, true),
-      _ when heavyRain => ('Heavy rain in $place', false, true),
-      _ when x != null && x.minTemperature <= -2 => ('Frost in $place, low of ${x.minTemperature}°', false, true),
-      _ when x != null && x.maxTemperature >= 32 => ('Heat in $place, ${x.maxTemperature}\u00A0degrees', false, true),
-      _ when strike != null => ('${strike.sector} strike ${when(strike.start)}', false, false),
-      _ when d.events.length >= 4 => ('A full day: ${n(d.events.length)} events', true, false),
-      _ when timed.isNotEmpty => ('${_Writer.cap(timed.first.title)} at ${_Writer.hm(timed.first.start)}', true, false),
-      _ when rain => ('Rain in $place', false, true),
-      _ when fog => ('Fog in $place', false, true),
-      _ when clear && x != null => ('Sunshine in $place, ${x.maxTemperature}\u00A0degrees', false, true),
-      _ when x != null => ('${s.weatherName(x.code)} in $place, ${x.maxTemperature}\u00A0degrees', false, true),
-      _ => ('Good morning', false, false),
+    return switch (topic) {
+      'countdown' when zero != null => ('Today is the day: $zero', false, false),
+      'birthday' when d.birthdays.isNotEmpty => ('Happy birthday, ${names(d.birthdays.take(3).toList())}', false, false),
+      'severeWeather' when snow => ('Snow in $place', false, true),
+      'severeWeather' when storm => ('Storms over $place', false, true),
+      'severeWeather' when heavyRain => ('Heavy rain in $place', false, true),
+      'severeWeather' when x != null && x.minTemperature <= -2 => ('Frost in $place, low of ${x.minTemperature}°', false, true),
+      'severeWeather' when x != null && x.maxTemperature >= 32 => ('Heat in $place, ${x.maxTemperature}\u00A0degrees', false, true),
+      'strike' when strike != null => ('${strike.sector} strike ${when(strike.start)}', false, false),
+      'agenda' when d.events.length >= 4 => ('A full day: ${n(d.events.length)} events', true, false),
+      'agenda' when timed.isNotEmpty => ('${_Writer.cap(timed.first.title)} at ${_Writer.hm(timed.first.start)}', true, false),
+      'weather' when rain => ('Rain in $place', false, true),
+      'weather' when fog => ('Fog in $place', false, true),
+      'weather' when clear && x != null => ('Sunshine in $place, ${x.maxTemperature}\u00A0degrees', false, true),
+      'weather' when x != null => ('${s.weatherName(x.code)} in $place, ${x.maxTemperature}\u00A0degrees', false, true),
+      _ => null,
     };
-    final dek = [
+  }
+
+  @override
+  String fallback() => 'Good morning';
+
+  @override
+  String dek({required bool usedAgenda, required bool usedWeather}) {
+    final x = w;
+    return [
       if (!usedAgenda) agenda() else if (d.events.length > 1) 'In all, ${n(d.events.length)} events.',
       if (!usedWeather) weatherLine() else if (x != null) 'High ${x.maxTemperature}°, low ${x.minTemperature}°.',
     ].where((l) => l.isNotEmpty).join(' ');
-    return Headline(title, dek);
   }
 }

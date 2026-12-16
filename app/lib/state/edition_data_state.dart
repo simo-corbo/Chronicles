@@ -198,6 +198,13 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     agendaDetails: extras.agendaDetails,
     calendarMarks: extras.calendarMarks,
     newsTitlesOnly: extras.newsTitlesOnly,
+    reader: settings.reader,
+    motto: extras.motto,
+    earLeft: extras.earLeft,
+    earRight: extras.earRight,
+    logo: extras.logo == 'none' ? null : extras.logo,
+    headlineOrder: extras.headlineOrder,
+    customHeadline: extras.headlineFor(day),
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       if (coverPicture != null && extras.cover == 'painting') 'Art Institute of Chicago',

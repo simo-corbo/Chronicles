@@ -868,6 +868,147 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get textSize => 'Text size';
+
+  @override
+  String get sizeSmall => 'Small';
+
+  @override
+  String get sizeNormal => 'Normal';
+
+  @override
+  String get sizeLarge => 'Large';
+
+  @override
+  String get sizeLarger => 'Larger';
+
+  @override
+  String get titleFont => 'Title font';
+
+  @override
+  String get bodyFont => 'Text font';
+
+  @override
+  String get fontStyle => 'As the style';
+
+  @override
+  String get fontSerif => 'Serif';
+
+  @override
+  String get fontSans => 'Sans';
+
+  @override
+  String get fontCondensed => 'Condensed';
+
+  @override
+  String get fontDisplay => 'Display';
+
+  @override
+  String get printDarkness => 'Print density';
+
+  @override
+  String get darknessLight => 'Light';
+
+  @override
+  String get darknessNormal => 'Normal';
+
+  @override
+  String get darknessDark => 'Dark';
+
+  @override
+  String get darknessDarkest => 'Darkest';
+
+  @override
+  String get motto => 'Motto';
+
+  @override
+  String get mottoHint =>
+      'A line under the masthead, such as “Founded in 2026”. Empty for none.';
+
+  @override
+  String get earLeft => 'Left ear';
+
+  @override
+  String get earRight => 'Right ear';
+
+  @override
+  String get earWeather => 'Weather';
+
+  @override
+  String get earNumber => 'Issue number';
+
+  @override
+  String get earDate => 'Date';
+
+  @override
+  String get earReader => 'Who it is for';
+
+  @override
+  String get earSun => 'Sunrise and sunset';
+
+  @override
+  String get earNone => 'Nothing';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get logoStar => 'Star';
+
+  @override
+  String get logoSun => 'Sun';
+
+  @override
+  String get logoMoon => 'Moon';
+
+  @override
+  String get logoHeart => 'Heart';
+
+  @override
+  String get logoDiamond => 'Diamond';
+
+  @override
+  String get logoPlus => 'Cross';
+
+  @override
+  String get logoRing => 'Ring';
+
+  @override
+  String get headlineOrder => 'Headline priorities';
+
+  @override
+  String get headlineOrderNote =>
+      'The headline is about the first item of the list that has something to say today. Drag to change the order.';
+
+  @override
+  String get headlineToday => 'Today’s headline';
+
+  @override
+  String get headlineTodayHint =>
+      'For today only; tomorrow the automatic one is back. Empty for the automatic one.';
+
+  @override
+  String get automatic => 'Automatic';
+
+  @override
+  String get topicCountdown => 'Deadlines today';
+
+  @override
+  String get topicBirthday => 'Birthdays';
+
+  @override
+  String get topicSevereWeather => 'Severe weather';
+
+  @override
+  String get topicStrike => 'Strikes';
+
+  @override
+  String get topicAgenda => 'Agenda';
+
+  @override
+  String get topicWeather => 'Weather';
+
+  @override
   String get none => 'None';
 
   @override
@@ -1368,13 +1509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optSize => 'Size';
 
   @override
-  String get sizeSmall => 'Small';
-
-  @override
   String get sizeMedium => 'Medium';
-
-  @override
-  String get sizeLarge => 'Large';
 
   @override
   String get optProblem => 'Problem';

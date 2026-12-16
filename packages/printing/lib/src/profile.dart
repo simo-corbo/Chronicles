@@ -11,6 +11,7 @@ class PrinterProfile {
     this.feedLinesAfter = 4,
     this.supportsCut = false,
     int? paperWidthMm,
+    this.darkness = 1,
   }) : paperWidthMm = paperWidthMm ?? (widthDots <= 384 ? 58 : 80);
 
   final String id;
@@ -31,6 +32,27 @@ class PrinterProfile {
   /// Width of the paper roll, wider than what is printed; 58 or 80 mm unless the model says.
   final int paperWidthMm;
 
+  /// How dark the print is: 0 light, 1 normal, 2 dark, 3 darkest. Printers with a
+  /// density command take it as such; ESC/POS ones get thicker strokes from 2 up.
+  final int darkness;
+
+  /// The same printer at another [darkness].
+  PrinterProfile withDarkness(int darkness) => PrinterProfile(
+    id: id,
+    name: name,
+    widthDots: widthDots,
+    protocol: protocol,
+    dpi: dpi,
+    bandHeight: bandHeight,
+    feedLinesAfter: feedLinesAfter,
+    supportsCut: supportsCut,
+    paperWidthMm: paperWidthMm,
+    darkness: darkness.clamp(0, 3),
+  );
+
+  /// Whether a lighter print than normal is possible (a density command).
+  bool get canLighten => protocol != 'escpos';
+
   double get dotsPerMm => dpi / 25.4;
   double get printableWidthMm => widthDots / dotsPerMm;
 
@@ -44,6 +66,7 @@ class PrinterProfile {
     'feedLinesAfter': feedLinesAfter,
     'supportsCut': supportsCut,
     'paperWidthMm': paperWidthMm,
+    'darkness': darkness,
   };
 
   factory PrinterProfile.fromJson(Map<String, Object?> json) => PrinterProfile(
@@ -56,6 +79,7 @@ class PrinterProfile {
     feedLinesAfter: json['feedLinesAfter'] as int? ?? 4,
     supportsCut: json['supportsCut'] as bool? ?? false,
     paperWidthMm: json['paperWidthMm'] as int?,
+    darkness: (json['darkness'] as int? ?? 1).clamp(0, 3),
   );
 }
 

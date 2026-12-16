@@ -871,6 +871,147 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get textSize => 'Grandezza del testo';
+
+  @override
+  String get sizeSmall => 'Piccolo';
+
+  @override
+  String get sizeNormal => 'Normale';
+
+  @override
+  String get sizeLarge => 'Grande';
+
+  @override
+  String get sizeLarger => 'Molto grande';
+
+  @override
+  String get titleFont => 'Carattere dei titoli';
+
+  @override
+  String get bodyFont => 'Carattere del testo';
+
+  @override
+  String get fontStyle => 'Come lo stile';
+
+  @override
+  String get fontSerif => 'Serif';
+
+  @override
+  String get fontSans => 'Sans';
+
+  @override
+  String get fontCondensed => 'Stretto';
+
+  @override
+  String get fontDisplay => 'Display';
+
+  @override
+  String get printDarkness => 'Densità di stampa';
+
+  @override
+  String get darknessLight => 'Chiara';
+
+  @override
+  String get darknessNormal => 'Normale';
+
+  @override
+  String get darknessDark => 'Scura';
+
+  @override
+  String get darknessDarkest => 'Molto scura';
+
+  @override
+  String get motto => 'Motto';
+
+  @override
+  String get mottoHint =>
+      'Una riga sotto la testata, per esempio «Fondato nel 2026». Vuoto per non metterla.';
+
+  @override
+  String get earLeft => 'Orecchio sinistro';
+
+  @override
+  String get earRight => 'Orecchio destro';
+
+  @override
+  String get earWeather => 'Meteo';
+
+  @override
+  String get earNumber => 'Numero del giorno';
+
+  @override
+  String get earDate => 'Data';
+
+  @override
+  String get earReader => 'Per chi è';
+
+  @override
+  String get earSun => 'Alba e tramonto';
+
+  @override
+  String get earNone => 'Niente';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get logoStar => 'Stella';
+
+  @override
+  String get logoSun => 'Sole';
+
+  @override
+  String get logoMoon => 'Luna';
+
+  @override
+  String get logoHeart => 'Cuore';
+
+  @override
+  String get logoDiamond => 'Rombo';
+
+  @override
+  String get logoPlus => 'Croce';
+
+  @override
+  String get logoRing => 'Anello';
+
+  @override
+  String get headlineOrder => 'Priorità del titolo';
+
+  @override
+  String get headlineOrderNote =>
+      'Il titolo parla della prima cosa dell’elenco che oggi ha qualcosa da dire. Trascina per cambiare l’ordine.';
+
+  @override
+  String get headlineToday => 'Titolo di oggi';
+
+  @override
+  String get headlineTodayHint =>
+      'Solo per oggi; domani torna quello automatico. Vuoto per l’automatico.';
+
+  @override
+  String get automatic => 'Automatico';
+
+  @override
+  String get topicCountdown => 'Scadenze di oggi';
+
+  @override
+  String get topicBirthday => 'Compleanni';
+
+  @override
+  String get topicSevereWeather => 'Maltempo e temperature estreme';
+
+  @override
+  String get topicStrike => 'Scioperi';
+
+  @override
+  String get topicAgenda => 'Impegni';
+
+  @override
+  String get topicWeather => 'Meteo';
+
+  @override
   String get none => 'Nessuno';
 
   @override
@@ -1373,13 +1514,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get optSize => 'Dimensione';
 
   @override
-  String get sizeSmall => 'Piccolo';
-
-  @override
   String get sizeMedium => 'Medio';
-
-  @override
-  String get sizeLarge => 'Grande';
 
   @override
   String get optProblem => 'Problema';

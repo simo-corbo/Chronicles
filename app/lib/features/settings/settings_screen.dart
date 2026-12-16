@@ -10,7 +10,7 @@ import '../../core/ui/layout.dart';
 import '../../core/ui/settings_widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../platform/device_agenda.dart';
-import '../../receipt/template.dart';
+import '../../receipt/headline.dart';
 import '../../state/accounts_state.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
@@ -24,6 +24,7 @@ import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
 import 'account_sheet.dart';
 import 'extras_sheets.dart';
+import 'headline_sheet.dart';
 import 'marks_sheet.dart';
 import 'pickers.dart';
 import 'places_sheet.dart';
@@ -344,6 +345,55 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         )
       : ListView(key: ValueKey(item), padding: padding, children: _section(item));
 
+  /// The masthead's extras, each optional: motto, ears, logo.
+  List<Widget> _mastheadRows() {
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final x = ref.read(extrasProvider.notifier);
+    final ears = [('weather', l.earWeather), ('number', l.earNumber), ('date', l.earDate), ('reader', l.earReader), ('sun', l.earSun), ('none', l.earNone)];
+    final logos = [('none', l.none), ('star', l.logoStar), ('sun', l.logoSun), ('moon', l.logoMoon), ('heart', l.logoHeart), ('diamond', l.logoDiamond), ('plus', l.logoPlus), ('ring', l.logoRing)];
+    String name(List<(String, String)> list, String v) => list.firstWhere((c) => c.$1 == v, orElse: () => list.first).$2;
+    Future<void> pick(String title, List<(String, String)> choices, String current, ExtrasSettings Function(ExtrasSettings, String) apply) async {
+      final v = await showSheet<String>(context, ChoiceSheet(title: title, choices: choices, selected: current));
+      if (v != null) x.update((e) => apply(e, v));
+    }
+
+    return [
+      SettingsRow(
+        label: l.motto,
+        value: extras.motto.isEmpty ? l.none : extras.motto,
+        onTap: () async {
+          final v = await showSheet<String>(context, TextEditSheet(title: l.motto, initial: extras.motto, hint: l.mottoHint));
+          if (v != null) x.update((e) => e.copyWith(motto: v.trim()));
+        },
+      ),
+      SettingsRow(label: l.earLeft, value: name(ears, extras.earLeft), onTap: () => pick(l.earLeft, ears, extras.earLeft, (e, v) => e.copyWith(earLeft: v))),
+      SettingsRow(label: l.earRight, value: name(ears, extras.earRight), onTap: () => pick(l.earRight, ears, extras.earRight, (e, v) => e.copyWith(earRight: v))),
+      SettingsRow(label: l.logo, value: name(logos, extras.logo), onTap: () => pick(l.logo, logos, extras.logo, (e, v) => e.copyWith(logo: v))),
+    ];
+  }
+
+  /// Text size and fonts of the paper, printed and on screen.
+  List<Widget> _lookRows() {
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final x = ref.read(extrasProvider.notifier);
+    final sizes = [('small', l.sizeSmall), ('normal', l.sizeNormal), ('large', l.sizeLarge), ('larger', l.sizeLarger)];
+    final titles = [('style', l.fontStyle), ('serif', l.fontSerif), ('sans', l.fontSans), ('condensed', l.fontCondensed), ('display', l.fontDisplay)];
+    final bodies = [('style', l.fontStyle), ('serif', l.fontSerif), ('sans', l.fontSans)];
+    String name(List<(String, String)> list, String v) => list.firstWhere((c) => c.$1 == v, orElse: () => list.first).$2;
+    Future<void> pick(String title, List<(String, String)> choices, String current, ExtrasSettings Function(ExtrasSettings, String) apply) async {
+      final v = await showSheet<String>(context, ChoiceSheet(title: title, choices: choices, selected: current));
+      if (v != null) x.update((e) => apply(e, v));
+    }
+
+    return [
+      SettingsRow(label: l.textSize, value: name(sizes, extras.textSize), onTap: () => pick(l.textSize, sizes, extras.textSize, (e, v) => e.copyWith(textSize: v))),
+      SettingsRow(label: l.titleFont, value: name(titles, extras.titleFont), onTap: () => pick(l.titleFont, titles, extras.titleFont, (e, v) => e.copyWith(titleFont: v))),
+      SettingsRow(label: l.bodyFont, value: name(bodies, extras.bodyFont), onTap: () => pick(l.bodyFont, bodies, extras.bodyFont, (e, v) => e.copyWith(bodyFont: v))),
+    ];
+  }
+
   /// The settings behind one object of the desk.
   List<Widget> _section(DeskItem item) {
     final p = ChroniclesTheme.of(context);
@@ -378,7 +428,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(width: 150, child: TemplateThumbnail(template: Templates.byId(extras.receiptStyle), height: 200)),
+                SizedBox(width: 150, child: TemplateThumbnail(template: extras.paperTemplate, height: 200)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -406,7 +456,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           value: extras.headline,
           onChanged: (v) => x.update((e) => e.copyWith(headline: v)),
         ),
+        if (extras.headline) ...[
+          SettingsRow(
+            label: l.headlineToday,
+            value: extras.headlineFor(DateTime.now()) ?? l.automatic,
+            onTap: () async {
+              final now = DateTime.now();
+              final v = await showSheet<String>(context, TextEditSheet(title: l.headlineToday, initial: extras.headlineFor(now) ?? '', hint: l.headlineTodayHint));
+              if (v == null) return;
+              final iso = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+              x.update((e) => e.copyWith(headlineToday: v.trim(), headlineTodayDate: v.trim().isEmpty ? '' : iso));
+            },
+          ),
+          SettingsRow(label: l.headlineOrder, value: headlineTopicName(l, completeTopics(extras.headlineOrder).first), onTap: () => showSheet<void>(context, const HeadlineOrderSheet())),
+        ],
         SettingsRow(label: l.coverLabel, value: coverName(l, extras.cover), onTap: () => showSheet<void>(context, const CoverSheet())),
+        ..._lookRows(),
       ],
       DeskItem.scissors => [
         _Padded(_Note(l.layoutNote)),
@@ -447,8 +512,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           value: lang(settings.receiptLanguage),
           onTap: () => pickLanguage(l.receiptLanguage, settings.receiptLanguage, (v) => s.update((e) => e.copyWith(receiptLanguage: v))),
         ),
+        ..._mastheadRows(),
       ],
-      DeskItem.printer => [SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet()))],
+      DeskItem.printer => [
+        SettingsRow(label: l.printers, value: printers.current?.name ?? l.noPrinter, onTap: () => showSheet<void>(context, const PrintersSheet())),
+        // How dark the printer in use prints: a density command where it has one,
+        // thicker strokes on ESC/POS printers (which cannot print lighter).
+        if (printers.current case final current? when current.kind.thermal)
+          SettingsRow(
+            label: l.printDarkness,
+            value: [l.darknessLight, l.darknessNormal, l.darknessDark, l.darknessDarkest][current.profile.darkness],
+            onTap: () async {
+              final v = await showSheet<int>(
+                context,
+                ChoiceSheet(
+                  title: l.printDarkness,
+                  choices: [
+                    if (current.profile.canLighten) (0, l.darknessLight),
+                    (1, l.darknessNormal),
+                    (2, l.darknessDark),
+                    (3, l.darknessDarkest),
+                  ],
+                  selected: current.profile.darkness,
+                ),
+              );
+              if (v != null) ref.read(printersProvider.notifier).setDarkness(printers.selected!, v);
+            },
+          ),
+      ],
       DeskItem.window => [
         SettingsRow(label: l.places, value: settings.places.map((e) => e.name).join(', '), onTap: () => showSheet<void>(context, const PlacesSheet())),
         SwitchRow(

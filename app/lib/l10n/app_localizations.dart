@@ -1664,6 +1664,282 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{1 copia} other{{n} copie}}'**
   String copiesCount(int n);
 
+  /// No description provided for @textSize.
+  ///
+  /// In it, this message translates to:
+  /// **'Grandezza del testo'**
+  String get textSize;
+
+  /// No description provided for @sizeSmall.
+  ///
+  /// In it, this message translates to:
+  /// **'Piccolo'**
+  String get sizeSmall;
+
+  /// No description provided for @sizeNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Normale'**
+  String get sizeNormal;
+
+  /// No description provided for @sizeLarge.
+  ///
+  /// In it, this message translates to:
+  /// **'Grande'**
+  String get sizeLarge;
+
+  /// No description provided for @sizeLarger.
+  ///
+  /// In it, this message translates to:
+  /// **'Molto grande'**
+  String get sizeLarger;
+
+  /// No description provided for @titleFont.
+  ///
+  /// In it, this message translates to:
+  /// **'Carattere dei titoli'**
+  String get titleFont;
+
+  /// No description provided for @bodyFont.
+  ///
+  /// In it, this message translates to:
+  /// **'Carattere del testo'**
+  String get bodyFont;
+
+  /// No description provided for @fontStyle.
+  ///
+  /// In it, this message translates to:
+  /// **'Come lo stile'**
+  String get fontStyle;
+
+  /// No description provided for @fontSerif.
+  ///
+  /// In it, this message translates to:
+  /// **'Serif'**
+  String get fontSerif;
+
+  /// No description provided for @fontSans.
+  ///
+  /// In it, this message translates to:
+  /// **'Sans'**
+  String get fontSans;
+
+  /// No description provided for @fontCondensed.
+  ///
+  /// In it, this message translates to:
+  /// **'Stretto'**
+  String get fontCondensed;
+
+  /// No description provided for @fontDisplay.
+  ///
+  /// In it, this message translates to:
+  /// **'Display'**
+  String get fontDisplay;
+
+  /// No description provided for @printDarkness.
+  ///
+  /// In it, this message translates to:
+  /// **'Densità di stampa'**
+  String get printDarkness;
+
+  /// No description provided for @darknessLight.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiara'**
+  String get darknessLight;
+
+  /// No description provided for @darknessNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Normale'**
+  String get darknessNormal;
+
+  /// No description provided for @darknessDark.
+  ///
+  /// In it, this message translates to:
+  /// **'Scura'**
+  String get darknessDark;
+
+  /// No description provided for @darknessDarkest.
+  ///
+  /// In it, this message translates to:
+  /// **'Molto scura'**
+  String get darknessDarkest;
+
+  /// No description provided for @motto.
+  ///
+  /// In it, this message translates to:
+  /// **'Motto'**
+  String get motto;
+
+  /// No description provided for @mottoHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Una riga sotto la testata, per esempio «Fondato nel 2026». Vuoto per non metterla.'**
+  String get mottoHint;
+
+  /// No description provided for @earLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Orecchio sinistro'**
+  String get earLeft;
+
+  /// No description provided for @earRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Orecchio destro'**
+  String get earRight;
+
+  /// No description provided for @earWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo'**
+  String get earWeather;
+
+  /// No description provided for @earNumber.
+  ///
+  /// In it, this message translates to:
+  /// **'Numero del giorno'**
+  String get earNumber;
+
+  /// No description provided for @earDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get earDate;
+
+  /// No description provided for @earReader.
+  ///
+  /// In it, this message translates to:
+  /// **'Per chi è'**
+  String get earReader;
+
+  /// No description provided for @earSun.
+  ///
+  /// In it, this message translates to:
+  /// **'Alba e tramonto'**
+  String get earSun;
+
+  /// No description provided for @earNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente'**
+  String get earNone;
+
+  /// No description provided for @logo.
+  ///
+  /// In it, this message translates to:
+  /// **'Logo'**
+  String get logo;
+
+  /// No description provided for @logoStar.
+  ///
+  /// In it, this message translates to:
+  /// **'Stella'**
+  String get logoStar;
+
+  /// No description provided for @logoSun.
+  ///
+  /// In it, this message translates to:
+  /// **'Sole'**
+  String get logoSun;
+
+  /// No description provided for @logoMoon.
+  ///
+  /// In it, this message translates to:
+  /// **'Luna'**
+  String get logoMoon;
+
+  /// No description provided for @logoHeart.
+  ///
+  /// In it, this message translates to:
+  /// **'Cuore'**
+  String get logoHeart;
+
+  /// No description provided for @logoDiamond.
+  ///
+  /// In it, this message translates to:
+  /// **'Rombo'**
+  String get logoDiamond;
+
+  /// No description provided for @logoPlus.
+  ///
+  /// In it, this message translates to:
+  /// **'Croce'**
+  String get logoPlus;
+
+  /// No description provided for @logoRing.
+  ///
+  /// In it, this message translates to:
+  /// **'Anello'**
+  String get logoRing;
+
+  /// No description provided for @headlineOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Priorità del titolo'**
+  String get headlineOrder;
+
+  /// No description provided for @headlineOrderNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Il titolo parla della prima cosa dell’elenco che oggi ha qualcosa da dire. Trascina per cambiare l’ordine.'**
+  String get headlineOrderNote;
+
+  /// No description provided for @headlineToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Titolo di oggi'**
+  String get headlineToday;
+
+  /// No description provided for @headlineTodayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo per oggi; domani torna quello automatico. Vuoto per l’automatico.'**
+  String get headlineTodayHint;
+
+  /// No description provided for @automatic.
+  ///
+  /// In it, this message translates to:
+  /// **'Automatico'**
+  String get automatic;
+
+  /// No description provided for @topicCountdown.
+  ///
+  /// In it, this message translates to:
+  /// **'Scadenze di oggi'**
+  String get topicCountdown;
+
+  /// No description provided for @topicBirthday.
+  ///
+  /// In it, this message translates to:
+  /// **'Compleanni'**
+  String get topicBirthday;
+
+  /// No description provided for @topicSevereWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Maltempo e temperature estreme'**
+  String get topicSevereWeather;
+
+  /// No description provided for @topicStrike.
+  ///
+  /// In it, this message translates to:
+  /// **'Scioperi'**
+  String get topicStrike;
+
+  /// No description provided for @topicAgenda.
+  ///
+  /// In it, this message translates to:
+  /// **'Impegni'**
+  String get topicAgenda;
+
+  /// No description provided for @topicWeather.
+  ///
+  /// In it, this message translates to:
+  /// **'Meteo'**
+  String get topicWeather;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:
@@ -2582,23 +2858,11 @@ abstract class AppLocalizations {
   /// **'Dimensione'**
   String get optSize;
 
-  /// No description provided for @sizeSmall.
-  ///
-  /// In it, this message translates to:
-  /// **'Piccolo'**
-  String get sizeSmall;
-
   /// No description provided for @sizeMedium.
   ///
   /// In it, this message translates to:
   /// **'Medio'**
   String get sizeMedium;
-
-  /// No description provided for @sizeLarge.
-  ///
-  /// In it, this message translates to:
-  /// **'Grande'**
-  String get sizeLarge;
 
   /// No description provided for @optProblem.
   ///

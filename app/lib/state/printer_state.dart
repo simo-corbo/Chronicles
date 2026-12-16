@@ -110,6 +110,14 @@ class PrintersNotifier extends Notifier<PrintersState> {
   void add(PrinterSetup printer) => _save(PrintersState(printers: [...state.printers, printer], selected: state.printers.length));
   void select(int index) => _save(PrintersState(printers: state.printers, selected: index));
 
+  /// How dark printer [index] prints, 0 (light) to 3 (darkest); kept with it.
+  void setDarkness(int index, int darkness) => _save(PrintersState(
+        printers: [
+          for (final (i, p) in state.printers.indexed) i == index ? PrinterSetup(name: p.name, profile: p.profile.withDarkness(darkness), address: p.address, kind: p.kind) : p,
+        ],
+        selected: state.selected,
+      ));
+
   void setKind(int index, PrinterKind kind) => _save(PrintersState(printers: [for (final (i, p) in state.printers.indexed) i == index ? p.withKind(kind) : p], selected: state.selected));
 
   void remove(int index) {

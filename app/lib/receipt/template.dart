@@ -45,6 +45,9 @@ class ReceiptTemplate {
     this.serifBody = false,
     this.uppercaseHeadline = false,
     this.cover = true,
+    this.sansBody = false,
+    this.displayTitles = false,
+    this.textScale = 1,
   });
 
   final String id;
@@ -61,6 +64,48 @@ class ReceiptTemplate {
 
   /// The day's sky as a halftone picture under the headline.
   final bool cover;
+
+  /// Running text in the sans everywhere, the page included (chosen by the reader).
+  final bool sansBody;
+
+  /// Titles in the display serif on the page too (the reader's choice; the page
+  /// otherwise sets them in the text serif).
+  final bool displayTitles;
+
+  /// Text size relative to the template's own (the reader's choice).
+  final double textScale;
+
+  /// This template with the reader's choices: the font of the titles (`style` keeps
+  /// the template's; `serif`, `sans`, `condensed`, `display`), the font of the text
+  /// (`style`, `serif`, `sans`) and the size of the text.
+  ReceiptTemplate withChoices({String titleFont = 'style', String bodyFont = 'style', double textScale = 1}) => ReceiptTemplate(
+        id: id,
+        masthead: masthead,
+        section: section,
+        mastheadFont: mastheadFont,
+        headlineFont: switch (titleFont) {
+          'serif' => Fonts.text,
+          'sans' => Fonts.receipt,
+          'condensed' => Fonts.label,
+          'display' => Fonts.display,
+          _ => headlineFont,
+        },
+        bodyFont: bodyFont == 'style' ? this.bodyFont : Fonts.receipt,
+        labelFont: labelFont,
+        serifBody: switch (bodyFont) {
+          'serif' => true,
+          'sans' => false,
+          _ => serifBody,
+        },
+        sansBody: bodyFont == 'sans',
+        displayTitles: titleFont == 'display',
+        uppercaseHeadline: uppercaseHeadline,
+        cover: cover,
+        textScale: textScale,
+      );
+
+  /// Text sizes the reader can pick, by name.
+  static const textScales = {'small': 0.9, 'normal': 1.0, 'large': 1.15, 'larger': 1.3};
 
   Map<String, Object?> toJson() => {
         'id': id,

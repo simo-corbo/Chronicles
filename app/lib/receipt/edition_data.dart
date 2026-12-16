@@ -52,7 +52,33 @@ class EditionData {
     this.agendaDetails = true,
     this.calendarMarks = const {},
     this.newsTitlesOnly = false,
+    this.reader = '',
+    this.motto = '',
+    this.earLeft = 'weather',
+    this.earRight = 'number',
+    this.logo,
+    this.headlineOrder = const [],
+    this.customHeadline,
   });
+
+  /// The order in which headline topics are tried (see headlineTopics); empty for the default.
+  final List<String> headlineOrder;
+
+  /// The reader's own headline for today, if they wrote one.
+  final String? customHeadline;
+
+  /// Who the paper is for (the masthead's ear can say so).
+  final String reader;
+
+  /// A line under the masthead, or empty.
+  final String motto;
+
+  /// What the masthead's ears say: `weather`, `number`, `date`, `reader`, `sun` or `none`.
+  final String earLeft;
+  final String earRight;
+
+  /// A [MastheadLogo] name, or null for none.
+  final String? logo;
 
   /// Weather details printed under the forecast.
   final bool weatherWind;
@@ -176,6 +202,7 @@ class ReceiptStrings {
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'ear.sun': 'Sole', 'ear.for': 'Per',
       'wind': 'Vento', 'gusts': 'raffiche', 'humidity': 'Umidità', 'uv': 'UV', 'uv.low': 'basso', 'uv.moderate': 'moderato', 'uv.high': 'alto',
       'uv.veryHigh': 'molto alto', 'uv.extreme': 'estremo', 'rainHours': 'Pioggia',
       'air': 'Aria', 'aqi.good': 'buona', 'aqi.fair': 'discreta', 'aqi.moderate': 'mediocre', 'aqi.poor': 'scadente', 'aqi.veryPoor': 'pessima',
@@ -207,6 +234,7 @@ class ReceiptStrings {
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'ear.sun': 'Sun', 'ear.for': 'For',
       'wind': 'Wind', 'gusts': 'gusts', 'humidity': 'Humidity', 'uv': 'UV', 'uv.low': 'low', 'uv.moderate': 'moderate', 'uv.high': 'high',
       'uv.veryHigh': 'very high', 'uv.extreme': 'extreme', 'rainHours': 'Rain',
       'air': 'Air', 'aqi.good': 'good', 'aqi.fair': 'fair', 'aqi.moderate': 'moderate', 'aqi.poor': 'poor', 'aqi.veryPoor': 'very poor',
@@ -227,4 +255,30 @@ class ReceiptStrings {
       77: 'Snow grains', 80: 'Showers', 85: 'Snow showers', 95: 'Thunderstorm',
     },
   );
+}
+
+/// What a masthead ear says, top line and bottom line, or null for none: the weather,
+/// the issue number, the date, the reader, sunrise and sunset.
+(String, String)? earLines(String kind, EditionData d, ReceiptStrings s) {
+  final w = d.weather.firstOrNull, day = d.date;
+  final number = day.difference(DateTime(day.year)).inDays + 1;
+  return switch (kind) {
+    'weather' => w == null ? null : (w.place.name.toUpperCase(), '${w.maxTemperature}° / ${w.minTemperature}°'),
+    'number' => ('${s['year']} ${_roman((day.year - 2025).clamp(1, 39))}'.toUpperCase(), '${s['number']} $number'),
+    'date' => (s.days[day.weekday - 1].toUpperCase(), '${day.day} ${s.months[day.month - 1]}'),
+    'reader' => d.reader.isEmpty ? null : (s['ear.for'].toUpperCase(), d.reader),
+    'sun' => w == null ? null : (s['ear.sun'].toUpperCase(), '${w.sunrise} · ${w.sunset}'),
+    _ => null,
+  };
+}
+
+String _roman(int n) {
+  const values = [10, 9, 5, 4, 1], symbols = ['X', 'IX', 'V', 'IV', 'I'];
+  final out = StringBuffer();
+  for (var i = 0; i < values.length; i++) {
+    for (; n >= values[i]; n -= values[i]) {
+      out.write(symbols[i]);
+    }
+  }
+  return out.toString();
 }

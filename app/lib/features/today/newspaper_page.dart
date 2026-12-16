@@ -6,11 +6,11 @@ import '../../core/theme/tokens.dart';
 import '../../core/ui/halftone.dart';
 import '../../receipt/edition_data.dart';
 import '../../receipt/headline.dart';
-import '../../receipt/template.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
 import '../../state/extras_state.dart';
 import '../../state/settings_state.dart';
+import '../../receipt/marks.dart';
 import '../edition/edition_view.dart';
 
 /// Today's paper as a real newspaper page: the masthead across the top, the lead story
@@ -29,7 +29,7 @@ class NewspaperSheet extends ConsumerWidget {
     final data = ref.watch(editionDataProvider).value;
     final settings = ref.watch(editionSettingsProvider);
     final strings = ReceiptStrings.of(settings.receiptLanguage);
-    final template = Templates.byId(ref.watch(extrasProvider).receiptStyle);
+    final template = ref.watch(extrasProvider).paperTemplate;
     final blocks = [
       for (final s in ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider)))
         if (s.blockId != 'masthead' && s.blockId != 'footer') s.blockId,
@@ -39,7 +39,6 @@ class NewspaperSheet extends ConsumerWidget {
 
     final now = data.date;
     final headline = ref.watch(extrasProvider).headline ? buildHeadline(data, strings) : null;
-    final dayOfYear = now.difference(DateTime(now.year)).inDays + 1;
     const ink = Paper.ink, soft = Paper.soft;
     TextStyle caps(double size, [Color c = ink]) => TextStyle(fontFamily: Fonts.ui, fontSize: size, fontWeight: FontWeight.w700, letterSpacing: size * 0.16, color: c);
     TextStyle serif(double size, {FontWeight weight = FontWeight.w700, FontStyle? style, Color color = ink, double height = 1.05}) => TextStyle(
@@ -83,9 +82,13 @@ class NewspaperSheet extends ConsumerWidget {
       color: Paper.sheet,
       padding: const EdgeInsets.fromLTRB(48, 36, 48, 40),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        // Masthead between its two ears.
+        // Masthead between its two ears, as chosen; the logo above, the motto below.
+        if (MastheadLogo.byName(data.logo) case final logo?) ...[
+          Center(child: CustomPaint(size: const Size.square(34), painter: LogoPainter(logo))),
+          const SizedBox(height: 8),
+        ],
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          ear(strings['morning'].toUpperCase(), 'N° $dayOfYear · ${now.year}'),
+          if (earLines(data.earLeft, data, strings) case final e?) ear(e.$1, e.$2) else const SizedBox(width: 180),
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -95,8 +98,12 @@ class NewspaperSheet extends ConsumerWidget {
               ),
             ),
           ),
-          ear(data.weather.isEmpty ? '' : data.weather.first.place.name.toUpperCase(), data.weather.isEmpty ? '' : '${data.weather.first.minTemperature.round()}° / ${data.weather.first.maxTemperature.round()}°', right: true),
+          if (earLines(data.earRight, data, strings) case final e?) ear(e.$1, e.$2, right: true) else const SizedBox(width: 180),
         ]),
+        if (data.motto.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(data.motto, textAlign: TextAlign.center, style: serif(16, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.25)),
+        ],
         const SizedBox(height: 14),
         Container(height: 3, color: ink),
         const SizedBox(height: 3),

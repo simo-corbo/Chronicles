@@ -34,6 +34,9 @@ class LabelnizeProtocol implements ConversationalProtocol {
 
   static final status = Uint8List.fromList([0x1b, 0x21, 0x3f, 0x0d, 0x0a]);
 
+  /// DENSITY for each darkness; 10 is what the Labelnize app sends.
+  static const densities = [6, 10, 13, 15];
+
   /// The printer counts lengths at exactly 8 dots a millimetre.
   static const dotsPerMm = 8;
 
@@ -60,7 +63,7 @@ class LabelnizeProtocol implements ConversationalProtocol {
     'SIZE ${profile.paperWidthMm} mm,${(rows / dotsPerMm).ceil()} mm',
     'GAP 0,0',
     'DIRECTION 0,0',
-    'DENSITY 10',
+    'DENSITY ${densities[profile.darkness]}',
     'CLS',
     'PRINT 1,1',
     'BITMAP 0,0,${(profile.widthDots + 7) >> 3},$rows,1,',

@@ -17,6 +17,7 @@ import '../../state/extras_state.dart';
 import '../../state/paper_state.dart';
 import '../../state/print_state.dart';
 import '../../state/settings_state.dart';
+import '../../receipt/marks.dart';
 import '../edition/edition_view.dart';
 import 'newspaper.dart';
 import 'page_flip.dart';
@@ -64,7 +65,7 @@ class _NewspaperReaderState extends ConsumerState<NewspaperReader> {
     if (data == null) return DecoratedBox(decoration: _shadow(sheet));
 
     final strings = ReceiptStrings.of(settings.receiptLanguage);
-    final template = Templates.byId(extras.receiptStyle);
+    final template = extras.paperTemplate;
     final layout = ref.watch(editionLayoutProvider).printable(ref.watch(catalogueProvider));
     final pieces = _pieces(data, strings, template, [for (final s in layout) s.blockId]);
 
@@ -78,7 +79,7 @@ class _NewspaperReaderState extends ConsumerState<NewspaperReader> {
         final columns = ((contentW + gap) / (290 + gap)).floor().clamp(1, 4);
         final columnW = (contentW - gap * (columns - 1)) / columns;
 
-        final front = _FrontHead(data: data, strings: strings, title: settings.title, reader: settings.reader, headline: extras.headline, width: contentW, height: contentH);
+        final front = _FrontHead(data: data, strings: strings, title: settings.title, reader: settings.reader, headline: extras.headline, width: contentW, height: contentH, template: template);
         final running = _RunningHead(title: settings.title, date: _date(strings, data.date));
         final heights = _heights;
         final ready = heights != null && heights.length == pieces.length + 2;
@@ -314,7 +315,8 @@ List<List<List<int>>> paginate(List<double> heights, List<bool> keep, {required 
 /// The head of the front page: the masthead with the number and the weather in its
 /// ears, the date line, the headline and its dek, the picture of the day.
 class _FrontHead extends StatelessWidget {
-  const _FrontHead({required this.data, required this.strings, required this.title, required this.reader, required this.headline, required this.width, required this.height});
+  const _FrontHead({required this.data, required this.strings, required this.title, required this.reader, required this.headline, required this.width, required this.height, required this.template});
+  final ReceiptTemplate template;
   final EditionData data;
   final ReceiptStrings strings;
   final String title;
@@ -353,7 +355,7 @@ class _FrontHead extends StatelessWidget {
     final pictureH = math.min(height * (wide ? 0.34 : 0.25), width * (wide ? 0.3 : 0.56));
     final lead = <Widget>[
       if (h != null) ...[
-        Text(h.title, textAlign: wide ? TextAlign.left : TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: serif(29 * k)),
+        Text(h.title, textAlign: wide ? TextAlign.left : TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: PaperStyle(template).head(29 * k)),
         if (h.dek.isNotEmpty) ...[
           SizedBox(height: 8 * k),
           Text(
@@ -361,7 +363,7 @@ class _FrontHead extends StatelessWidget {
             textAlign: wide ? TextAlign.left : TextAlign.center,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: serif(14 * k, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.3),
+            style: serif(14 * k * template.textScale, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.3),
           ),
         ],
       ],
@@ -370,10 +372,19 @@ class _FrontHead extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (MastheadLogo.byName(data.logo) case final logo?) ...[
+          Center(child: CustomPaint(size: Size.square(22 * k), painter: LogoPainter(logo))),
+          SizedBox(height: 4 * k),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            if (wide) _ear(strings['morning'].toUpperCase(), 'N° ${now.difference(DateTime(now.year)).inDays + 1} · ${now.year}', caps, serif),
+            // The ears as chosen; on a phone there is no room for them.
+            if (wide)
+              switch (earLines(data.earLeft, data, strings)) {
+                final (String, String) e => _ear(e.$1, e.$2, caps, serif),
+                null => const SizedBox(width: 170),
+              },
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -387,9 +398,17 @@ class _FrontHead extends StatelessWidget {
                 ),
               ),
             ),
-            if (wide && weather != null) _ear(weather.place.name.toUpperCase(), '${weather.minTemperature}° / ${weather.maxTemperature}°', caps, serif, right: true),
+            if (wide)
+              switch (earLines(data.earRight, data, strings)) {
+                final (String, String) e => _ear(e.$1, e.$2, caps, serif, right: true),
+                null => const SizedBox(width: 170),
+              },
           ],
         ),
+        if (data.motto.isNotEmpty) ...[
+          SizedBox(height: 4 * k),
+          Text(data.motto, textAlign: TextAlign.center, maxLines: 2, style: serif(12.5 * k, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.25)),
+        ],
         SizedBox(height: 8 * k),
         Container(height: 2.5, color: ink),
         const SizedBox(height: 2),

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../receipt/edition_data.dart';
 import '../receipt/edition_renderer.dart';
-import '../receipt/template.dart';
 import '../receipt/quick_prints.dart';
 import '../write/draft.dart';
 import 'edition_data_state.dart';
@@ -31,7 +30,7 @@ final renderedEditionProvider = FutureProvider<RenderedEdition>((ref) async {
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(ref.watch(editionSettingsProvider).receiptLanguage),
     now: ref.watch(clockProvider)(),
-    template: Templates.byId(ref.watch(extrasProvider).receiptStyle),
+    template: ref.watch(extrasProvider).paperTemplate,
   );
 });
 
@@ -46,7 +45,7 @@ final renderedGameProvider = FutureProvider<RenderedEdition>((ref) async {
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(ref.watch(editionSettingsProvider).receiptLanguage),
     now: ref.watch(clockProvider)(),
-    template: Templates.byId(ref.watch(extrasProvider).receiptStyle),
+    template: ref.watch(extrasProvider).paperTemplate,
   );
 });
 
@@ -88,7 +87,7 @@ final renderedSingleGameProvider = FutureProvider.family<RenderedEdition, String
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(settings.receiptLanguage),
     now: ref.watch(clockProvider)(),
-    template: Templates.byId(extras.receiptStyle),
+    template: extras.paperTemplate,
   );
 });
 

@@ -16,6 +16,9 @@ class TsplProtocol implements PrinterProtocol {
   @override
   String get id => 'tspl';
 
+  /// DENSITY (0–15) for each darkness.
+  static const densities = [5, 8, 11, 14];
+
   static Uint8List _text(String s) => Uint8List.fromList(ascii.encode(s));
 
   @override
@@ -31,7 +34,7 @@ class TsplProtocol implements PrinterProtocol {
     for (var y = 0; y < image.height; y += pieceRows) {
       final rows = (image.height - y).clamp(1, pieceRows);
       final heightMm = (rows / dotsPerMm).ceil();
-      chunks.add(_text('SIZE $widthMm mm,$heightMm mm\r\nGAP 0 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\nBITMAP 0,0,${image.bytesPerRow},$rows,0,'));
+      chunks.add(_text('SIZE $widthMm mm,$heightMm mm\r\nGAP 0 mm,0 mm\r\nDIRECTION 1\r\nDENSITY ${densities[profile.darkness]}\r\nCLS\r\nBITMAP 0,0,${image.bytesPerRow},$rows,0,'));
       // In TSPL a set bit leaves the dot white: the rows go inverted.
       final data = Uint8List.fromList(image.rows(y, rows));
       for (var i = 0; i < data.length; i++) {

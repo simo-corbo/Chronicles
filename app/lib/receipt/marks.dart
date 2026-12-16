@@ -57,3 +57,48 @@ enum CalendarMark {
     }
   }
 }
+
+/// A small ink drawing beside the masthead, chosen by the reader.
+enum MastheadLogo {
+  star,
+  sun,
+  moon,
+  heart,
+  diamond,
+  plus,
+  ring;
+
+  static MastheadLogo? byName(String? name) => values.where((m) => m.name == name).firstOrNull;
+
+  void paint(Canvas canvas, Rect box, Color color) {
+    final c = box.center, r = box.shortestSide / 2;
+    final fill = Paint()..color = color;
+    switch (this) {
+      case sun:
+        canvas.drawCircle(c, r * 0.42, fill);
+        final ray = Paint()
+          ..color = color
+          ..strokeWidth = math.max(1, r * 0.14)
+          ..strokeCap = StrokeCap.round;
+        for (var i = 0; i < 12; i++) {
+          final a = i * math.pi / 6;
+          canvas.drawLine(c + Offset(math.cos(a), math.sin(a)) * r * 0.6, c + Offset(math.cos(a), math.sin(a)) * r * 0.95, ray);
+        }
+      case moon:
+        canvas.drawPath(
+          Path.combine(PathOperation.difference, Path()..addOval(Rect.fromCircle(center: c, radius: r * 0.85)), Path()..addOval(Rect.fromCircle(center: c + Offset(r * 0.38, -r * 0.2), radius: r * 0.72))),
+          fill,
+        );
+      case star:
+        CalendarMark.star.paint(canvas, box, color);
+      case heart:
+        CalendarMark.heart.paint(canvas, box, color);
+      case diamond:
+        CalendarMark.diamond.paint(canvas, box, color);
+      case plus:
+        CalendarMark.plus.paint(canvas, box, color);
+      case ring:
+        CalendarMark.ring.paint(canvas, box, color);
+    }
+  }
+}

@@ -26,7 +26,9 @@ class EscPosProtocol implements PrinterProtocol {
     if (job.image.width > profile.widthDots) {
       throw ArgumentError('image is ${job.image.width} dots wide, ${profile.id} prints ${profile.widthDots}');
     }
-    final image = job.image.padToWidth(profile.widthDots);
+    final padded = job.image.padToWidth(profile.widthDots);
+    // No density command here: darker means strokes one dot thicker.
+    final image = profile.darkness >= 2 ? padded.thickened(down: profile.darkness >= 3) : padded;
     final chunks = <Uint8List>[init];
     for (var y = 0; y < image.height; y += profile.bandHeight) {
       final rows = (image.height - y).clamp(0, profile.bandHeight);
