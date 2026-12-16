@@ -19,7 +19,7 @@ Future<RenderedEdition> renderQuickPrint({
   required DateTime now,
 }) async {
   final width = profile.widthDots;
-  if (draft.kind == DraftKind.blank) return _blank(draft.blankMm, PaperPattern.byName(draft.blankPattern), profile);
+  if (draft.kind == DraftKind.blank) return _blank(draft, profile);
   final parts = <ReceiptPart>[
     if (draft.withMasthead) _masthead(width, title, strings, now),
     switch (draft.kind) {
@@ -46,12 +46,13 @@ double feedAfterMm(PrinterProfile p) => switch (p.protocol) {
       _ => 0,
     };
 
-/// Blank paper, [mm] long once torn (the printer's own feed counts towards it), ruled
-/// with [pattern] where it is printed.
-RenderedEdition _blank(int mm, PaperPattern pattern, PrinterProfile profile) {
-  final rows = ((mm - feedAfterMm(profile)) * profile.dotsPerMm).round().clamp(0, 1 << 16);
+/// Blank paper as long as chosen once torn (the printer's own feed counts towards it),
+/// ruled where it is printed.
+RenderedEdition _blank(WriteDraft draft, PrinterProfile profile) {
+  final rows = ((draft.blankMm - feedAfterMm(profile)) * profile.dotsPerMm).round().clamp(0, 1 << 16);
   final bitmap = MonoBitmap(profile.widthDots, rows);
-  pattern.draw(BitmapPen(bitmap, profile.dotsPerMm), profile.widthDots / profile.dotsPerMm, rows / profile.dotsPerMm);
+  PaperPattern.byName(draft.blankPattern)
+      .draw(BitmapPen(bitmap, profile.dotsPerMm), profile.widthDots / profile.dotsPerMm, rows / profile.dotsPerMm, step: draft.blankStep, margin: draft.blankMargin);
   return RenderedEdition(
     bitmap: bitmap,
     reductions: const [],

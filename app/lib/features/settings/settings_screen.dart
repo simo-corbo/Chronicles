@@ -24,6 +24,7 @@ import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
 import 'account_sheet.dart';
 import 'extras_sheets.dart';
+import 'marks_sheet.dart';
 import 'pickers.dart';
 import 'places_sheet.dart';
 import 'printers_sheet.dart';
@@ -460,11 +461,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           value: extras.moon,
           onChanged: (v) => x.update((e) => e.copyWith(moon: v)),
         ),
+        SwitchRow(label: l.weatherWind, value: extras.weatherWind, onChanged: (v) => x.update((e) => e.copyWith(weatherWind: v))),
+        SwitchRow(label: l.weatherHumidity, value: extras.weatherHumidity, onChanged: (v) => x.update((e) => e.copyWith(weatherHumidity: v))),
+        SwitchRow(label: l.weatherUv, value: extras.weatherUv, onChanged: (v) => x.update((e) => e.copyWith(weatherUv: v))),
+        SwitchRow(label: l.weatherRain, value: extras.weatherRain, onChanged: (v) => x.update((e) => e.copyWith(weatherRain: v))),
+        SwitchRow(label: l.fahrenheit, value: extras.fahrenheit, onChanged: (v) => x.update((e) => e.copyWith(fahrenheit: v))),
       ],
       DeskItem.calendar => [
         for (final (reminders, label) in [(false, l.accessCalendar), (true, l.accessReminders)])
           if (access != null && (reminders ? access.reminders : access.calendar) != DeviceAccess.unsupported) _AccessRow(label: label, status: reminders ? access.reminders : access.calendar),
         SettingsRow(label: l.icsCalendars, value: ics.isEmpty ? l.icsNone : ics.map((c) => c.name).join(', '), onTap: () => showSheet<void>(context, const IcsSheet())),
+        SwitchRow(label: l.agendaDetails, value: extras.agendaDetails, onChanged: (v) => x.update((e) => e.copyWith(agendaDetails: v))),
+        SwitchRow(label: l.hideAllDay, value: extras.hideAllDay, onChanged: (v) => x.update((e) => e.copyWith(hideAllDay: v))),
+        SettingsRow(
+          label: l.calendarMarks,
+          value: extras.calendarMarks.isEmpty ? l.none : '${extras.calendarMarks.length}',
+          onTap: () => showSheet<void>(context, const CalendarMarksSheet()),
+        ),
         SettingsRow(
           label: l.reminderList,
           value: settings.reminderList,
@@ -531,6 +544,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ]),
         ),
         _Note(l.newsCountNote),
+        SwitchRow(label: l.newsTitlesOnly, value: extras.newsTitlesOnly, onChanged: (v) => x.update((e) => e.copyWith(newsTitlesOnly: v))),
+        for (final (label, words, apply) in [
+          (l.newsExclude, extras.newsExclude, (List<String> w) => x.update((e) => e.copyWith(newsExclude: w))),
+          (l.newsPromote, extras.newsPromote, (List<String> w) => x.update((e) => e.copyWith(newsPromote: w))),
+        ])
+          SettingsRow(
+            label: label,
+            value: words.isEmpty ? l.none : words.join(', '),
+            onTap: () => editText(label, words.join(', '), (v) => apply([for (final w in v.split(',')) if (w.trim().isNotEmpty) w.trim()]), hint: l.newsWordsHint, allowEmpty: true),
+          ),
         const SizedBox(height: 8),
         const OutletPicker(),
         const SizedBox(height: 8),

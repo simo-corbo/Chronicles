@@ -308,6 +308,18 @@ abstract class AppLocalizations {
   /// **'Rigatura'**
   String get blankRuling;
 
+  /// No description provided for @blankStep.
+  ///
+  /// In it, this message translates to:
+  /// **'Passo'**
+  String get blankStep;
+
+  /// No description provided for @blankMargin.
+  ///
+  /// In it, this message translates to:
+  /// **'Margine a sinistra'**
+  String get blankMargin;
+
   /// No description provided for @qr.
   ///
   /// In it, this message translates to:
@@ -1549,6 +1561,108 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'L\'indirizzo non risponde con un feed RSS.'**
   String get feedInvalid;
+
+  /// No description provided for @weatherWind.
+  ///
+  /// In it, this message translates to:
+  /// **'Vento e raffiche'**
+  String get weatherWind;
+
+  /// No description provided for @weatherHumidity.
+  ///
+  /// In it, this message translates to:
+  /// **'Umidità'**
+  String get weatherHumidity;
+
+  /// No description provided for @weatherUv.
+  ///
+  /// In it, this message translates to:
+  /// **'Indice UV'**
+  String get weatherUv;
+
+  /// No description provided for @weatherRain.
+  ///
+  /// In it, this message translates to:
+  /// **'Ore di pioggia'**
+  String get weatherRain;
+
+  /// No description provided for @fahrenheit.
+  ///
+  /// In it, this message translates to:
+  /// **'Gradi Fahrenheit (vento in mph)'**
+  String get fahrenheit;
+
+  /// No description provided for @agendaDetails.
+  ///
+  /// In it, this message translates to:
+  /// **'Luogo e orario di fine'**
+  String get agendaDetails;
+
+  /// No description provided for @hideAllDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Nascondi gli eventi di tutto il giorno'**
+  String get hideAllDay;
+
+  /// No description provided for @calendarMarks.
+  ///
+  /// In it, this message translates to:
+  /// **'Simboli dei calendari'**
+  String get calendarMarks;
+
+  /// No description provided for @calendarMarksNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Un piccolo segno prima degli impegni di ogni calendario, per riconoscerli a colpo d’occhio.'**
+  String get calendarMarksNote;
+
+  /// No description provided for @calendarMarksNone.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun calendario collegato.'**
+  String get calendarMarksNone;
+
+  /// No description provided for @newsTitlesOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo i titoli'**
+  String get newsTitlesOnly;
+
+  /// No description provided for @newsExclude.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole da evitare'**
+  String get newsExclude;
+
+  /// No description provided for @newsPromote.
+  ///
+  /// In it, this message translates to:
+  /// **'Parole in evidenza'**
+  String get newsPromote;
+
+  /// No description provided for @newsWordsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Separate da virgole. Contano nel titolo e nel sommario.'**
+  String get newsWordsHint;
+
+  /// No description provided for @paperFull.
+  ///
+  /// In it, this message translates to:
+  /// **'Completo'**
+  String get paperFull;
+
+  /// No description provided for @paperShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Corto'**
+  String get paperShort;
+
+  /// No description provided for @copiesCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{1 copia} other{{n} copie}}'**
+  String copiesCount(int n);
 
   /// No description provided for @none.
   ///

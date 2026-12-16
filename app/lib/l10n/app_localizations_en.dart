@@ -119,6 +119,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get blankRuling => 'Ruling';
 
   @override
+  String get blankStep => 'Spacing';
+
+  @override
+  String get blankMargin => 'Left margin';
+
+  @override
   String get qr => 'QR';
 
   @override
@@ -799,6 +805,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedInvalid => 'The address does not answer with an RSS feed.';
+
+  @override
+  String get weatherWind => 'Wind and gusts';
+
+  @override
+  String get weatherHumidity => 'Humidity';
+
+  @override
+  String get weatherUv => 'UV index';
+
+  @override
+  String get weatherRain => 'Hours of rain';
+
+  @override
+  String get fahrenheit => 'Fahrenheit (wind in mph)';
+
+  @override
+  String get agendaDetails => 'Place and end time';
+
+  @override
+  String get hideAllDay => 'Hide all-day events';
+
+  @override
+  String get calendarMarks => 'Calendar marks';
+
+  @override
+  String get calendarMarksNote =>
+      'A small mark before the events of each calendar, to tell them apart at a glance.';
+
+  @override
+  String get calendarMarksNone => 'No calendar linked.';
+
+  @override
+  String get newsTitlesOnly => 'Titles only';
+
+  @override
+  String get newsExclude => 'Words to avoid';
+
+  @override
+  String get newsPromote => 'Words to feature';
+
+  @override
+  String get newsWordsHint =>
+      'Separated by commas. Titles and summaries count.';
+
+  @override
+  String get paperFull => 'Full';
+
+  @override
+  String get paperShort => 'Short';
+
+  @override
+  String copiesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n copies',
+      one: '1 copy',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get none => 'None';

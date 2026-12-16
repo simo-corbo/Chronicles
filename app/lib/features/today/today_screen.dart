@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../../receipt/edition_data.dart';
 import '../../state/edition_data_state.dart';
 import '../../state/edition_state.dart';
+import '../../state/extras_state.dart';
 import '../../state/print_state.dart';
 import '../../state/paper_state.dart';
 import '../../state/printer_state.dart';
@@ -73,7 +74,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
     }
     await _tearSleeve();
     if (!mounted) return;
-    await printWithTheatre(context, ref, renderedEditionProvider);
+    await printWithTheatre(context, ref, renderedEditionProvider, copies: ref.read(extrasProvider).printCopies);
   }
 
   @override
@@ -163,6 +164,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _PrintChoices(),
+                      const SizedBox(height: 10),
                       FilledButton.icon(
                         key: const ValueKey('print-paper'),
                         style: FilledButton.styleFrom(backgroundColor: p.crimson, foregroundColor: Colors.white, minimumSize: const Size.fromHeight(60)),
@@ -189,6 +192,45 @@ class _TodayScreenState extends ConsumerState<TodayScreen> with TickerProviderSt
   }
 
   static String _roman(int n) => const ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n - 1];
+}
+
+/// How the paper is printed this time: full or short, and how many copies.
+class _PrintChoices extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ChroniclesTheme.of(context);
+    final l = AppLocalizations.of(context);
+    final extras = ref.watch(extrasProvider);
+    final x = ref.read(extrasProvider.notifier);
+    return Row(children: [
+      Expanded(
+        child: SegmentedButton<bool>(
+          key: const ValueKey('paper-version'),
+          segments: [ButtonSegment(value: false, label: Text(l.paperFull)), ButtonSegment(value: true, label: Text(l.paperShort))],
+          selected: {extras.printShort},
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+          onSelectionChanged: (v) => x.update((e) => e.copyWith(printShort: v.first)),
+        ),
+      ),
+      const SizedBox(width: 10),
+      IconButton(
+        key: const ValueKey('copies-fewer'),
+        visualDensity: VisualDensity.compact,
+        tooltip: '−1',
+        onPressed: extras.printCopies > 1 ? () => x.update((e) => e.copyWith(printCopies: e.printCopies - 1)) : null,
+        icon: const Icon(Icons.remove_rounded),
+      ),
+      Text(l.copiesCount(extras.printCopies), key: const ValueKey('copies'), style: TextStyles.body(p, size: 14).copyWith(fontWeight: FontWeight.w600)),
+      IconButton(
+        key: const ValueKey('copies-more'),
+        visualDensity: VisualDensity.compact,
+        tooltip: '+1',
+        onPressed: extras.printCopies < 9 ? () => x.update((e) => e.copyWith(printCopies: e.printCopies + 1)) : null,
+        icon: const Icon(Icons.add_rounded),
+      ),
+    ]);
+  }
 }
 
 /// Printer status: a dot and the name; opens the printers.

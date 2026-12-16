@@ -19,6 +19,7 @@ void main() {
             'precipitation_probability': [for (var h = 0; h < 24; h++) h >= 13 && h < 16 ? 80 : (h == 18 ? 70 : 10)],
             'weather_code': [for (var h = 0; h < 24; h++) h >= 13 && h < 16 ? 61 : 3],
             'is_day': [for (var h = 0; h < 24; h++) h >= 8 && h < 17 ? 1 : 0],
+            'relative_humidity_2m': [for (var h = 0; h < 24; h++) h < 12 ? 80 : 60],
           },
           'daily': {
             'weather_code': [61],
@@ -27,6 +28,7 @@ void main() {
             'sunrise': ['2026-11-29T07:41'],
             'sunset': ['2026-11-29T16:41'],
             'wind_gusts_10m_max': [32.4],
+            'wind_speed_10m_max': [14.6],
             'precipitation_probability_max': [80],
             'uv_index_max': [1.2],
           },
@@ -44,6 +46,26 @@ void main() {
       expect(w.rainWindows, [(13, 19)], reason: '13-16 and 18-19 are merged');
       expect(w.feelsLikeMin, 3);
       expect(w.gustsMax, 32);
+      expect(w.windMax, 15);
+      expect(w.humidity, inInclusiveRange(60, 80), reason: 'the mean over the day parts');
+      expect(w.fahrenheit, isFalse);
+    });
+
+    test('asks for °F and mph when wanted; older answers without wind or humidity still read', () async {
+      late Uri asked;
+      final bare = forecast();
+      (bare['hourly']! as Map).remove('relative_humidity_2m');
+      (bare['daily']! as Map).remove('wind_speed_10m_max');
+      final client = MockClient((req) async {
+        asked = req.url;
+        return jsonResponse(bare);
+      });
+      final w = await OpenMeteoWeather(client).day(const Place('Milano', 45.4642, 9.19), DateTime(2026, 11, 29), fahrenheit: true);
+      expect(asked.queryParameters['temperature_unit'], 'fahrenheit');
+      expect(asked.queryParameters['wind_speed_unit'], 'mph');
+      expect(w.fahrenheit, isTrue);
+      expect(w.windMax, isNull);
+      expect(w.humidity, isNull);
     });
 
     test('rounds coordinates before they leave the phone', () async {

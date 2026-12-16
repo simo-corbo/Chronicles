@@ -269,7 +269,8 @@ List<_Piece> _pieces(EditionData data, ReceiptStrings strings, ReceiptTemplate t
 /// page, each filled before the next, [first] tall on the front page (under its head)
 /// and [rest] on the others. A piece that must stay with the next one moves on with
 /// it, and when even a fresh column cannot hold both they stay together all the same
-/// (the second is then drawn smaller). Returns, for every page, the pieces of each of
+/// (the second is then drawn smaller). Only what is taller than a whole page is drawn
+/// smaller; what just does not fit under the front page's head goes to the next. Returns, for every page, the pieces of each of
 /// its columns.
 List<List<List<int>>> paginate(List<double> heights, List<bool> keep, {required double first, required double rest, required int columns}) {
   final pages = <List<List<int>>>[];
@@ -296,6 +297,11 @@ List<List<List<int>>> paginate(List<double> heights, List<bool> keep, {required 
   for (var i = 0; i < heights.length; i++) {
     final need = heights[i] + (keep[i] && i + 1 < heights.length ? heights[i + 1] : 0);
     if (!glued && y > 0 && y + need > room + 0.5) nextColumn();
+    // Too tall for what the front page leaves under its head, but not for a whole
+    // page: it goes on, rather than being drawn smaller.
+    while (!glued && y == 0 && need > room + 0.5 && room < rest && need <= rest + 0.5) {
+      nextColumn();
+    }
     // A title at the top of a column takes its first line with it, whatever its size.
     glued = keep[i] && y == 0;
     page.last.add(i);

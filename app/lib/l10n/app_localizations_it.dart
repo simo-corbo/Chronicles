@@ -119,6 +119,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get blankRuling => 'Rigatura';
 
   @override
+  String get blankStep => 'Passo';
+
+  @override
+  String get blankMargin => 'Margine a sinistra';
+
+  @override
   String get qr => 'QR';
 
   @override
@@ -802,6 +808,67 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get feedInvalid => 'L\'indirizzo non risponde con un feed RSS.';
+
+  @override
+  String get weatherWind => 'Vento e raffiche';
+
+  @override
+  String get weatherHumidity => 'Umidità';
+
+  @override
+  String get weatherUv => 'Indice UV';
+
+  @override
+  String get weatherRain => 'Ore di pioggia';
+
+  @override
+  String get fahrenheit => 'Gradi Fahrenheit (vento in mph)';
+
+  @override
+  String get agendaDetails => 'Luogo e orario di fine';
+
+  @override
+  String get hideAllDay => 'Nascondi gli eventi di tutto il giorno';
+
+  @override
+  String get calendarMarks => 'Simboli dei calendari';
+
+  @override
+  String get calendarMarksNote =>
+      'Un piccolo segno prima degli impegni di ogni calendario, per riconoscerli a colpo d’occhio.';
+
+  @override
+  String get calendarMarksNone => 'Nessun calendario collegato.';
+
+  @override
+  String get newsTitlesOnly => 'Solo i titoli';
+
+  @override
+  String get newsExclude => 'Parole da evitare';
+
+  @override
+  String get newsPromote => 'Parole in evidenza';
+
+  @override
+  String get newsWordsHint =>
+      'Separate da virgole. Contano nel titolo e nel sommario.';
+
+  @override
+  String get paperFull => 'Completo';
+
+  @override
+  String get paperShort => 'Corto';
+
+  @override
+  String copiesCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n copie',
+      one: '1 copia',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get none => 'Nessuno';

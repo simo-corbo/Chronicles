@@ -49,6 +49,9 @@ class DayWeather {
     this.feelsLikeMin,
     this.uvMax,
     this.gustsMax,
+    this.windMax,
+    this.humidity,
+    this.fahrenheit = false,
   });
 
   final Place place;
@@ -67,10 +70,20 @@ class DayWeather {
   final int? feelsLikeMin;
   final double? uvMax;
   final int? gustsMax;
+
+  /// Strongest sustained wind of the day, km/h (mph when [fahrenheit]).
+  final int? windMax;
+
+  /// Mean relative humidity over the hours of the day parts, %.
+  final int? humidity;
+
+  /// Temperatures in °F and wind in mph, as asked.
+  final bool fahrenheit;
 }
 
 abstract interface class WeatherSource {
-  Future<DayWeather> day(Place place, DateTime date);
+  /// The day at [place]; [fahrenheit] gives temperatures in °F and wind in mph.
+  Future<DayWeather> day(Place place, DateTime date, {bool fahrenheit = false});
 }
 
 /// WMO code → how bad it is, to pick the "worst weather" of a part of the day.
@@ -121,30 +134,32 @@ class OpenMeteoWeather implements WeatherSource {
   static final api = Uri.parse('https://api.open-meteo.com/v1/forecast');
 
   @override
-  Future<DayWeather> day(Place place, DateTime date) async {
+  Future<DayWeather> day(Place place, DateTime date, {bool fahrenheit = false}) async {
     final d = isoDate(date);
     final uri = api.replace(queryParameters: {
       'latitude': place.latitude.toStringAsFixed(coordinateDecimals),
       'longitude': place.longitude.toStringAsFixed(coordinateDecimals),
-      'hourly': 'temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day',
-      'daily': 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_gusts_10m_max,precipitation_probability_max,uv_index_max',
+      'hourly': 'temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day,relative_humidity_2m',
+      'daily': 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_gusts_10m_max,wind_speed_10m_max,precipitation_probability_max,uv_index_max',
+      if (fahrenheit) ...{'temperature_unit': 'fahrenheit', 'wind_speed_unit': 'mph'},
       'timezone': 'auto',
       'start_date': d,
       'end_date': d,
     });
     final json = await fetchJson(client, uri, 'weather');
     try {
-      return _parse(place, json);
+      return _parse(place, json, fahrenheit);
     } on TypeError {
       throw const SourceException('weather', 'unexpected response');
     }
   }
 
-  DayWeather _parse(Place place, Map<String, Object?> json) {
+  DayWeather _parse(Place place, Map<String, Object?> json, bool fahrenheit) {
     final h = json['hourly']! as Map<String, Object?>;
     final dl = json['daily']! as Map<String, Object?>;
     List<T> list<T>(Map<String, Object?> m, String k) => (m[k]! as List<Object?>).cast<T>();
     num? firstOf(String k) => (dl[k]! as List<Object?>).first as num?;
+    num? optionalFirst(String k) => (dl[k] as List<Object?>?)?.firstOrNull as num?;
 
     final hours = [for (final t in list<String>(h, 'time')) DateTime.parse(t).hour];
     final temps = list<num>(h, 'temperature_2m');
@@ -183,6 +198,12 @@ class OpenMeteoWeather implements WeatherSource {
       for (var i = 0; i < hours.length; i++)
         if (hours[i] >= first && hours[i] < last && feelsAll[i] != null) feelsAll[i]!,
     ];
+    final humidityAll = (h['relative_humidity_2m'] as List<Object?>?)?.cast<num?>();
+    final humid = [
+      if (humidityAll != null)
+        for (var i = 0; i < hours.length; i++)
+          if (hours[i] >= first && hours[i] < last && humidityAll[i] != null) humidityAll[i]!,
+    ];
     String hhmm(String key) => ((dl[key]! as List<Object?>).first! as String).substring(11, 16);
 
     return DayWeather(
@@ -198,6 +219,9 @@ class OpenMeteoWeather implements WeatherSource {
       feelsLikeMin: feels.isEmpty ? null : feels.reduce((a, b) => a < b ? a : b).round(),
       uvMax: firstOf('uv_index_max')?.toDouble(),
       gustsMax: firstOf('wind_gusts_10m_max')?.round(),
+      windMax: optionalFirst('wind_speed_10m_max')?.round(),
+      humidity: humid.isEmpty ? null : (humid.reduce((a, b) => a + b) / humid.length).round(),
+      fahrenheit: fahrenheit,
     );
   }
 }

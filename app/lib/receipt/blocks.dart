@@ -11,6 +11,7 @@ import 'template.dart';
 import 'headline.dart';
 import 'picture.dart';
 import 'receipt_builder.dart';
+import 'marks.dart';
 import 'weather_icons.dart';
 
 /// What every block renderer receives.
@@ -249,6 +250,31 @@ List<ReceiptPart> _minimalTitle(EditionData data, ReceiptContext ctx) {
 }
 
 /// "Aria discreta (32) · Luna crescente", "Pollini: graminacee alti, betulla medi".
+/// The weather details asked for, for the first place: wind and humidity, UV and
+/// the hours of rain. Empty when none is asked or known.
+List<String> weatherDetailLines(EditionData data, ReceiptStrings s) {
+  final w = data.weather.firstOrNull;
+  if (w == null) return const [];
+  final speed = w.fahrenheit ? 'mph' : 'km/h';
+  String uvLevel(double uv) => s[switch (uv) {
+        < 3 => 'uv.low',
+        < 6 => 'uv.moderate',
+        < 8 => 'uv.high',
+        < 11 => 'uv.veryHigh',
+        _ => 'uv.extreme',
+      }];
+  String hours((int, int) r) => '${_two(r.$1)}–${_two(r.$2)}';
+  final air = [
+    if (data.weatherWind && w.windMax != null) '${s['wind']} ${w.windMax} $speed${w.gustsMax == null ? '' : ' (${s['gusts']} ${w.gustsMax})'}',
+    if (data.weatherHumidity && w.humidity != null) '${s['humidity']} ${w.humidity}%',
+  ];
+  final sky = [
+    if (data.weatherUv && w.uvMax != null) '${s['uv']} ${w.uvMax!.round()}, ${uvLevel(w.uvMax!)}',
+    if (data.weatherRain && w.rainWindows.isNotEmpty) '${s['rainHours']} ${w.rainWindows.map(hours).join(', ')}',
+  ];
+  return [if (air.isNotEmpty) air.join(' · '), if (sky.isNotEmpty) sky.join(' · ')];
+}
+
 List<String> airAndMoonLines(EditionData data, ReceiptStrings s) {
   final air = data.air;
   final first = [
@@ -304,7 +330,7 @@ List<ReceiptPart> renderWeather(EditionData data, ReceiptContext ctx) {
       }
       b.gap(8);
     }
-    final notes = airAndMoonLines(data, s);
+    final notes = [...weatherDetailLines(data, s), ...airAndMoonLines(data, s)];
     if (notes.isNotEmpty) {
       b
         ..rule(1)
@@ -332,10 +358,14 @@ List<ReceiptPart> renderAgenda(EditionData data, ReceiptContext ctx) {
     }
     for (final e in events.take(max)) {
       final left = e.allDay ? s['allDay'].toUpperCase() : _hm(e.start);
-      final note = e.allDay ? (e.location ?? '') : '${s['until']} ${_hm(e.end)}${e.location == null ? '' : ' · ${e.location}'}';
+      final note = !data.agendaDetails ? '' : (e.allDay ? (e.location ?? '') : '${s['until']} ${_hm(e.end)}${e.location == null ? '' : ' · ${e.location}'}');
+      // The calendar's mark, if it has one, before the title.
+      final mark = CalendarMark.byName(data.calendarMarks[e.calendar]);
+      final size = b.type.body * 0.62;
+      if (mark != null) mark.paint(b.canvas, Rect.fromLTWH(b.type.margin + 74, b.y + b.type.body * 0.32, size, size), const Color(0xFF000000));
       b
         ..columns(left, e.allDay ? b.labelStyle(b.type.small) : b.bodyStyle(b.type.body, 700), 74, e.title, b.headlineStyle(b.type.body), maxLines: 2,
-            note: note, noteStyle: b.bodyStyle(b.type.small))
+            note: note, noteStyle: b.bodyStyle(b.type.small), rightIndent: mark == null ? 0 : size + 6)
         ..gap(6);
     }
     return b.finish(bottomGap: 4);
@@ -583,6 +613,10 @@ List<ReceiptPart> renderNews(EditionData data, ReceiptContext ctx) {
         ..gap(4);
       for (final item in section.items) {
         b.text(item.title, b.headlineStyle(), maxLines: 3);
+        if (data.newsTitlesOnly) {
+          b.gap(6);
+          continue;
+        }
         final when = item.published == null ? '' : ' ${_hm(item.published!.toLocal())}';
         b
           ..text('${item.source.toUpperCase()}$when${item.lead.isEmpty ? '' : '  ${item.lead}'}', b.bodyStyle(b.type.small + 1), maxLines: 2)

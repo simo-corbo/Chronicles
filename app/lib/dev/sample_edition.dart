@@ -24,7 +24,7 @@ EditionData withSample(EditionData d) {
     date: d.date,
     updatedAt: d.updatedAt,
     title: d.title,
-    weather: const [DayWeather(place: milano, code: 2, minTemperature: 6, maxTemperature: 13, rainProbability: 10, sunrise: '07:38', sunset: '16:42', parts: parts, rainWindows: [])],
+    weather: const [DayWeather(place: milano, code: 2, minTemperature: 6, maxTemperature: 13, rainProbability: 10, sunrise: '07:38', sunset: '16:42', parts: parts, rainWindows: [(18, 21)], uvMax: 2.1, gustsMax: 28, windMax: 12, humidity: 68)],
     events: [
       CalendarEvent(title: 'Riunione di gruppo', start: at(9, 30), end: at(10, 30), location: 'Aula 2'),
       CalendarEvent(title: 'Seminario del dipartimento', start: at(14, 0), end: at(15, 30)),
@@ -70,5 +70,12 @@ EditionData withSample(EditionData d) {
     previousRiddle: d.previousRiddle,
     didYouKnow: d.didYouKnow,
     sources: const ['Dati di esempio'],
+    weatherWind: d.weatherWind,
+    weatherHumidity: d.weatherHumidity,
+    weatherUv: d.weatherUv,
+    weatherRain: d.weatherRain,
+    agendaDetails: d.agendaDetails,
+    calendarMarks: d.calendarMarks,
+    newsTitlesOnly: d.newsTitlesOnly,
   );
 }

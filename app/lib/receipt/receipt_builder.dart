@@ -149,15 +149,15 @@ class ReceiptBuilder {
   }
 
   /// A label in a fixed-width left column, and wrapped text beside it (agenda, rows).
-  void columns(String left, TextStyle ls, double leftWidth, String right, TextStyle rs, {int? maxLines, String? note, TextStyle? noteStyle}) {
+  void columns(String left, TextStyle ls, double leftWidth, String right, TextStyle rs, {int? maxLines, String? note, TextStyle? noteStyle, double rightIndent = 0}) {
     final l = _layout(left, ls, leftWidth);
-    final r = _layout(right, rs, type.contentWidth - leftWidth, maxLines: maxLines);
+    final r = _layout(right, rs, type.contentWidth - leftWidth - rightIndent, maxLines: maxLines);
     paintText(l, Offset(type.margin, y + 2));
-    paintText(r, Offset(type.margin + leftWidth, y));
+    paintText(r, Offset(type.margin + leftWidth + rightIndent, y));
     var h = r.height > l.height ? r.height : l.height;
     if (note != null && note.isNotEmpty) {
-      final n = _layout(note, noteStyle ?? bodyStyle(type.small), type.contentWidth - leftWidth, maxLines: 1);
-      paintText(n, Offset(type.margin + leftWidth, y + r.height));
+      final n = _layout(note, noteStyle ?? bodyStyle(type.small), type.contentWidth - leftWidth - rightIndent, maxLines: 1);
+      paintText(n, Offset(type.margin + leftWidth + rightIndent, y + r.height));
       h = r.height + n.height > h ? r.height + n.height : h;
     }
     y += h;

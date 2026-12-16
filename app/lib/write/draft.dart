@@ -27,6 +27,8 @@ class WriteDraft {
     this.withMasthead = true,
     this.blankMm = 40,
     this.blankPattern = 'plain',
+    this.blankStep,
+    this.blankMargin = false,
   });
 
   final DraftKind kind;
@@ -45,6 +47,12 @@ class WriteDraft {
   /// Blank paper: the ruling printed on it, a [PaperPattern] name.
   final String blankPattern;
 
+  /// Blank paper: the ruling's spacing in mm, or null for its own.
+  final double? blankStep;
+
+  /// Blank paper: a margin line on the left.
+  final bool blankMargin;
+
   bool get isEmpty => switch (kind) {
         DraftKind.note => paragraphs.every((p) => p.text.trim().isEmpty),
         DraftKind.list => listTitle.trim().isEmpty && items.every((i) => i.trim().isEmpty),
@@ -62,6 +70,8 @@ class WriteDraft {
     bool? withMasthead,
     int? blankMm,
     String? blankPattern,
+    double? Function()? blankStep,
+    bool? blankMargin,
   }) =>
       WriteDraft(
         kind: kind ?? this.kind,
@@ -73,6 +83,8 @@ class WriteDraft {
         withMasthead: withMasthead ?? this.withMasthead,
         blankMm: blankMm ?? this.blankMm,
         blankPattern: blankPattern ?? this.blankPattern,
+        blankStep: blankStep == null ? this.blankStep : blankStep(),
+        blankMargin: blankMargin ?? this.blankMargin,
       );
 }
 
@@ -89,7 +101,10 @@ class WriteDraftNotifier extends Notifier<WriteDraft> {
 
   /// Blank paper from 1 to 30 cm.
   void setBlankMm(int mm) => state = state.copyWith(blankMm: mm.clamp(10, 300));
-  void setBlankPattern(String name) => state = state.copyWith(blankPattern: name);
+  /// A new ruling starts at its own spacing.
+  void setBlankPattern(String name) => state = state.copyWith(blankPattern: name, blankStep: () => null);
+  void setBlankStep(double mm) => state = state.copyWith(blankStep: () => mm);
+  void toggleBlankMargin() => state = state.copyWith(blankMargin: !state.blankMargin);
 
   void setText(int id, String text) => state = state.copyWith(paragraphs: [for (final p in state.paragraphs) p.id == id ? p.copyWith(text: text) : p]);
   void setStyle(int id, ParagraphStyle style) =>

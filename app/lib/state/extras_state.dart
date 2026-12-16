@@ -69,6 +69,19 @@ class ExtrasSettings {
     this.mailHighPriority = true,
     this.mailSenders = const [],
     this.mailSubjects = true,
+    this.weatherWind = true,
+    this.weatherHumidity = true,
+    this.weatherUv = true,
+    this.weatherRain = true,
+    this.fahrenheit = false,
+    this.agendaDetails = true,
+    this.hideAllDay = false,
+    this.calendarMarks = const {},
+    this.newsTitlesOnly = false,
+    this.newsExclude = const [],
+    this.newsPromote = const [],
+    this.printCopies = 1,
+    this.printShort = false,
   });
 
   final List<CustomFeed> customFeeds;
@@ -145,6 +158,45 @@ class ExtrasSettings {
   /// Whether subjects are printed, or only the senders (the paper stays on the desk).
   final bool mailSubjects;
 
+  /// Weather: the day's wind and gusts.
+  final bool weatherWind;
+
+  /// Weather: the mean humidity.
+  final bool weatherHumidity;
+
+  /// Weather: the highest UV index and what it means.
+  final bool weatherUv;
+
+  /// Weather: the hours with likely rain.
+  final bool weatherRain;
+
+  /// Temperatures in °F and wind in mph.
+  final bool fahrenheit;
+
+  /// Agenda: where, and until when.
+  final bool agendaDetails;
+
+  /// Agenda: events of the whole day left out.
+  final bool hideAllDay;
+
+  /// Agenda: a mark before the events of a calendar, by calendar name (see CalendarMark).
+  final Map<String, String> calendarMarks;
+
+  /// News: titles only, without the lead.
+  final bool newsTitlesOnly;
+
+  /// News: stories mentioning any of these words are left out.
+  final List<String> newsExclude;
+
+  /// News: stories mentioning any of these words come first.
+  final List<String> newsPromote;
+
+  /// Copies of the paper printed at once.
+  final int printCopies;
+
+  /// The short paper: every block at its most compact, half the length.
+  final bool printShort;
+
   MailRules get mailRules => MailRules(marked: mailMarked, flagged: mailFlagged, highPriority: mailHighPriority, senders: mailSenders);
 
   ExtrasSettings copyWith({
@@ -181,6 +233,19 @@ class ExtrasSettings {
     bool? mailHighPriority,
     List<String>? mailSenders,
     bool? mailSubjects,
+    bool? weatherWind,
+    bool? weatherHumidity,
+    bool? weatherUv,
+    bool? weatherRain,
+    bool? fahrenheit,
+    bool? agendaDetails,
+    bool? hideAllDay,
+    Map<String, String>? calendarMarks,
+    bool? newsTitlesOnly,
+    List<String>? newsExclude,
+    List<String>? newsPromote,
+    int? printCopies,
+    bool? printShort,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -216,6 +281,19 @@ class ExtrasSettings {
         mailHighPriority: mailHighPriority ?? this.mailHighPriority,
         mailSenders: mailSenders ?? this.mailSenders,
         mailSubjects: mailSubjects ?? this.mailSubjects,
+        weatherWind: weatherWind ?? this.weatherWind,
+        weatherHumidity: weatherHumidity ?? this.weatherHumidity,
+        weatherUv: weatherUv ?? this.weatherUv,
+        weatherRain: weatherRain ?? this.weatherRain,
+        fahrenheit: fahrenheit ?? this.fahrenheit,
+        agendaDetails: agendaDetails ?? this.agendaDetails,
+        hideAllDay: hideAllDay ?? this.hideAllDay,
+        calendarMarks: calendarMarks ?? this.calendarMarks,
+        newsTitlesOnly: newsTitlesOnly ?? this.newsTitlesOnly,
+        newsExclude: newsExclude ?? this.newsExclude,
+        newsPromote: newsPromote ?? this.newsPromote,
+        printCopies: printCopies ?? this.printCopies,
+        printShort: printShort ?? this.printShort,
       );
 
   Map<String, Object?> toJson() => {
@@ -252,6 +330,19 @@ class ExtrasSettings {
         'mailHighPriority': mailHighPriority,
         'mailSenders': mailSenders,
         'mailSubjects': mailSubjects,
+        'weatherWind': weatherWind,
+        'weatherHumidity': weatherHumidity,
+        'weatherUv': weatherUv,
+        'weatherRain': weatherRain,
+        'fahrenheit': fahrenheit,
+        'agendaDetails': agendaDetails,
+        'hideAllDay': hideAllDay,
+        'calendarMarks': calendarMarks,
+        'newsTitlesOnly': newsTitlesOnly,
+        'newsExclude': newsExclude,
+        'newsPromote': newsPromote,
+        'printCopies': printCopies,
+        'printShort': printShort,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -293,6 +384,19 @@ class ExtrasSettings {
       mailHighPriority: j['mailHighPriority'] as bool? ?? d.mailHighPriority,
       mailSenders: (j['mailSenders'] as List?)?.cast<String>() ?? d.mailSenders,
       mailSubjects: j['mailSubjects'] as bool? ?? d.mailSubjects,
+      weatherWind: j['weatherWind'] as bool? ?? d.weatherWind,
+      weatherHumidity: j['weatherHumidity'] as bool? ?? d.weatherHumidity,
+      weatherUv: j['weatherUv'] as bool? ?? d.weatherUv,
+      weatherRain: j['weatherRain'] as bool? ?? d.weatherRain,
+      fahrenheit: j['fahrenheit'] as bool? ?? d.fahrenheit,
+      agendaDetails: j['agendaDetails'] as bool? ?? d.agendaDetails,
+      hideAllDay: j['hideAllDay'] as bool? ?? d.hideAllDay,
+      calendarMarks: (j['calendarMarks'] as Map?)?.cast<String, String>() ?? d.calendarMarks,
+      newsTitlesOnly: j['newsTitlesOnly'] as bool? ?? d.newsTitlesOnly,
+      newsExclude: (j['newsExclude'] as List?)?.cast<String>() ?? d.newsExclude,
+      newsPromote: (j['newsPromote'] as List?)?.cast<String>() ?? d.newsPromote,
+      printCopies: (j['printCopies'] as int? ?? d.printCopies).clamp(1, 9),
+      printShort: j['printShort'] as bool? ?? d.printShort,
     );
   }
 }

@@ -146,6 +146,8 @@ class _BlankEditor extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final mm = ref.watch(writeDraftProvider.select((d) => d.blankMm));
     final pattern = PaperPattern.byName(ref.watch(writeDraftProvider.select((d) => d.blankPattern)));
+    final spacing = ref.watch(writeDraftProvider.select((d) => d.blankStep)) ?? pattern.defaultStep;
+    final margin = ref.watch(writeDraftProvider.select((d) => d.blankMargin));
     final notifier = ref.read(writeDraftProvider.notifier);
     // The preview is the printed width (48 mm) drawn 76 points wide.
     const scale = 76 / 48;
@@ -175,7 +177,7 @@ class _BlankEditor extends ConsumerWidget {
                 decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x2617150F), blurRadius: 6, offset: Offset(0, 2))]),
                 clipBehavior: Clip.hardEdge,
                 child: Stack(fit: StackFit.expand, children: [
-                  CustomPaint(key: const ValueKey('blank-preview'), painter: PatternPainter(pattern, scale, mm.toDouble())),
+                  CustomPaint(key: const ValueKey('blank-preview'), painter: PatternPainter(pattern, scale, mm.toDouble(), step: spacing, margin: margin)),
                   Align(alignment: Alignment.bottomCenter, child: CustomPaint(size: const Size(76, 2), painter: _TearLine(p.inkSoft))),
                 ]),
               ),
@@ -246,18 +248,48 @@ class _BlankEditor extends ConsumerWidget {
               ),
           ]);
         }),
+        const SizedBox(height: 14),
+        // The spacing, for the rulings that have one, and the margin.
+        if (pattern.adjustable && spacing != null)
+          Row(children: [
+            Expanded(child: Text(l.blankStep, style: TextStyles.body(p, size: 15))),
+            IconButton(
+              key: const ValueKey('step-down'),
+              visualDensity: VisualDensity.compact,
+              tooltip: '−0,5 mm',
+              onPressed: spacing > PaperPattern.minStep ? () => notifier.setBlankStep(spacing - 0.5) : null,
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            SizedBox(width: 64, child: Text('${_mm(l, spacing)} mm', key: const ValueKey('step'), textAlign: TextAlign.center, style: TextStyles.body(p, size: 15).copyWith(fontWeight: FontWeight.w600))),
+            IconButton(
+              key: const ValueKey('step-up'),
+              visualDensity: VisualDensity.compact,
+              tooltip: '+0,5 mm',
+              onPressed: spacing < PaperPattern.maxStep ? () => notifier.setBlankStep(spacing + 0.5) : null,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ]),
+        Row(children: [
+          Expanded(child: Text(l.blankMargin, style: TextStyles.body(p, size: 15))),
+          Switch.adaptive(key: const ValueKey('blank-margin'), value: margin, activeTrackColor: p.cobalt, onChanged: (_) => notifier.toggleBlankMargin()),
+        ]),
       ]),
     );
   }
 }
 
+/// Millimetres with a decimal only when there is one ("5", "4,5").
+String _mm(AppLocalizations l, double mm) => mm == mm.roundToDouble() ? '${mm.round()}' : mm.toStringAsFixed(1).replaceAll('.', l.localeName == 'it' ? ',' : '.');
+
 /// A ruling drawn on screen: [scale] points a millimetre, [heightMm] of paper, the
 /// pattern centred on the printed width of 48 mm.
 class PatternPainter extends CustomPainter {
-  PatternPainter(this.pattern, this.scale, this.heightMm);
+  PatternPainter(this.pattern, this.scale, this.heightMm, {this.step, this.margin = false});
   final PaperPattern pattern;
   final double scale;
   final double heightMm;
+  final double? step;
+  final bool margin;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -266,12 +298,12 @@ class PatternPainter extends CustomPainter {
     final widthMm = size.width / scale;
     // Swatches narrower than the paper show its middle, as it prints.
     canvas.translate((widthMm - 48) / 2 * scale, 0);
-    pattern.draw(CanvasPen(canvas, scale, const Color(0xFF17150F)), 48, math.max(heightMm, size.height / scale));
+    pattern.draw(CanvasPen(canvas, scale, const Color(0xFF17150F)), 48, math.max(heightMm, size.height / scale), step: step, margin: margin);
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(PatternPainter old) => old.pattern != pattern || old.scale != scale || old.heightMm != heightMm;
+  bool shouldRepaint(PatternPainter old) => old.pattern != pattern || old.scale != scale || old.heightMm != heightMm || old.step != step || old.margin != margin;
 }
 
 class _TearLine extends CustomPainter {

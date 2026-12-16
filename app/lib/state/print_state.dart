@@ -22,9 +22,11 @@ final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 /// the data or the printer change.
 final renderedEditionProvider = FutureProvider<RenderedEdition>((ref) async {
   final data = await ref.watch(editionDataProvider.future);
+  final layout = ref.watch(editionLayoutProvider);
   return renderEdition(
     data: data,
-    layout: ref.watch(editionLayoutProvider),
+    // The short paper: half the length, every block at its most compact that fits.
+    layout: ref.watch(extrasProvider.select((e) => e.printShort)) ? EditionLayout(slots: layout.slots, maxLengthMm: shortLengthMm(layout.maxLengthMm)) : layout,
     catalogue: ref.watch(catalogueProvider),
     profile: ref.watch(paperProfileProvider),
     strings: ReceiptStrings.of(ref.watch(editionSettingsProvider).receiptLanguage),
@@ -130,7 +132,8 @@ class PrintController extends Notifier<PrintStatus> {
 
   bool get busy => state is PrintSending;
 
-  Future<void> print(MonoBitmap bitmap) async {
+  /// Prints [bitmap] [copies] times in a row, with one progress for all.
+  Future<void> print(MonoBitmap bitmap, {int copies = 1}) async {
     final setup = ref.read(printersProvider).current;
     if (busy) return;
     if (setup == null) {
@@ -146,10 +149,13 @@ class PrintController extends Notifier<PrintStatus> {
       transport: ref.read(transportFactoryProvider)(setup.address),
     );
     try {
-      await printer.print(PrintJob(bitmap), onProgress: (p) {
-        final elapsed = DateTime.now().difference(started);
-        state = PrintSending(p, remaining: p < 0.05 ? null : elapsed * ((1 - p) / p));
-      }, isCancelled: () => _cancel);
+      for (var copy = 0; copy < copies; copy++) {
+        await printer.print(PrintJob(bitmap), onProgress: (one) {
+          final p = (copy + one) / copies;
+          final elapsed = DateTime.now().difference(started);
+          state = PrintSending(p, remaining: p < 0.05 ? null : elapsed * ((1 - p) / p));
+        }, isCancelled: () => _cancel);
+      }
       state = const PrintDone();
     } on PrintCancelled {
       state = const PrintStopped();
@@ -174,3 +180,6 @@ class PrintController extends Notifier<PrintStatus> {
   void fail(Object error) => state = PrintFailed(error.runtimeType.toString());
   void reset() => state = const PrintIdle();
 }
+
+/// The short paper's length: half the usual maximum, never under 12 cm.
+int shortLengthMm(int maxLengthMm) => maxLengthMm <= 120 ? maxLengthMm : (maxLengthMm ~/ 2).clamp(120, maxLengthMm);

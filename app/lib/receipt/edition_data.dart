@@ -45,7 +45,29 @@ class EditionData {
     this.previousRiddle,
     this.didYouKnow = const [],
     this.sources = const [],
+    this.weatherWind = false,
+    this.weatherHumidity = false,
+    this.weatherUv = false,
+    this.weatherRain = false,
+    this.agendaDetails = true,
+    this.calendarMarks = const {},
+    this.newsTitlesOnly = false,
   });
+
+  /// Weather details printed under the forecast.
+  final bool weatherWind;
+  final bool weatherHumidity;
+  final bool weatherUv;
+  final bool weatherRain;
+
+  /// Agenda: where and until when, under each event.
+  final bool agendaDetails;
+
+  /// Agenda: calendar name → [CalendarMark] name, printed before its events.
+  final Map<String, String> calendarMarks;
+
+  /// News: titles only.
+  final bool newsTitlesOnly;
 
   final DateTime date;
 
@@ -154,6 +176,8 @@ class ReceiptStrings {
       'until': 'fino', 'reminders': 'Promemoria', 'news': 'Notizie', 'wikipedia': 'Wikipedia', 'featured': 'Voce del giorno',
       'onThisDay': 'Accadde oggi', 'sudoku': 'Sudoku', 'level.easy': 'Difficoltà facile', 'level.medium': 'Difficoltà media',
       'level.hard': 'Difficoltà difficile', 'scan': 'Inquadra per la soluzione', 'solution': 'Soluzione di ieri', 'printed': 'Stampato il', 'at': 'alle', 'sources': 'Fonti',
+      'wind': 'Vento', 'gusts': 'raffiche', 'humidity': 'Umidità', 'uv': 'UV', 'uv.low': 'basso', 'uv.moderate': 'moderato', 'uv.high': 'alto',
+      'uv.veryHigh': 'molto alto', 'uv.extreme': 'estremo', 'rainHours': 'Pioggia',
       'air': 'Aria', 'aqi.good': 'buona', 'aqi.fair': 'discreta', 'aqi.moderate': 'mediocre', 'aqi.poor': 'scadente', 'aqi.veryPoor': 'pessima',
       'aqi.extremelyPoor': 'pessima', 'pollen': 'Pollini', 'pollen.grass': 'graminacee', 'pollen.birch': 'betulla', 'pollen.alder': 'ontano',
       'pollen.olive': 'olivo', 'pollen.mugwort': 'artemisia', 'pollen.ragweed': 'ambrosia', 'level.moderate': 'medi', 'level.high': 'alti',
@@ -183,6 +207,8 @@ class ReceiptStrings {
       'until': 'until', 'reminders': 'Reminders', 'news': 'News', 'wikipedia': 'Wikipedia', 'featured': 'Featured article',
       'onThisDay': 'On this day', 'sudoku': 'Sudoku', 'level.easy': 'Easy', 'level.medium': 'Medium', 'level.hard': 'Hard',
       'scan': 'Scan for the solution', 'solution': 'Yesterday\'s solution', 'printed': 'Printed on', 'at': 'at', 'sources': 'Sources',
+      'wind': 'Wind', 'gusts': 'gusts', 'humidity': 'Humidity', 'uv': 'UV', 'uv.low': 'low', 'uv.moderate': 'moderate', 'uv.high': 'high',
+      'uv.veryHigh': 'very high', 'uv.extreme': 'extreme', 'rainHours': 'Rain',
       'air': 'Air', 'aqi.good': 'good', 'aqi.fair': 'fair', 'aqi.moderate': 'moderate', 'aqi.poor': 'poor', 'aqi.veryPoor': 'very poor',
       'aqi.extremelyPoor': 'extremely poor', 'pollen': 'Pollen', 'pollen.grass': 'grass', 'pollen.birch': 'birch', 'pollen.alder': 'alder',
       'pollen.olive': 'olive', 'pollen.mugwort': 'mugwort', 'pollen.ragweed': 'ragweed', 'level.moderate': 'moderate', 'level.high': 'high',

@@ -49,6 +49,8 @@
   "patternHandwriting": "Calligrafia",
   "patternChecklist": "Lista di controllo",
   "blankRuling": "Rigatura",
+  "blankStep": "Passo",
+  "blankMargin": "Margine a sinistra",
   "qr": "QR",
   "photo": "Foto",
   "label": "Etichetta",
@@ -395,6 +397,30 @@
   "customFeeds": "Feed personali",
   "feedLink": "Indirizzo del feed RSS",
   "feedInvalid": "L'indirizzo non risponde con un feed RSS.",
+  "weatherWind": "Vento e raffiche",
+  "weatherHumidity": "Umidità",
+  "weatherUv": "Indice UV",
+  "weatherRain": "Ore di pioggia",
+  "fahrenheit": "Gradi Fahrenheit (vento in mph)",
+  "agendaDetails": "Luogo e orario di fine",
+  "hideAllDay": "Nascondi gli eventi di tutto il giorno",
+  "calendarMarks": "Simboli dei calendari",
+  "calendarMarksNote": "Un piccolo segno prima degli impegni di ogni calendario, per riconoscerli a colpo d’occhio.",
+  "calendarMarksNone": "Nessun calendario collegato.",
+  "newsTitlesOnly": "Solo i titoli",
+  "newsExclude": "Parole da evitare",
+  "newsPromote": "Parole in evidenza",
+  "newsWordsHint": "Separate da virgole. Contano nel titolo e nel sommario.",
+  "paperFull": "Completo",
+  "paperShort": "Corto",
+  "copiesCount": "{n, plural, =1{1 copia} other{{n} copie}}",
+  "@copiesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "none": "Nessuno",
   "dayHeadline": "Titolo del giorno",
   "noteLines": "Righe per le note a mano",

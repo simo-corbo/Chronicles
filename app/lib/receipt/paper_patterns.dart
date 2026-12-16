@@ -34,8 +34,29 @@ enum PaperPattern {
 
   static PaperPattern byName(String? name) => values.where((p) => p.name == name).firstOrNull ?? plain;
 
-  /// Draws the pattern on a piece [w] × [h] mm.
-  void draw(Pen pen, double w, double h) {
+  /// The spacing of the ruling in mm (line to line, square side, hexagon side, row of
+  /// the checklist), for the rulings whose spacing can be chosen; null for the others.
+  double? get defaultStep => switch (this) {
+        lines => 7,
+        narrowLines || squares || dots || isometric => 5,
+        bigSquares => 10,
+        hexagons => 4,
+        checklist => 8,
+        _ => null,
+      };
+
+  bool get adjustable => defaultStep != null;
+
+  static const minStep = 3.0, maxStep = 20.0;
+
+  /// Margin line from the left edge, as on school notebooks.
+  static const marginMm = 9.0;
+
+  /// Draws the pattern on a piece [w] × [h] mm, with [step] instead of the default
+  /// spacing where it can be chosen, and a margin line on the left if [margin].
+  void draw(Pen pen, double w, double h, {double? step, bool margin = false}) {
+    final st = (step ?? defaultStep ?? 5).clamp(minStep, maxStep).toDouble();
+    if (margin) pen.line(const Offset(marginMm, 0), Offset(marginMm, h), Stroke.bold);
     void rows(double step, {double from = 0, Stroke stroke = Stroke.normal, double left = 0, double? right}) {
       for (var y = from + step; y < h; y += step) {
         pen.line(Offset(left, y), Offset(right ?? w, y), stroke);
@@ -52,19 +73,14 @@ enum PaperPattern {
     switch (this) {
       case plain:
         break;
-      case lines:
-        rows(7);
-      case narrowLines:
-        rows(5);
-      case squares:
-        rows(5);
-        columns(5);
-      case bigSquares:
-        rows(10);
-        columns(10);
+      case lines || narrowLines:
+        rows(st);
+      case squares || bigSquares:
+        rows(st);
+        columns(st);
       case dots:
-        for (var y = 5.0; y < h; y += 5) {
-          for (var x = (w % 5) / 2; x <= w; x += 5) {
+        for (var y = st; y < h; y += st) {
+          for (var x = (w % st) / 2; x <= w; x += st) {
             pen.dot(Offset(x, y));
           }
         }
@@ -78,8 +94,8 @@ enum PaperPattern {
           pen.line(Offset(0, i.toDouble()), Offset(w, i.toDouble()), i % 10 == 0 ? Stroke.bold : (i % 5 == 0 ? Stroke.normal : Stroke.light));
         }
       case hexagons:
-        // Pointy-top hexagons of 4 mm side, edge to edge.
-        const r = 4.0;
+        // Pointy-top hexagons, edge to edge.
+        final r = st;
         final dx = math.sqrt(3) * r, dy = 1.5 * r;
         for (var row = 0; row * dy < h + r; row++) {
           for (var col = -1; col * dx < w + dx; col++) {
@@ -91,8 +107,8 @@ enum PaperPattern {
           }
         }
       case isometric:
-        // Equilateral triangles of 5 mm side.
-        const s = 5.0;
+        // Equilateral triangles.
+        final s = st;
         final t = s * math.sqrt(3) / 2;
         for (var y = 0.0; y < h; y += t) {
           pen.line(Offset(0, y), Offset(w, y));
@@ -146,14 +162,15 @@ enum PaperPattern {
             ..line(Offset(0, top + 7), Offset(w, top + 7), Stroke.bold);
         }
       case checklist:
-        // A box and a line every 8 mm.
-        for (var y = 8.0; y < h; y += 8) {
+        // A box and a line every row; the box grows with the row, up to 4 mm.
+        final box = (st - 3).clamp(2.0, 4.0);
+        for (var y = st; y < h; y += st) {
           pen
-            ..line(Offset(2, y - 5), Offset(6, y - 5))
-            ..line(Offset(6, y - 5), Offset(6, y - 1))
-            ..line(Offset(6, y - 1), Offset(2, y - 1))
-            ..line(Offset(2, y - 1), Offset(2, y - 5))
-            ..line(Offset(9, y), Offset(w - 1.5, y));
+            ..line(Offset(2, y - 1 - box), Offset(2 + box, y - 1 - box))
+            ..line(Offset(2 + box, y - 1 - box), Offset(2 + box, y - 1))
+            ..line(Offset(2 + box, y - 1), Offset(2, y - 1))
+            ..line(Offset(2, y - 1), Offset(2, y - 1 - box))
+            ..line(Offset(box + 5, y), Offset(w - 1.5, y));
         }
     }
   }

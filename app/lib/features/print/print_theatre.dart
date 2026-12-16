@@ -21,14 +21,14 @@ import '../settings/printers_sheet.dart';
 /// Prints [source]: asks which printer when there is more than one, then the whole
 /// screen becomes the printer and the paper coming out of it. No preview: what is on
 /// the paper is decided in the settings.
-Future<void> printWithTheatre(BuildContext context, WidgetRef ref, FutureProvider<RenderedEdition> source) async {
+Future<void> printWithTheatre(BuildContext context, WidgetRef ref, FutureProvider<RenderedEdition> source, {int copies = 1}) async {
   if (!await choosePrinter(context, ref) || !context.mounted) return;
   HapticFeedback.mediumImpact();
   await Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 450),
       reverseTransitionDuration: const Duration(milliseconds: 350),
-      pageBuilder: (_, _, _) => PrintTheatre(source: source),
+      pageBuilder: (_, _, _) => PrintTheatre(source: source, copies: copies),
       transitionsBuilder: (_, a, _, child) => FadeTransition(
         opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
         child: child,
@@ -38,11 +38,11 @@ Future<void> printWithTheatre(BuildContext context, WidgetRef ref, FutureProvide
 }
 
 /// Starts printing [source] on the selected printer.
-Future<void> startPrint(WidgetRef ref, FutureProvider<RenderedEdition> source) async {
+Future<void> startPrint(WidgetRef ref, FutureProvider<RenderedEdition> source, {int copies = 1}) async {
   final controller = ref.read(printControllerProvider.notifier)..reset();
   try {
     final edition = await ref.read(source.future);
-    await controller.print(edition.bitmap);
+    await controller.print(edition.bitmap, copies: copies);
   } on Object catch (e) {
     controller.fail(e);
   }
@@ -132,8 +132,11 @@ class _PrinterChoice extends ConsumerWidget {
 /// The print, full screen: the printer of the chosen kind and the real paper coming
 /// out with the progress of the job, then "Buona lettura".
 class PrintTheatre extends ConsumerStatefulWidget {
-  const PrintTheatre({super.key, required this.source});
+  const PrintTheatre({super.key, required this.source, this.copies = 1});
   final FutureProvider<RenderedEdition> source;
+
+  /// Thermal printers print the paper this many times in a row.
+  final int copies;
 
   @override
   ConsumerState<PrintTheatre> createState() => _PrintTheatreState();
@@ -170,7 +173,7 @@ class _PrintTheatreState extends ConsumerState<PrintTheatre> {
     } on Object {
       // The job itself reports the failure.
     }
-    if (mounted) await startPrint(ref, widget.source);
+    if (mounted) await startPrint(ref, widget.source, copies: widget.copies);
   }
 
   /// Office printers and PDF get pages: today's paper as a newspaper page in A4, or a

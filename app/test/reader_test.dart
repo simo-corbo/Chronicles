@@ -71,6 +71,21 @@ void main() {
       ]);
     });
 
+    test('what does not fit under the front head but fits a page goes to the next page', () {
+      expect(paginate([90, 10], [false, false], first: 60, rest: 100, columns: 1), [
+        [<int>[]],
+        [
+          [0, 1],
+        ],
+      ]);
+      // Taller than a whole page: it stays where it starts, drawn smaller.
+      expect(paginate([150], [false], first: 60, rest: 100, columns: 1), [
+        [
+          [0],
+        ],
+      ]);
+    });
+
     test('with no room under the front head the text starts on the second page', () {
       final pages = paginate([30], [false], first: 20, rest: 100, columns: 1);
       expect(pages, [

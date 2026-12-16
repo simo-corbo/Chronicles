@@ -6,7 +6,8 @@ import '../games/chess_board.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/ui/halftone.dart';
-import '../../receipt/blocks.dart' show airAndMoonLines, quoteChange, quotePrice;
+import '../../receipt/blocks.dart' show airAndMoonLines, quoteChange, quotePrice, weatherDetailLines;
+import '../../receipt/marks.dart';
 import '../../receipt/edition_data.dart';
 import '../../receipt/headline.dart';
 import '../../receipt/template.dart';
@@ -349,11 +350,11 @@ Widget _weather(EditionData data, ReceiptStrings s, PaperStyle st) {
           ),
       ]),
     ],
-    if (airAndMoonLines(data, s).isNotEmpty) ...[
+    if ([...weatherDetailLines(data, s), ...airAndMoonLines(data, s)] case final notes when notes.isNotEmpty) ...[
       const SizedBox(height: 8),
       Container(height: 1, color: Paper.rule),
       const SizedBox(height: 5),
-      for (final line in airAndMoonLines(data, s)) Text(line, style: st.body(11.5).copyWith(color: Paper.soft)),
+      for (final line in notes) Text(line, style: st.body(11.5).copyWith(color: Paper.soft)),
     ],
   ]);
 }
@@ -366,10 +367,14 @@ Widget _agenda(EditionData data, ReceiptStrings s, PaperStyle st) => Column(cros
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 48, child: Text(e.allDay ? s['allDay'] : _hm(e.start), style: st.body(12.5).copyWith(fontWeight: FontWeight.w700))),
+            // The calendar's mark, if it has one.
+            if (CalendarMark.byName(data.calendarMarks[e.calendar]) case final mark?)
+              Padding(padding: const EdgeInsets.only(top: 4, right: 6), child: CustomPaint(size: const Size(9, 9), painter: MarkPainter(mark))),
             Expanded(
               child: Text.rich(TextSpan(children: [
                 TextSpan(text: e.title, style: st.body(13).copyWith(fontWeight: FontWeight.w600)),
-                if (e.location != null) TextSpan(text: '  ${e.location}', style: st.body(11.5).copyWith(color: Paper.soft)),
+                if (data.agendaDetails && !e.allDay) TextSpan(text: '  ${s['until']} ${_hm(e.end)}', style: st.body(11.5).copyWith(color: Paper.soft)),
+                if (data.agendaDetails && e.location != null) TextSpan(text: '  ${e.location}', style: st.body(11.5).copyWith(color: Paper.soft)),
               ])),
             ),
           ]),
@@ -468,6 +473,7 @@ Widget _news(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossA
               padding: const EdgeInsets.only(bottom: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(item.title, style: st.head(16.5)),
+                if (!data.newsTitlesOnly) ...[
                 const SizedBox(height: 2),
                 Text.rich(
                   TextSpan(children: [
@@ -477,6 +483,7 @@ Widget _news(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossA
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
+                ],
               ]),
             ),
         ],
@@ -778,3 +785,16 @@ class _Icon extends CustomPainter {
 
 /// Enabled, printable block ids in edition order.
 List<String> pageBlocks(EditionLayout layout, BlockCatalogue catalogue) => [for (final s in layout.printable(catalogue)) s.blockId];
+
+/// A calendar's mark on the page, in ink.
+class MarkPainter extends CustomPainter {
+  MarkPainter(this.mark, {this.color = Paper.ink});
+  final CalendarMark mark;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => mark.paint(canvas, Offset.zero & size, color);
+
+  @override
+  bool shouldRepaint(MarkPainter old) => old.mark != mark || old.color != color;
+}

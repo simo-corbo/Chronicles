@@ -41,15 +41,16 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
 
   final weather = safe(
     enabled.contains(Blocks.weather.id),
-    () async => [for (final p in settings.places) await ref.read(weatherSourceProvider).day(p, start)],
+    () async => [for (final p in settings.places) await ref.read(weatherSourceProvider).day(p, start, fahrenheit: extras.fahrenheit)],
     <DayWeather>[],
   );
   final news = safe(
     enabled.contains(Blocks.news.id),
     () => ref.read(newsSourceProvider).sections([
       for (final (title, ids) in settings.newsSections)
-        SectionRequest(title, [for (final id in ids) ?outlet(id)], count: settings.newsCount),
-    ]).then((sections) => shareNews(sections, settings.newsCount)),
+        // More than needed: some may be left out by the words to avoid.
+        SectionRequest(title, [for (final id in ids) ?outlet(id)], count: settings.newsCount + 10),
+    ]).then((sections) => shareNews(curateNews(sections, exclude: extras.newsExclude, promote: extras.newsPromote), settings.newsCount)),
     <NewsSection>[],
   );
   final wiki = ref.read(wikipediaSourceProvider);
@@ -58,7 +59,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final onThisDay = safe(wantWiki, () => wiki.onThisDay(settings.onThisDayLanguage, start), <HistoricalEvent>[]);
   final events = safe(
     enabled.contains(Blocks.agenda.id),
-    () async => MergedAgenda(await agendaSources).events(start, start.add(const Duration(days: 1))),
+    () async => [for (final e in await MergedAgenda(await agendaSources).events(start, start.add(const Duration(days: 1)))) if (!(extras.hideAllDay && e.allDay)) e],
     <CalendarEvent>[],
   );
   final reminders = safe(
@@ -71,12 +72,12 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   final wantTomorrow = enabled.contains(Blocks.tomorrow.id);
   final tomorrowEvents = safe(
     wantTomorrow,
-    () async => MergedAgenda(await agendaSources).events(next, next.add(const Duration(days: 1))),
+    () async => [for (final e in await MergedAgenda(await agendaSources).events(next, next.add(const Duration(days: 1)))) if (!(extras.hideAllDay && e.allDay)) e],
     <CalendarEvent>[],
   );
   final tomorrowWeather = safe<DayWeather?>(
     wantTomorrow && settings.places.isNotEmpty,
-    () => ref.read(weatherSourceProvider).day(settings.places.first, next),
+    () => ref.read(weatherSourceProvider).day(settings.places.first, next, fahrenheit: extras.fahrenheit),
     null,
   );
   final birthdays = safe(
@@ -190,6 +191,13 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     riddle: riddle,
     previousRiddle: enabled.contains(Blocks.riddle.id) ? Riddles.forDay(day.subtract(Duration(days: day.weekday == DateTime.monday ? 3 : 1)), language: settings.receiptLanguage, source: riddleSource) : null,
     didYouKnow: await didYouKnow,
+    weatherWind: extras.weatherWind,
+    weatherHumidity: extras.weatherHumidity,
+    weatherUv: extras.weatherUv,
+    weatherRain: extras.weatherRain,
+    agendaDetails: extras.agendaDetails,
+    calendarMarks: extras.calendarMarks,
+    newsTitlesOnly: extras.newsTitlesOnly,
     sources: [
       if (w.isNotEmpty || tw != null) 'Open-Meteo',
       if (coverPicture != null && extras.cover == 'painting') 'Art Institute of Chicago',
@@ -225,5 +233,24 @@ List<NewsSection> shareNews(List<NewsSection> sections, int total) {
   return [
     for (final (i, s) in sections.indexed)
       if (taken[i] > 0) NewsSection(s.title, s.items.take(taken[i]).toList()),
+  ];
+}
+
+/// Stories mentioning any word of [exclude] (in the title or the lead, any case) are
+/// left out; those mentioning a word of [promote] move to the top of their section.
+List<NewsSection> curateNews(List<NewsSection> sections, {List<String> exclude = const [], List<String> promote = const []}) {
+  final out = [for (final w in exclude) if (w.trim().isNotEmpty) w.trim().toLowerCase()];
+  final up = [for (final w in promote) if (w.trim().isNotEmpty) w.trim().toLowerCase()];
+  bool mentions(NewsItem i, List<String> words) {
+    final text = '${i.title} ${i.lead}'.toLowerCase();
+    return words.any(text.contains);
+  }
+
+  return [
+    for (final s in sections)
+      NewsSection(s.title, [
+        for (final i in s.items) if (!mentions(i, out) && mentions(i, up)) i,
+        for (final i in s.items) if (!mentions(i, out) && !mentions(i, up)) i,
+      ]),
   ];
 }
