@@ -467,6 +467,39 @@
   "topicStrike": "Scioperi",
   "topicAgenda": "Impegni",
   "topicWeather": "Meteo",
+  "updates": "Aggiornamenti",
+  "updateNow": "Aggiorna ora",
+  "updateLatest": "È l’ultima versione.",
+  "updateUnknown": "Non è possibile controllare adesso: serve la connessione.",
+  "updateDownloading": "Scaricamento…",
+  "updateInstalling": "Installazione: l’app si riapre da sola.",
+  "updateFailed": "L’aggiornamento non è riuscito. Si può riprovare, o scaricarlo dalla pagina delle versioni su GitHub.",
+  "updateAllowInstalls": "Per aggiornare, consenti a Chronicles di installare app nella pagina appena aperta, poi premi di nuovo Aggiorna ora.",
+  "updateIphone": "Su iPhone l’aggiornamento si installa con Xcode o AltStore, come la prima volta.",
+  "updateInUse": "In uso: versione {version}",
+  "@updateInUse": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Disponibile la versione {version}",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUpToDate": "{version}, aggiornata",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "none": "Nessuno",
   "dayHeadline": "Titolo del giorno",
   "noteLines": "Righe per le note a mano",

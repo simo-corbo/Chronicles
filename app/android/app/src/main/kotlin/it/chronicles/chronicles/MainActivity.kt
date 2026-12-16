@@ -10,6 +10,8 @@ import android.provider.CalendarContract
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import androidx.core.content.FileProvider
+import java.io.File
 
 /**
  * Calendar read on the device through CalendarContract. Nothing is stored or sent.
@@ -20,6 +22,20 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Updates: the downloaded APK goes to the system installer, which asks first.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "chronicles/update").setMethodCallHandler { call, result ->
+            if (call.method != "installApk") return@setMethodCallHandler result.notImplemented()
+            val path = call.argument<String>("path") ?: return@setMethodCallHandler result.error("args", null, null)
+            if (!packageManager.canRequestPackageInstalls()) {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                return@setMethodCallHandler result.error("permission", "allow installs from this app", null)
+            }
+            val apk = File(cacheDir, "updates/chronicles.apk").apply { parentFile?.mkdirs() }
+            File(path).copyTo(apk, overwrite = true)
+            val uri = FileProvider.getUriForFile(this, "$packageName.updates", apk)
+            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+            result.success(null)
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "chronicles/device_agenda").setMethodCallHandler { call, result ->
             val reminders = call.argument<String>("kind") == "reminders"
             when (call.method) {

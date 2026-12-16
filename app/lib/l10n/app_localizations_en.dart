@@ -1009,6 +1009,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topicWeather => 'Weather';
 
   @override
+  String get updates => 'Updates';
+
+  @override
+  String get updateNow => 'Update now';
+
+  @override
+  String get updateLatest => 'This is the latest version.';
+
+  @override
+  String get updateUnknown => 'Cannot check right now: a connection is needed.';
+
+  @override
+  String get updateDownloading => 'Downloading…';
+
+  @override
+  String get updateInstalling => 'Installing: the app opens again by itself.';
+
+  @override
+  String get updateFailed =>
+      'The update did not work. Try again, or download it from the releases page on GitHub.';
+
+  @override
+  String get updateAllowInstalls =>
+      'To update, allow Chronicles to install apps on the page just opened, then press Update now again.';
+
+  @override
+  String get updateIphone =>
+      'On iPhone the update is installed with Xcode or AltStore, like the first time.';
+
+  @override
+  String updateInUse(String version) {
+    return 'In use: version $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String updateUpToDate(String version) {
+    return '$version, up to date';
+  }
+
+  @override
   String get none => 'None';
 
   @override

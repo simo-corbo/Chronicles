@@ -1012,6 +1012,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String get topicWeather => 'Meteo';
 
   @override
+  String get updates => 'Aggiornamenti';
+
+  @override
+  String get updateNow => 'Aggiorna ora';
+
+  @override
+  String get updateLatest => 'È l’ultima versione.';
+
+  @override
+  String get updateUnknown =>
+      'Non è possibile controllare adesso: serve la connessione.';
+
+  @override
+  String get updateDownloading => 'Scaricamento…';
+
+  @override
+  String get updateInstalling => 'Installazione: l’app si riapre da sola.';
+
+  @override
+  String get updateFailed =>
+      'L’aggiornamento non è riuscito. Si può riprovare, o scaricarlo dalla pagina delle versioni su GitHub.';
+
+  @override
+  String get updateAllowInstalls =>
+      'Per aggiornare, consenti a Chronicles di installare app nella pagina appena aperta, poi premi di nuovo Aggiorna ora.';
+
+  @override
+  String get updateIphone =>
+      'Su iPhone l’aggiornamento si installa con Xcode o AltStore, come la prima volta.';
+
+  @override
+  String updateInUse(String version) {
+    return 'In uso: versione $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'Disponibile la versione $version';
+  }
+
+  @override
+  String updateUpToDate(String version) {
+    return '$version, aggiornata';
+  }
+
+  @override
   String get none => 'Nessuno';
 
   @override

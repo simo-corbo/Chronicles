@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/ui/settings_widgets.dart';
+import '../update/update_sheet.dart';
+
 import '../core/theme/theme.dart';
 import '../core/ui/layout.dart';
 import '../l10n/app_localizations.dart';
@@ -24,6 +27,21 @@ class Shell extends ConsumerStatefulWidget {
 
 class _ShellState extends ConsumerState<Shell> {
   var _previous = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Once a run: a newer version is said quietly, with the way to get it.
+    ref.read(latestReleaseProvider.future).then((r) {
+      if (!mounted || r == null || !r.isNewer) return;
+      final l = AppLocalizations.of(context);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        content: Text(l.updateAvailable(r.version)),
+        duration: const Duration(seconds: 8),
+        action: SnackBarAction(label: l.updateNow, onPressed: () => showSheet<void>(context, const UpdateSheet())),
+      ));
+    });
+  }
 
   static const _pages = [TodayScreen(), WriteScreen(), GamesScreen(), SettingsScreen(embedded: true)];
 

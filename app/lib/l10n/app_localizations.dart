@@ -1940,6 +1940,78 @@ abstract class AppLocalizations {
   /// **'Meteo'**
   String get topicWeather;
 
+  /// No description provided for @updates.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornamenti'**
+  String get updates;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna ora'**
+  String get updateNow;
+
+  /// No description provided for @updateLatest.
+  ///
+  /// In it, this message translates to:
+  /// **'È l’ultima versione.'**
+  String get updateLatest;
+
+  /// No description provided for @updateUnknown.
+  ///
+  /// In it, this message translates to:
+  /// **'Non è possibile controllare adesso: serve la connessione.'**
+  String get updateUnknown;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In it, this message translates to:
+  /// **'Scaricamento…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In it, this message translates to:
+  /// **'Installazione: l’app si riapre da sola.'**
+  String get updateInstalling;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'L’aggiornamento non è riuscito. Si può riprovare, o scaricarlo dalla pagina delle versioni su GitHub.'**
+  String get updateFailed;
+
+  /// No description provided for @updateAllowInstalls.
+  ///
+  /// In it, this message translates to:
+  /// **'Per aggiornare, consenti a Chronicles di installare app nella pagina appena aperta, poi premi di nuovo Aggiorna ora.'**
+  String get updateAllowInstalls;
+
+  /// No description provided for @updateIphone.
+  ///
+  /// In it, this message translates to:
+  /// **'Su iPhone l’aggiornamento si installa con Xcode o AltStore, come la prima volta.'**
+  String get updateIphone;
+
+  /// No description provided for @updateInUse.
+  ///
+  /// In it, this message translates to:
+  /// **'In uso: versione {version}'**
+  String updateInUse(String version);
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Disponibile la versione {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In it, this message translates to:
+  /// **'{version}, aggiornata'**
+  String updateUpToDate(String version);
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:

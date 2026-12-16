@@ -88,6 +88,11 @@ jobs:
           fi
           defines=""
           [ -f app/accounts.json ] && defines="--dart-define-from-file=accounts.json"
+          # A release build carries its version, from the tag (v0.3.0 → 0.3.0).
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            v="${GITHUB_REF_NAME#v}"
+            defines="$defines --build-name=$v --dart-define=CHRONICLES_VERSION=$v"
+          fi
           echo "DEFINES=$defines" >> "$GITHUB_ENV"
           mkdir -p dist
 

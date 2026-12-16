@@ -22,6 +22,8 @@ import '../../state/settings_state.dart';
 import '../../state/sources_state.dart';
 import '../../storage/local_store.dart';
 import '../edition/edition_screen.dart';
+import '../../update/app_update.dart';
+import '../../update/update_sheet.dart';
 import 'account_sheet.dart';
 import 'extras_sheets.dart';
 import 'headline_sheet.dart';
@@ -247,7 +249,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       child: Padding(
                                         padding: EdgeInsets.only(bottom: 12 + MediaQuery.paddingOf(context).bottom),
                                         child: Text(
-                                          '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
+                                          '${l.madeWithLove}  ·  ${l.versionLabel} $appVersion',
                                           textAlign: TextAlign.center,
                                           style: TextStyles.italic(p, size: 14, color: p.inkSoft),
                                         ),
@@ -311,7 +313,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                         const Spacer(),
                         Text(
-                          '${l.madeWithLove}  ·  ${l.versionLabel} 1.0',
+                          '${l.madeWithLove}  ·  ${l.versionLabel} $appVersion',
                           textAlign: TextAlign.center,
                           style: TextStyles.italic(p, size: 14, color: p.inkSoft),
                         ),
@@ -747,6 +749,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ],
       DeskItem.coffee => [
         SettingsRow(
+          label: l.updates,
+          value: switch (ref.watch(latestReleaseProvider)) {
+            AsyncData(value: final r?) when r.isNewer => l.updateAvailable(r.version),
+            AsyncData(value: _?) => l.updateUpToDate(appVersion),
+            _ => appVersion,
+          },
+          onTap: () => showSheet<void>(context, const UpdateSheet()),
+        ),
+        SettingsRow(
           label: l.redoSetup,
           onTap: () {
             // Restart first: once this page is popped its ref can no longer be used.
@@ -797,7 +808,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Text(l.madeWithLove, textAlign: TextAlign.center, style: TextStyles.italic(p, size: 17)),
         const SizedBox(height: 4),
         Text(
-          'Chronicles · ${l.versionLabel} 1.0',
+          'Chronicles · ${l.versionLabel} $appVersion',
           textAlign: TextAlign.center,
           style: TextStyles.kicker(p, size: 10, color: p.inkSoft),
         ),
