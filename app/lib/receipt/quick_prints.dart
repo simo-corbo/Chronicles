@@ -5,6 +5,7 @@ import '../core/theme/tokens.dart';
 import '../write/draft.dart';
 import 'edition_data.dart';
 import 'edition_renderer.dart';
+import 'paper_patterns.dart';
 import 'raster.dart';
 import 'receipt_builder.dart';
 
@@ -18,7 +19,7 @@ Future<RenderedEdition> renderQuickPrint({
   required DateTime now,
 }) async {
   final width = profile.widthDots;
-  if (draft.kind == DraftKind.blank) return _blank(draft.blankMm, profile);
+  if (draft.kind == DraftKind.blank) return _blank(draft.blankMm, PaperPattern.byName(draft.blankPattern), profile);
   final parts = <ReceiptPart>[
     if (draft.withMasthead) _masthead(width, title, strings, now),
     switch (draft.kind) {
@@ -45,11 +46,14 @@ double feedAfterMm(PrinterProfile p) => switch (p.protocol) {
       _ => 0,
     };
 
-/// Blank paper, [mm] long once torn: the printer's own feed counts towards it.
-RenderedEdition _blank(int mm, PrinterProfile profile) {
+/// Blank paper, [mm] long once torn (the printer's own feed counts towards it), ruled
+/// with [pattern] where it is printed.
+RenderedEdition _blank(int mm, PaperPattern pattern, PrinterProfile profile) {
   final rows = ((mm - feedAfterMm(profile)) * profile.dotsPerMm).round().clamp(0, 1 << 16);
+  final bitmap = MonoBitmap(profile.widthDots, rows);
+  pattern.draw(BitmapPen(bitmap, profile.dotsPerMm), profile.widthDots / profile.dotsPerMm, rows / profile.dotsPerMm);
   return RenderedEdition(
-    bitmap: MonoBitmap(profile.widthDots, rows),
+    bitmap: bitmap,
     reductions: const [],
     dotsPerMm: profile.dotsPerMm,
     fits: true,

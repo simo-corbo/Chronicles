@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -9,7 +11,9 @@ import '../../core/ui/names.dart';
 import '../../core/ui/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/print_state.dart';
+import '../../receipt/paper_patterns.dart';
 import '../../write/draft.dart';
+import 'pattern_names.dart';
 import '../print/print_theatre.dart';
 
 /// Quick prints, as drawn on the "Scrivi" board: type tabs, a sheet to write on with
@@ -141,7 +145,10 @@ class _BlankEditor extends ConsumerWidget {
     final p = ChroniclesTheme.of(context);
     final l = AppLocalizations.of(context);
     final mm = ref.watch(writeDraftProvider.select((d) => d.blankMm));
+    final pattern = PaperPattern.byName(ref.watch(writeDraftProvider.select((d) => d.blankPattern)));
     final notifier = ref.read(writeDraftProvider.notifier);
+    // The preview is the printed width (48 mm) drawn 76 points wide.
+    const scale = 76 / 48;
     Widget step(IconData icon, int delta, String tip) => IconButton(
           key: ValueKey('blank$delta'),
           onPressed: () => notifier.setBlankMm(mm + delta),
@@ -152,51 +159,119 @@ class _BlankEditor extends ConsumerWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // The piece of paper, a millimetre to a point up to the frame, a tear line at the end.
-        SizedBox(
-          width: 76,
-          height: 160,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              width: 76,
-              height: (mm * 1.0).clamp(14.0, 160.0),
-              decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x2617150F), blurRadius: 6, offset: Offset(0, 2))]),
-              alignment: Alignment.bottomCenter,
-              child: CustomPaint(size: const Size(76, 2), painter: _TearLine(p.inkSoft)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // The piece of paper to scale up to the frame, ruled, a tear line at the end.
+          SizedBox(
+            width: 76,
+            height: 160,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                width: 76,
+                height: (mm * scale).clamp(14.0, 160.0),
+                decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Color(0x2617150F), blurRadius: 6, offset: Offset(0, 2))]),
+                clipBehavior: Clip.hardEdge,
+                child: Stack(fit: StackFit.expand, children: [
+                  CustomPaint(key: const ValueKey('blank-preview'), painter: PatternPainter(pattern, scale, mm.toDouble())),
+                  Align(alignment: Alignment.bottomCenter, child: CustomPaint(size: const Size(76, 2), painter: _TearLine(p.inkSoft))),
+                ]),
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Kicker(l.blankPaper, color: p.crimson),
-            const SizedBox(height: 6),
-            Text(l.blankHint, style: TextStyles.body(p, size: 14, color: p.inkSoft)),
-            const SizedBox(height: 12),
-            Row(children: [
-              step(Icons.remove_rounded, -5, '−0,5 cm'),
-              Expanded(child: Text(l.cmValue(_cm(l, mm)), key: const ValueKey('blank-size'), textAlign: TextAlign.center, style: TextStyles.headline(p, size: 26))),
-              step(Icons.add_rounded, 5, '+0,5 cm'),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Kicker(l.blankPaper, color: p.crimson),
+              const SizedBox(height: 6),
+              Text(l.blankHint, style: TextStyles.body(p, size: 14, color: p.inkSoft)),
+              const SizedBox(height: 12),
+              Row(children: [
+                step(Icons.remove_rounded, -5, '−0,5 cm'),
+                Expanded(child: Text(l.cmValue(_cm(l, mm)), key: const ValueKey('blank-size'), textAlign: TextAlign.center, style: TextStyles.headline(p, size: 26))),
+                step(Icons.add_rounded, 5, '+0,5 cm'),
+              ]),
+              const SizedBox(height: 12),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final s in sizes)
+                  ChoiceChip(
+                    label: Text(l.cmValue(_cm(l, s))),
+                    selected: mm == s,
+                    showCheckmark: false,
+                    onSelected: (_) => notifier.setBlankMm(s),
+                  ),
+              ]),
             ]),
-            const SizedBox(height: 12),
-            Wrap(spacing: 6, runSpacing: 6, children: [
-              for (final s in sizes)
-                ChoiceChip(
-                  label: Text(l.cmValue(_cm(l, s))),
-                  selected: mm == s,
-                  showCheckmark: false,
-                  onSelected: (_) => notifier.setBlankMm(s),
+          ),
+        ]),
+        const SizedBox(height: 18),
+        Kicker(l.blankRuling),
+        const SizedBox(height: 10),
+        // Every ruling as a swatch of real paper, drawn as it prints.
+        LayoutBuilder(builder: (context, box) {
+          final size = ((box.maxWidth - 3 * 10) / 4).clamp(56.0, 84.0);
+          return Wrap(spacing: 10, runSpacing: 12, children: [
+            for (final pp in PaperPattern.values)
+              Semantics(
+                button: true,
+                selected: pp == pattern,
+                label: patternName(l, pp),
+                excludeSemantics: true,
+                child: GestureDetector(
+                  key: ValueKey('pattern-${pp.name}'),
+                  onTap: () => notifier.setBlankPattern(pp.name),
+                  child: SizedBox(
+                    width: size,
+                    child: Column(children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        width: size,
+                        height: size,
+                        decoration: BoxDecoration(color: Colors.white, border: Border.all(color: pp == pattern ? p.ink : p.ruleSoft, width: pp == pattern ? 2 : 1)),
+                        clipBehavior: Clip.hardEdge,
+                        child: CustomPaint(painter: PatternPainter(pp, 2.6, size / 2.6)),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        patternName(l, pp),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: TextStyles.body(p, size: 11.5, color: pp == pattern ? p.ink : p.inkSoft).copyWith(fontWeight: pp == pattern ? FontWeight.w700 : FontWeight.w400, height: 1.15),
+                      ),
+                    ]),
+                  ),
                 ),
-            ]),
-          ]),
-        ),
+              ),
+          ]);
+        }),
       ]),
     );
   }
+}
+
+/// A ruling drawn on screen: [scale] points a millimetre, [heightMm] of paper, the
+/// pattern centred on the printed width of 48 mm.
+class PatternPainter extends CustomPainter {
+  PatternPainter(this.pattern, this.scale, this.heightMm);
+  final PaperPattern pattern;
+  final double scale;
+  final double heightMm;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    final widthMm = size.width / scale;
+    // Swatches narrower than the paper show its middle, as it prints.
+    canvas.translate((widthMm - 48) / 2 * scale, 0);
+    pattern.draw(CanvasPen(canvas, scale, const Color(0xFF17150F)), 48, math.max(heightMm, size.height / scale));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(PatternPainter old) => old.pattern != pattern || old.scale != scale || old.heightMm != heightMm;
 }
 
 class _TearLine extends CustomPainter {

@@ -17,7 +17,7 @@ import '../write/draft.dart';
 /// `flutter run --dart-define=CHRONICLES_START=print` opens the print screen, which
 /// starts a job on the selected printer (the simulated one in debug); `edition` opens
 /// the edition screen; `games` and `write` select those tabs
-/// (`write-sample` with sample text).
+/// (`write-sample` with sample text, `write-blank` on blank squared paper).
 /// Does nothing in release builds.
 const devStart = String.fromEnvironment('CHRONICLES_START');
 
@@ -56,6 +56,12 @@ class _DevStartState extends ConsumerState<DevStart> {
           final t = n.split(0, 'Da ricordare', 'Prima di uscire');
           n.setStyle(t, ParagraphStyle.title);
           n.split(t, 'Prima di uscire', "Ritirare il pacco in portineria, comprare il pane, chiamare l'idraulico per giovedì.");
+        }
+        if (devStart == 'write-blank') {
+          ref.read(writeDraftProvider.notifier)
+            ..select(DraftKind.blank)
+            ..setBlankMm(60)
+            ..setBlankPattern('squares');
         }
         ref.read(tabProvider.notifier).select(devStart == 'games' ? 2 : 1);
         return;

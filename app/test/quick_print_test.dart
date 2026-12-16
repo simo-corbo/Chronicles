@@ -1,5 +1,6 @@
 import 'package:chronicles/app.dart';
 import 'package:chronicles/receipt/edition_data.dart';
+import 'package:chronicles/receipt/paper_patterns.dart';
 import 'package:chronicles/receipt/quick_prints.dart';
 import 'package:chronicles/write/draft.dart';
 import 'package:chronicles_printing/chronicles_printing.dart';
@@ -85,7 +86,29 @@ void main() {
     expect(find.byKey(const ValueKey('blank-size')), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const ValueKey('blank-size'))).data, '8,5 cm');
     expect(find.text('Con testata'), findsNothing, reason: 'blank paper has no masthead');
+    await tester.ensureVisible(find.byKey(const ValueKey('pattern-hexagons')));
+    await tester.tap(find.byKey(const ValueKey('pattern-hexagons')));
+    await tester.pumpAndSettle();
+    expect(ProviderScope.containerOf(tester.element(find.byKey(const ValueKey('blank-size')))).read(writeDraftProvider).blankPattern, 'hexagons');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Stampa'));
     final print = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Stampa'));
     expect(print.onPressed, isNotNull);
+  });
+
+  test('every ruling prints, inside the paper; light lines are lighter than normal ones', () async {
+    Future<MonoBitmap> ruled(PaperPattern p) async =>
+        (await renderQuickPrint(draft: WriteDraft(kind: DraftKind.blank, blankMm: 60, blankPattern: p.name), title: 'T', profile: Profiles.pm290c, strings: ReceiptStrings.it, now: DateTime(2026, 12, 16))).bitmap;
+    int ink(MonoBitmap b) => b.data.fold(0, (n, byte) => n + byte.toRadixString(2).replaceAll('0', '').length);
+    for (final p in PaperPattern.values) {
+      final b = await ruled(p);
+      expect(b.width, 384, reason: p.name);
+      expect(ink(b) > 0, p != PaperPattern.plain, reason: '${p.name} draws something, plain draws nothing');
+      expect(ink(b) < b.width * b.height / 3, isTrue, reason: '${p.name} is a ruling, not a fill');
+    }
+    final pen = BitmapPen(MonoBitmap(80, 4), 8);
+    pen.line(const Offset(0, 0.1), const Offset(9.9, 0.1), Stroke.light);
+    pen.line(const Offset(0, 0.3), const Offset(9.9, 0.3));
+    expect(ink(MonoBitmap.fromBytes(80, 1, pen.bitmap.rows(1, 1))) , lessThan(ink(MonoBitmap.fromBytes(80, 1, pen.bitmap.rows(2, 1)))));
+    expect(PaperPattern.byName('nope'), PaperPattern.plain);
   });
 }

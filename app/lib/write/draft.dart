@@ -26,6 +26,7 @@ class WriteDraft {
     this.qrCaption = '',
     this.withMasthead = true,
     this.blankMm = 40,
+    this.blankPattern = 'plain',
   });
 
   final DraftKind kind;
@@ -40,6 +41,9 @@ class WriteDraft {
 
   /// Blank paper: how long the piece is, tear to tear, in millimetres.
   final int blankMm;
+
+  /// Blank paper: the ruling printed on it, a [PaperPattern] name.
+  final String blankPattern;
 
   bool get isEmpty => switch (kind) {
         DraftKind.note => paragraphs.every((p) => p.text.trim().isEmpty),
@@ -57,6 +61,7 @@ class WriteDraft {
     String? qrCaption,
     bool? withMasthead,
     int? blankMm,
+    String? blankPattern,
   }) =>
       WriteDraft(
         kind: kind ?? this.kind,
@@ -67,6 +72,7 @@ class WriteDraft {
         qrCaption: qrCaption ?? this.qrCaption,
         withMasthead: withMasthead ?? this.withMasthead,
         blankMm: blankMm ?? this.blankMm,
+        blankPattern: blankPattern ?? this.blankPattern,
       );
 }
 
@@ -83,6 +89,7 @@ class WriteDraftNotifier extends Notifier<WriteDraft> {
 
   /// Blank paper from 1 to 30 cm.
   void setBlankMm(int mm) => state = state.copyWith(blankMm: mm.clamp(10, 300));
+  void setBlankPattern(String name) => state = state.copyWith(blankPattern: name);
 
   void setText(int id, String text) => state = state.copyWith(paragraphs: [for (final p in state.paragraphs) p.id == id ? p.copyWith(text: text) : p]);
   void setStyle(int id, ParagraphStyle style) =>

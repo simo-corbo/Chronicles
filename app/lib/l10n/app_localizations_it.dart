@@ -71,6 +71,54 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get patternPlain => 'Bianca';
+
+  @override
+  String get patternLines => 'Righe';
+
+  @override
+  String get patternNarrowLines => 'Righe strette';
+
+  @override
+  String get patternSquares => 'Quadretti';
+
+  @override
+  String get patternBigSquares => 'Quadrettoni';
+
+  @override
+  String get patternDots => 'Puntinata';
+
+  @override
+  String get patternMillimetre => 'Millimetrata';
+
+  @override
+  String get patternHexagons => 'Esagonale';
+
+  @override
+  String get patternIsometric => 'Isometrica';
+
+  @override
+  String get patternSemiLog => 'Semilogaritmica';
+
+  @override
+  String get patternLogLog => 'Logaritmica';
+
+  @override
+  String get patternPolar => 'Polare';
+
+  @override
+  String get patternStaff => 'Pentagramma';
+
+  @override
+  String get patternHandwriting => 'Calligrafia';
+
+  @override
+  String get patternChecklist => 'Lista di controllo';
+
+  @override
+  String get blankRuling => 'Rigatura';
+
+  @override
   String get qr => 'QR';
 
   @override

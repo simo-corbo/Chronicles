@@ -71,6 +71,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get patternPlain => 'Plain';
+
+  @override
+  String get patternLines => 'Lines';
+
+  @override
+  String get patternNarrowLines => 'Narrow lines';
+
+  @override
+  String get patternSquares => 'Squares';
+
+  @override
+  String get patternBigSquares => 'Big squares';
+
+  @override
+  String get patternDots => 'Dots';
+
+  @override
+  String get patternMillimetre => 'Millimetre';
+
+  @override
+  String get patternHexagons => 'Hexagons';
+
+  @override
+  String get patternIsometric => 'Isometric';
+
+  @override
+  String get patternSemiLog => 'Semi-log';
+
+  @override
+  String get patternLogLog => 'Log-log';
+
+  @override
+  String get patternPolar => 'Polar';
+
+  @override
+  String get patternStaff => 'Music staff';
+
+  @override
+  String get patternHandwriting => 'Handwriting';
+
+  @override
+  String get patternChecklist => 'Checklist';
+
+  @override
+  String get blankRuling => 'Ruling';
+
+  @override
   String get qr => 'QR';
 
   @override

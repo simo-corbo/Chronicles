@@ -212,6 +212,102 @@ abstract class AppLocalizations {
   /// **'{cm} cm'**
   String cmValue(String cm);
 
+  /// No description provided for @patternPlain.
+  ///
+  /// In it, this message translates to:
+  /// **'Bianca'**
+  String get patternPlain;
+
+  /// No description provided for @patternLines.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe'**
+  String get patternLines;
+
+  /// No description provided for @patternNarrowLines.
+  ///
+  /// In it, this message translates to:
+  /// **'Righe strette'**
+  String get patternNarrowLines;
+
+  /// No description provided for @patternSquares.
+  ///
+  /// In it, this message translates to:
+  /// **'Quadretti'**
+  String get patternSquares;
+
+  /// No description provided for @patternBigSquares.
+  ///
+  /// In it, this message translates to:
+  /// **'Quadrettoni'**
+  String get patternBigSquares;
+
+  /// No description provided for @patternDots.
+  ///
+  /// In it, this message translates to:
+  /// **'Puntinata'**
+  String get patternDots;
+
+  /// No description provided for @patternMillimetre.
+  ///
+  /// In it, this message translates to:
+  /// **'Millimetrata'**
+  String get patternMillimetre;
+
+  /// No description provided for @patternHexagons.
+  ///
+  /// In it, this message translates to:
+  /// **'Esagonale'**
+  String get patternHexagons;
+
+  /// No description provided for @patternIsometric.
+  ///
+  /// In it, this message translates to:
+  /// **'Isometrica'**
+  String get patternIsometric;
+
+  /// No description provided for @patternSemiLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Semilogaritmica'**
+  String get patternSemiLog;
+
+  /// No description provided for @patternLogLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Logaritmica'**
+  String get patternLogLog;
+
+  /// No description provided for @patternPolar.
+  ///
+  /// In it, this message translates to:
+  /// **'Polare'**
+  String get patternPolar;
+
+  /// No description provided for @patternStaff.
+  ///
+  /// In it, this message translates to:
+  /// **'Pentagramma'**
+  String get patternStaff;
+
+  /// No description provided for @patternHandwriting.
+  ///
+  /// In it, this message translates to:
+  /// **'Calligrafia'**
+  String get patternHandwriting;
+
+  /// No description provided for @patternChecklist.
+  ///
+  /// In it, this message translates to:
+  /// **'Lista di controllo'**
+  String get patternChecklist;
+
+  /// No description provided for @blankRuling.
+  ///
+  /// In it, this message translates to:
+  /// **'Rigatura'**
+  String get blankRuling;
+
   /// No description provided for @qr.
   ///
   /// In it, this message translates to:
