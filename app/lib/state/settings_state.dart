@@ -15,7 +15,7 @@ class EditionSettings {
       ('Mondo', ['bbc']),
       ('Tecnologia', ['ars']),
     ],
-    this.newsPerSection = 2,
+    this.newsCount = 6,
     this.featuredLanguage = 'it',
     this.onThisDayLanguage = 'it',
     this.reminderList = 'Chronicles',
@@ -32,7 +32,11 @@ class EditionSettings {
 
   /// Section title and outlet ids.
   final List<(String, List<String>)> newsSections;
-  final int newsPerSection;
+
+  /// How many stories the paper carries in all, shared among the sections in order.
+  final int newsCount;
+
+  static const maxNews = 15;
   final String featuredLanguage;
   final String onThisDayLanguage;
 
@@ -51,7 +55,7 @@ class EditionSettings {
     String? receiptLanguage,
     List<Place>? places,
     List<(String, List<String>)>? newsSections,
-    int? newsPerSection,
+    int? newsCount,
     String? featuredLanguage,
     String? onThisDayLanguage,
     String? reminderList,
@@ -64,7 +68,7 @@ class EditionSettings {
         receiptLanguage: receiptLanguage ?? this.receiptLanguage,
         places: places ?? this.places,
         newsSections: newsSections ?? this.newsSections,
-        newsPerSection: newsPerSection ?? this.newsPerSection,
+        newsCount: newsCount ?? this.newsCount,
         featuredLanguage: featuredLanguage ?? this.featuredLanguage,
         onThisDayLanguage: onThisDayLanguage ?? this.onThisDayLanguage,
         reminderList: reminderList ?? this.reminderList,
@@ -79,7 +83,7 @@ class EditionSettings {
         'receiptLanguage': receiptLanguage,
         'places': [for (final p in places) {'name': p.name, 'lat': p.latitude, 'lon': p.longitude}],
         'news': [for (final (t, ids) in newsSections) {'title': t, 'outlets': ids}],
-        'newsPerSection': newsPerSection,
+        'newsCount': newsCount,
         'featuredLanguage': featuredLanguage,
         'onThisDayLanguage': onThisDayLanguage,
         'reminderList': reminderList,
@@ -92,13 +96,16 @@ class EditionSettings {
     const d = EditionSettings();
     List<Object?>? list(String k) => json[k] as List<Object?>?;
     Map<String, Object?> map(Object? o) => Map<String, Object?>.from(o! as Map);
+    final sections = list('news')?.map(map).map((n) => (n['title']! as String, [for (final o in n['outlets']! as List<Object?>) o! as String])).toList() ?? d.newsSections;
+    // Older settings counted stories per section: the same total carries over.
+    final perSection = json['newsPerSection'] as int?;
     return EditionSettings(
       title: json['title'] as String? ?? d.title,
       reader: json['reader'] as String? ?? d.reader,
       receiptLanguage: json['receiptLanguage'] as String? ?? d.receiptLanguage,
       places: list('places')?.map(map).map((p) => Place(p['name']! as String, (p['lat']! as num).toDouble(), (p['lon']! as num).toDouble())).toList() ?? d.places,
-      newsSections: list('news')?.map(map).map((n) => (n['title']! as String, [for (final o in n['outlets']! as List<Object?>) o! as String])).toList() ?? d.newsSections,
-      newsPerSection: json['newsPerSection'] as int? ?? d.newsPerSection,
+      newsSections: sections,
+      newsCount: (json['newsCount'] as int? ?? (perSection == null ? d.newsCount : perSection * sections.length)).clamp(1, maxNews),
       featuredLanguage: json['featuredLanguage'] as String? ?? d.featuredLanguage,
       onThisDayLanguage: json['onThisDayLanguage'] as String? ?? d.onThisDayLanguage,
       reminderList: json['reminderList'] as String? ?? d.reminderList,

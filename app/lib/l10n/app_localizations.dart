@@ -860,11 +860,17 @@ abstract class AppLocalizations {
   /// **'Notizie'**
   String get settingsNews;
 
-  /// No description provided for @perSection.
+  /// No description provided for @newsCount.
   ///
   /// In it, this message translates to:
-  /// **'Notizie per sezione'**
-  String get perSection;
+  /// **'Quante notizie'**
+  String get newsCount;
+
+  /// No description provided for @newsCountNote.
+  ///
+  /// In it, this message translates to:
+  /// **'In tutto, divise tra le sezioni nell’ordine in cui sono elencate.'**
+  String get newsCountNote;
 
   /// No description provided for @reminderList.
   ///

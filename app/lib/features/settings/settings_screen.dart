@@ -507,6 +507,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         _Note(l.accessNote),
       ],
       DeskItem.radio => [
+        SettingsRow(
+          label: l.newsCount,
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(
+              key: const ValueKey('news-fewer'),
+              visualDensity: VisualDensity.compact,
+              tooltip: '−1',
+              onPressed: settings.newsCount > 1 ? () => s.update((e) => e.copyWith(newsCount: e.newsCount - 1)) : null,
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            SizedBox(
+              width: 28,
+              child: Text('${settings.newsCount}', key: const ValueKey('news-count'), textAlign: TextAlign.center, style: TextStyles.body(p, size: 16).copyWith(fontWeight: FontWeight.w600)),
+            ),
+            IconButton(
+              key: const ValueKey('news-more'),
+              visualDensity: VisualDensity.compact,
+              tooltip: '+1',
+              onPressed: settings.newsCount < EditionSettings.maxNews ? () => s.update((e) => e.copyWith(newsCount: e.newsCount + 1)) : null,
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ]),
+        ),
+        _Note(l.newsCountNote),
+        const SizedBox(height: 8),
         const OutletPicker(),
         const SizedBox(height: 8),
         SettingsRow(label: l.customFeeds, value: extras.customFeeds.isEmpty ? l.none : '${extras.customFeeds.length}', onTap: () => showSheet<void>(context, const NewsSheet())),

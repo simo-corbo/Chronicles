@@ -437,7 +437,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsNews => 'Notizie';
 
   @override
-  String get perSection => 'Notizie per sezione';
+  String get newsCount => 'Quante notizie';
+
+  @override
+  String get newsCountNote =>
+      'In tutto, divise tra le sezioni nell’ordine in cui sono elencate.';
 
   @override
   String get reminderList => 'Lista dei promemoria';

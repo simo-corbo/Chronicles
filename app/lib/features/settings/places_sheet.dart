@@ -122,22 +122,6 @@ class NewsSheet extends ConsumerWidget {
       children: [
         PageHeader(title: l.settingsNews, onClose: () => Navigator.of(context).pop()),
         const SizedBox(height: 16),
-        SettingsGroup(title: l.perSection, children: [
-          SettingsRow(
-            label: l.perSection,
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              IconButton(
-                onPressed: settings.newsPerSection > 1 ? () => notifier.update((s) => s.copyWith(newsPerSection: s.newsPerSection - 1)) : null,
-                icon: const Icon(Icons.remove_rounded),
-              ),
-              Text('${settings.newsPerSection}', style: TextStyles.body(p, size: 16).copyWith(fontWeight: FontWeight.w600)),
-              IconButton(
-                onPressed: settings.newsPerSection < 5 ? () => notifier.update((s) => s.copyWith(newsPerSection: s.newsPerSection + 1)) : null,
-                icon: const Icon(Icons.add_rounded),
-              ),
-            ]),
-          ),
-        ]),
         const CustomFeedsGroup(),
         for (final (i, (title, ids)) in settings.newsSections.indexed)
           SettingsGroup(title: title, children: [

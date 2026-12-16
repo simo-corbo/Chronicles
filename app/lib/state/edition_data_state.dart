@@ -48,8 +48,8 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     enabled.contains(Blocks.news.id),
     () => ref.read(newsSourceProvider).sections([
       for (final (title, ids) in settings.newsSections)
-        SectionRequest(title, [for (final id in ids) ?outlet(id)], count: settings.newsPerSection),
-    ]),
+        SectionRequest(title, [for (final id in ids) ?outlet(id)], count: settings.newsCount),
+    ]).then((sections) => shareNews(sections, settings.newsCount)),
     <NewsSection>[],
   );
   final wiki = ref.read(wikipediaSourceProvider);
@@ -204,3 +204,26 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
   );
   return sampleMode ? withSample(data) : data;
 });
+
+/// At most [total] stories in all, taken from the sections in turns (the first of
+/// each, then the second of each...), so every section gets its share and one with
+/// few stories leaves room to the others. Sections left empty are dropped.
+List<NewsSection> shareNews(List<NewsSection> sections, int total) {
+  final taken = [for (final _ in sections) 0];
+  var left = total;
+  for (var round = 0; left > 0; round++) {
+    var any = false;
+    for (var i = 0; i < sections.length && left > 0; i++) {
+      if (round < sections[i].items.length) {
+        taken[i]++;
+        left--;
+        any = true;
+      }
+    }
+    if (!any) break;
+  }
+  return [
+    for (final (i, s) in sections.indexed)
+      if (taken[i] > 0) NewsSection(s.title, s.items.take(taken[i]).toList()),
+  ];
+}
