@@ -102,6 +102,7 @@ class ExtrasSettings {
     this.solutionSudoku = true,
     this.solutionChess = true,
     this.solutionRiddle = true,
+    this.nonogramSize = 'small',
   });
 
   final List<CustomFeed> customFeeds;
@@ -271,6 +272,9 @@ class ExtrasSettings {
   /// Yesterday's riddle answer.
   final bool solutionRiddle;
 
+  /// `small` (10×10), `medium` (12×12) or `large` (15×15).
+  final String nonogramSize;
+
   /// The region of the fuel prices: the one chosen, or the strikes' one.
   String get fuelArea => fuelRegion.isNotEmpty ? fuelRegion : (strikeRegions.firstOrNull ?? '');
 
@@ -350,6 +354,7 @@ class ExtrasSettings {
     bool? solutionSudoku,
     bool? solutionChess,
     bool? solutionRiddle,
+    String? nonogramSize,
   }) =>
       ExtrasSettings(
         customFeeds: customFeeds ?? this.customFeeds,
@@ -416,6 +421,7 @@ class ExtrasSettings {
         solutionSudoku: solutionSudoku ?? this.solutionSudoku,
         solutionChess: solutionChess ?? this.solutionChess,
         solutionRiddle: solutionRiddle ?? this.solutionRiddle,
+        nonogramSize: nonogramSize ?? this.nonogramSize,
       );
 
   Map<String, Object?> toJson() => {
@@ -483,6 +489,7 @@ class ExtrasSettings {
         'solutionSudoku': solutionSudoku,
         'solutionChess': solutionChess,
         'solutionRiddle': solutionRiddle,
+        'nonogramSize': nonogramSize,
       };
 
   factory ExtrasSettings.fromJson(Map<String, Object?> j) {
@@ -555,6 +562,7 @@ class ExtrasSettings {
       solutionSudoku: j['solutionSudoku'] as bool? ?? d.solutionSudoku,
       solutionChess: j['solutionChess'] as bool? ?? d.solutionChess,
       solutionRiddle: j['solutionRiddle'] as bool? ?? d.solutionRiddle,
+      nonogramSize: const {'small', 'medium', 'large'}.contains(j['nonogramSize']) ? j['nonogramSize']! as String : d.nonogramSize,
     );
   }
 }
@@ -606,13 +614,13 @@ List<String> gamesFor(String choice, DateTime day, {List<String> rotation = cons
 
 /// One difficulty for every game: sudoku level, word search grid, maze size, chess.
 ExtrasSettings withDifficulty(ExtrasSettings e, String level) => switch (level) {
-      'easy' => e.copyWith(sudokuLevel: 'easy', wordSize: 10, wordCount: 6, wordDirections: 'simple', mazeSize: 'small', chessMate: 1),
-      'hard' => e.copyWith(sudokuLevel: 'hard', wordSize: 14, wordCount: 12, wordDirections: 'all', mazeSize: 'large', chessMate: 2),
-      _ => e.copyWith(sudokuLevel: 'medium', wordSize: 12, wordCount: 9, wordDirections: 'forward', mazeSize: 'medium', chessMate: 2),
+      'easy' => e.copyWith(sudokuLevel: 'easy', wordSize: 10, wordCount: 6, wordDirections: 'simple', mazeSize: 'small', chessMate: 1, nonogramSize: 'small'),
+      'hard' => e.copyWith(sudokuLevel: 'hard', wordSize: 14, wordCount: 12, wordDirections: 'all', mazeSize: 'large', chessMate: 2, nonogramSize: 'large'),
+      _ => e.copyWith(sudokuLevel: 'medium', wordSize: 12, wordCount: 9, wordDirections: 'forward', mazeSize: 'medium', chessMate: 2, nonogramSize: 'medium'),
     };
 
 /// The difficulty all games are at, or null when they differ.
 String? sharedDifficulty(ExtrasSettings e) => const ['easy', 'medium', 'hard'].where((l) {
       final d = withDifficulty(e, l);
-      return d.sudokuLevel == e.sudokuLevel && d.wordSize == e.wordSize && d.wordCount == e.wordCount && d.wordDirections == e.wordDirections && d.mazeSize == e.mazeSize && d.chessMate == e.chessMate;
+      return d.sudokuLevel == e.sudokuLevel && d.wordSize == e.wordSize && d.wordCount == e.wordCount && d.wordDirections == e.wordDirections && d.mazeSize == e.mazeSize && d.chessMate == e.chessMate && d.nonogramSize == e.nonogramSize;
     }).firstOrNull;

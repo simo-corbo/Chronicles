@@ -365,6 +365,7 @@
   "yesterdaySolution": "Yesterday’s solution",
   "printIt": "Print it",
   "hideIt": "Leave it out",
+  "nonogramPlayHint": "Tap a cell: filled, then crossed, then empty.",
   "none": "None",
   "dayHeadline": "Headline of the day",
   "noteLines": "Lines for handwritten notes",

@@ -35,7 +35,7 @@ abstract final class Modules {
   static const crossword = AppModule('crossword', ModuleKind.game, availability: Availability.comingSoon);
   static const wordSearch = AppModule('word-search', ModuleKind.game);
   static const maze = AppModule('maze', ModuleKind.game);
-  static const nonogram = AppModule('nonogram', ModuleKind.game, availability: Availability.comingSoon);
+  static const nonogram = AppModule('nonogram', ModuleKind.game);
   static const kakuro = AppModule('kakuro', ModuleKind.game, availability: Availability.comingSoon);
   static const chess = AppModule('chess', ModuleKind.game);
   static const photoCheck = AppModule('photo-check', ModuleKind.game, availability: Availability.comingSoon);

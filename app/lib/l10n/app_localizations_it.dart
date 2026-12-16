@@ -1201,6 +1201,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get hideIt => 'Non stamparla';
 
   @override
+  String get nonogramPlayHint =>
+      'Tocca una casella: piena, poi crocetta, poi vuota.';
+
+  @override
   String get none => 'Nessuno';
 
   @override

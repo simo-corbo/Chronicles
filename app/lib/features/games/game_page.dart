@@ -13,19 +13,20 @@ import '../../state/extras_state.dart';
 import '../../state/games_state.dart';
 import '../../state/print_state.dart';
 import '../../state/settings_state.dart';
-import '../edition/edition_view.dart' show MazeView;
+import '../edition/edition_view.dart' show MazeView, NonogramGeometry, NonogramView;
 import '../print/print_theatre.dart';
 import '../settings/pickers.dart' show Tag;
 import 'chess_board.dart';
 
 /// The games, all of equal rank.
-const gameIds = ['sudoku', 'wordsearch', 'maze', 'chess', 'riddle'];
+const gameIds = ['sudoku', 'wordsearch', 'maze', 'chess', 'nonogram', 'riddle'];
 
 String gameTitle(AppLocalizations l, String id) => switch (id) {
       'sudoku' => 'Sudoku',
       'wordsearch' => l.gameWordSearch,
       'maze' => l.gameMaze,
       'chess' => l.gameChess,
+      'nonogram' => l.gameNonogram,
       _ => l.blockRiddle,
     };
 
@@ -46,6 +47,7 @@ class GamePage extends ConsumerWidget {
       'wordsearch' => _WordSearchPlay(puzzle: ref.watch(dailyWordSearchProvider)),
       'maze' => _MazePlay(maze: ref.watch(dailyMazeProvider)),
       'chess' => _ChessPlayView(problem: ref.watch(dailyChessProvider)),
+      'nonogram' => _NonogramPlay(nonogram: ref.watch(dailyNonogramProvider)),
       _ => const _RiddleView(),
     };
     return Scaffold(
@@ -370,6 +372,57 @@ class _WordSearchPainter extends CustomPainter {
 }
 
 // ---------------------------------------------------------------------------------
+// Nonogram
+
+/// Tap a cell: filled, then crossed, then empty again. Solved when the filled cells
+/// draw the picture.
+class _NonogramPlay extends ConsumerWidget {
+  const _NonogramPlay({required this.nonogram});
+  final Nonogram nonogram;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final n = nonogram;
+    final saved = ref.watch(gamePlayProvider)[n.id];
+    final marks = saved is List && saved.length == n.width * n.height ? [for (final v in saved) (v as num).toInt()] : List<int>.filled(n.width * n.height, 0);
+    final solved = n.isSolvedBy([for (final m in marks) m == 1]);
+    return Column(children: [
+      Expanded(
+        child: Center(
+          child: Container(
+            color: _sheet,
+            padding: const EdgeInsets.all(8),
+            child: AspectRatio(
+              aspectRatio: NonogramGeometry.aspect(n),
+              child: LayoutBuilder(builder: (context, box) {
+                final g = NonogramGeometry(n, box.biggest);
+                return GestureDetector(
+                  key: const ValueKey('nonogram-grid'),
+                  onTapUp: solved
+                      ? null
+                      : (d) {
+                          final i = g.cellAt(d.localPosition);
+                          if (i == null) return;
+                          HapticFeedback.selectionClick();
+                          ref.read(gamePlayProvider.notifier).save(n.id, [for (final (k, m) in marks.indexed) k == i ? (m + 1) % 3 : m]);
+                        },
+                  child: NonogramView(nonogram: n, marks: marks),
+                );
+              }),
+            ),
+          ),
+        ),
+      ),
+      _Footer(
+        solved: solved,
+        message: solved ? l.solved : l.nonogramPlayHint,
+        actions: [if (marks.any((m) => m != 0)) TextButton(onPressed: () => ref.read(gamePlayProvider.notifier).clear(n.id), child: Text(l.restart))],
+      ),
+    ]);
+  }
+}
+
 // Maze
 
 class _MazePlay extends ConsumerStatefulWidget {
@@ -680,6 +733,9 @@ class GameOptionsSheet extends ConsumerWidget {
           'maze' => [
               group(l.optSize, [('small', l.sizeSmall), ('medium', l.sizeMedium), ('large', l.sizeLarge)], x.mazeSize, (v) => set((e) => e.copyWith(mazeSize: v as String))),
             ],
+          'nonogram' => [
+              group(l.optSize, [('small', '10 × 10'), ('medium', '12 × 12'), ('large', '15 × 15')], x.nonogramSize, (v) => set((e) => e.copyWith(nonogramSize: v as String))),
+            ],
           'chess' => [
               group(l.optProblem, [(1, l.mateIn1), (2, l.mateIn2)], x.chessMate, (v) => set((e) => e.copyWith(chessMate: v as int))),
             ],
@@ -709,6 +765,7 @@ class GamePreview extends ConsumerWidget {
         'wordsearch' => _MiniLetters(puzzle: ref.watch(dailyWordSearchProvider)),
         'maze' => Center(child: AspectRatio(aspectRatio: ref.watch(dailyMazeProvider).width / ref.watch(dailyMazeProvider).height, child: MazeView(maze: ref.watch(dailyMazeProvider)))),
         'chess' => ChessBoardView(squares: ref.watch(dailyChessProvider).squares),
+        'nonogram' => Center(child: NonogramView(nonogram: ref.watch(dailyNonogramProvider))),
         _ => const SizedBox(),
       };
 }

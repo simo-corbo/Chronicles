@@ -1197,6 +1197,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideIt => 'Leave it out';
 
   @override
+  String get nonogramPlayHint =>
+      'Tap a cell: filled, then crossed, then empty.';
+
+  @override
   String get none => 'None';
 
   @override

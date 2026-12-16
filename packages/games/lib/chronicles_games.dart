@@ -4,6 +4,7 @@ library;
 
 export 'src/chess_problem.dart';
 export 'src/maze.dart';
+export 'src/nonogram.dart';
 export 'src/riddles.dart';
 export 'src/trivia.dart';
 export 'src/seeded_random.dart';

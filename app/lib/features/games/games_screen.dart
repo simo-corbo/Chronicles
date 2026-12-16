@@ -28,7 +28,7 @@ class GamesScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final now = DateTime.now();
-    const soon = [Modules.crossword, Modules.nonogram, Modules.kakuro, Modules.photoCheck];
+    const soon = [Modules.crossword, Modules.kakuro, Modules.photoCheck];
     return LayoutBuilder(builder: (context, box) {
       final columns = box.maxWidth >= 840 ? 4 : (box.maxWidth >= 560 ? 3 : 2);
       const gap = 14.0, pad = 20.0;
@@ -109,6 +109,7 @@ class _GameCard extends ConsumerWidget {
       'wordsearch' => '${x.wordSize} × ${x.wordSize} · ${x.wordCount} ${l.optWords.toLowerCase()}',
       'maze' => switch (x.mazeSize) { 'small' => l.sizeSmall, 'large' => l.sizeLarge, _ => l.sizeMedium },
       'chess' => x.chessMate == 1 ? l.mateIn1 : l.mateIn2,
+      'nonogram' => switch (x.nonogramSize) { 'large' => '15 × 15', 'medium' => '12 × 12', _ => '10 × 10' },
       _ => switch (x.riddleSource) { 'riddles' => l.riddleSourceRiddles, 'quiz' => l.riddleSourceQuiz, _ => l.riddleSourceMixed },
     };
 

@@ -546,6 +546,7 @@
   "yesterdaySolution": "Soluzione di ieri",
   "printIt": "Stampala",
   "hideIt": "Non stamparla",
+  "nonogramPlayHint": "Tocca una casella: piena, poi crocetta, poi vuota.",
   "none": "Nessuno",
   "dayHeadline": "Titolo del giorno",
   "noteLines": "Righe per le note a mano",

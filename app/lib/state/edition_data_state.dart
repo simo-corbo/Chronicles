@@ -180,6 +180,7 @@ final editionDataProvider = FutureProvider<EditionData>((ref) async {
     previousSudoku: enabled.contains(Blocks.game.id) && todays.contains('sudoku') && extras.solutionSudoku ? ref.watch(previousSudokuProvider) : null,
     wordSearch: enabled.contains(Blocks.game.id) && todays.contains('wordsearch') ? ref.watch(dailyWordSearchProvider) : null,
     maze: enabled.contains(Blocks.game.id) && todays.contains('maze') ? ref.watch(dailyMazeProvider) : null,
+    nonogram: enabled.contains(Blocks.game.id) && todays.contains('nonogram') ? ref.watch(dailyNonogramProvider) : null,
     chess: enabled.contains(Blocks.game.id) && todays.contains('chess') ? ref.watch(dailyChessProvider) : null,
     previousChess: enabled.contains(Blocks.game.id) && todays.contains('chess') && extras.solutionChess ? ref.watch(previousChessProvider) : null,
     mail: await mail,

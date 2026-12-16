@@ -2288,6 +2288,12 @@ abstract class AppLocalizations {
   /// **'Non stamparla'**
   String get hideIt;
 
+  /// No description provided for @nonogramPlayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca una casella: piena, poi crocetta, poi vuota.'**
+  String get nonogramPlayHint;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:

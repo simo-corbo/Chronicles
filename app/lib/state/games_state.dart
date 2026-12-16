@@ -86,3 +86,9 @@ class GamePlayNotifier extends Notifier<Map<String, Object?>> {
   void save(String id, Object? value) => state = {...state, id: value};
   void clear(String id) => state = {...state}..remove(id);
 }
+
+/// Today's nonogram, at the chosen size.
+final dailyNonogramProvider = Provider<Nonogram>((ref) {
+  final size = NonogramSize.values.byName(ref.watch(extrasProvider).nonogramSize);
+  return Nonogram.forDay(ref.watch(todayProvider), salt: _salt(ref), width: size.width, height: size.height);
+});

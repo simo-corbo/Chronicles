@@ -75,4 +75,47 @@ void main() {
       expect((section! as Column).children, hasLength(2));
     });
   });
+
+  group('nonogram', () {
+    testWidgets('printed with its clues, and as hard as all the games', (tester) async {
+      final n = Nonogram.forDay(day, width: 10, height: 10);
+      final ctx = ReceiptContext(width: 384, strings: ReceiptStrings.it, now: day);
+      expect(renderGame(EditionData(date: day, title: 'T', nonogram: n), ctx), isNotEmpty);
+      expect(withDifficulty(const ExtrasSettings(), 'hard').nonogramSize, 'large');
+      expect(ExtrasSettings.fromJson(const {'nonogramSize': 'weird'}).nonogramSize, 'small');
+    });
+
+    testWidgets('played on the phone: a tap fills a cell, the next crosses it', (tester) async {
+      final n = Nonogram.forDay(day, width: 10, height: 10);
+      var marks = List<int>.filled(100, 0);
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: StatefulBuilder(builder: (context, setState) {
+              return LayoutBuilder(builder: (context, box) {
+                final g = NonogramGeometry(n, Size(300, 300 / NonogramGeometry.aspect(n)));
+                return GestureDetector(
+                  onTapUp: (d) => setState(() {
+                    final i = g.cellAt(d.localPosition)!;
+                    marks = [for (final (k, m) in marks.indexed) k == i ? (m + 1) % 3 : m];
+                  }),
+                  child: NonogramView(nonogram: n, marks: marks),
+                );
+              });
+            }),
+          ),
+        ),
+      ));
+      final g = NonogramGeometry(n, Size(300, 300 / NonogramGeometry.aspect(n)));
+      final first = tester.getTopLeft(find.byType(NonogramView)) + Offset(g.left + g.cell / 2, g.top + g.cell / 2);
+      await tester.tapAt(first);
+      await tester.pump();
+      expect(marks.first, 1);
+      await tester.tapAt(first);
+      await tester.pump();
+      expect(marks.first, 2);
+      expect(n.isSolvedBy([for (final m in marks) m == 1]), isFalse);
+    });
+  });
 }

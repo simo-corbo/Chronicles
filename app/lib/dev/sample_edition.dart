@@ -66,6 +66,7 @@ EditionData withSample(EditionData d) {
     noteLines: d.noteLines,
     wordSearch: d.wordSearch,
     maze: d.maze,
+    nonogram: d.nonogram,
     riddle: d.riddle,
     previousRiddle: d.previousRiddle,
     didYouKnow: d.didYouKnow,

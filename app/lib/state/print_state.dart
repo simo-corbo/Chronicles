@@ -75,6 +75,7 @@ final renderedSingleGameProvider = FutureProvider.family<RenderedEdition, String
     previousSudoku: game == 'sudoku' ? ref.watch(previousSudokuProvider) : null,
     wordSearch: game == 'wordsearch' ? ref.watch(dailyWordSearchProvider) : null,
     maze: game == 'maze' ? ref.watch(dailyMazeProvider) : null,
+    nonogram: game == 'nonogram' ? ref.watch(dailyNonogramProvider) : null,
     chess: game == 'chess' ? ref.watch(dailyChessProvider) : null,
     previousChess: game == 'chess' ? ref.watch(previousChessProvider) : null,
     riddle: game == 'riddle' ? Riddles.forDay(day, language: settings.receiptLanguage, source: source) : null,

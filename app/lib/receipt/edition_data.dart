@@ -39,6 +39,7 @@ class EditionData {
     this.noteLines = 0,
     this.wordSearch,
     this.maze,
+    this.nonogram,
     this.chess,
     this.previousChess,
     this.riddle,
@@ -176,6 +177,9 @@ class EditionData {
   final WordSearch? wordSearch;
   final Maze? maze;
 
+  /// Today's nonogram, when it is one of the paper's games.
+  final Nonogram? nonogram;
+
   /// The chess problem, and the previous one for its solution.
   final ChessProblem? chess;
   final ChessProblem? previousChess;
@@ -233,7 +237,7 @@ class ReceiptStrings {
       'moon.full': 'Luna piena', 'moon.waningGibbous': 'Luna calante', 'moon.lastQuarter': 'Ultimo quarto', 'moon.waningCrescent': 'Luna calante',
       'mostRead': 'Le più lette ieri', 'inTheNews': 'Nelle notizie', 'picture': 'Foto del giorno', 'countdowns': 'Mancano', 'day1': 'giorno', 'days': 'giorni',
       'todayIsTheDay': 'oggi', 'bins': 'Rifiuti', 'binsTonight': 'Stasera fuori', 'rates': 'Cambi', 'ratesSource': 'BCE', 'stocks': 'Borsa', 'stocksClose': 'chiusura', 'strikes': 'Scioperi',
-      'curiosities': 'Lo sapevi che…', 'inEnglish': 'da Wikipedia, in inglese', 'riddle': 'Enigma del giorno', 'yesterdayAnswer': 'La risposta di ieri', 'wordsearch': 'Crucipuzzle', 'maze': 'Labirinto', 'theme': 'Tema', 'mazeHint': 'Dall\'ingresso in alto a sinistra all\'uscita in basso a destra.', 'chess': 'Scacchi', 'mateIn1': 'Il bianco muove e dà matto in una mossa.', 'mateIn2': 'Il bianco muove e dà matto in due mosse.', 'chessYesterday': 'Soluzione di ieri',
+      'curiosities': 'Lo sapevi che…', 'inEnglish': 'da Wikipedia, in inglese', 'riddle': 'Enigma del giorno', 'yesterdayAnswer': 'La risposta di ieri', 'wordsearch': 'Crucipuzzle', 'maze': 'Labirinto', 'nonogram': 'Nonogramma', 'nonogramHint': 'I numeri dicono quante caselle piene di fila ci sono, nell\'ordine, in ogni riga e colonna.', 'theme': 'Tema', 'mazeHint': 'Dall\'ingresso in alto a sinistra all\'uscita in basso a destra.', 'chess': 'Scacchi', 'mateIn1': 'Il bianco muove e dà matto in una mossa.', 'mateIn2': 'Il bianco muove e dà matto in due mosse.', 'chessYesterday': 'Soluzione di ieri',
       'notes': 'Note', 'abstract': 'Sommario', 'figure': 'Figura', 'references': 'Riferimenti',
       'tomorrow': 'Domani', 'freeDay': 'Giornata libera.', 'birthdays': 'Compleanni', 'birthdayToday': 'Oggi compie gli anni',
       'mail': 'Posta', 'unread': 'non lette', 'unreadOne': 'non letta', 'noMail': 'Nessuna mail importante da leggere.', 'mailImportant': 'importanti',
@@ -270,7 +274,7 @@ class ReceiptStrings {
       'moon.full': 'Full moon', 'moon.waningGibbous': 'Waning gibbous', 'moon.lastQuarter': 'Last quarter', 'moon.waningCrescent': 'Waning crescent',
       'mostRead': 'Most read yesterday', 'inTheNews': 'In the news', 'picture': 'Picture of the day', 'countdowns': 'Countdown', 'day1': 'day', 'days': 'days',
       'todayIsTheDay': 'today', 'bins': 'Bins', 'binsTonight': 'Out tonight', 'rates': 'Exchange rates', 'ratesSource': 'ECB', 'stocks': 'Markets', 'stocksClose': 'close', 'strikes': 'Strikes',
-      'curiosities': 'Did you know…', 'inEnglish': 'from Wikipedia', 'riddle': 'Riddle of the day', 'yesterdayAnswer': "Yesterday's answer", 'wordsearch': 'Word search', 'maze': 'Maze', 'theme': 'Theme', 'mazeHint': 'From the entrance top left to the exit bottom right.', 'chess': 'Chess', 'mateIn1': 'White to move and mate in one.', 'mateIn2': 'White to move and mate in two.', 'chessYesterday': "Yesterday's solution",
+      'curiosities': 'Did you know…', 'inEnglish': 'from Wikipedia', 'riddle': 'Riddle of the day', 'yesterdayAnswer': "Yesterday's answer", 'wordsearch': 'Word search', 'maze': 'Maze', 'nonogram': 'Nonogram', 'nonogramHint': 'The numbers tell the runs of filled cells, in order, in each row and column.', 'theme': 'Theme', 'mazeHint': 'From the entrance top left to the exit bottom right.', 'chess': 'Chess', 'mateIn1': 'White to move and mate in one.', 'mateIn2': 'White to move and mate in two.', 'chessYesterday': "Yesterday's solution",
       'notes': 'Notes', 'abstract': 'Abstract', 'figure': 'Figure', 'references': 'References',
       'tomorrow': 'Tomorrow', 'freeDay': 'Nothing scheduled.', 'birthdays': 'Birthdays', 'birthdayToday': 'Birthday today',
       'mail': 'Mail', 'unread': 'unread', 'unreadOne': 'unread', 'noMail': 'Nothing important to read.', 'mailImportant': 'important',

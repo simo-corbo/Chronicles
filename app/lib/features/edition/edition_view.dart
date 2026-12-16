@@ -99,6 +99,7 @@ Widget? blockSection(String id, EditionData data, ReceiptStrings s, [PaperStyle 
           if (data.wordSearch != null) _wordSearch(data, s, st),
           if (data.maze != null) _maze(data, s, st),
           if (data.sudoku != null) _game(data, s, st),
+          if (data.nonogram != null) _nonogram(data, s, st),
         ]) {
           [] => null,
           [final one] => one,
@@ -883,3 +884,114 @@ Widget _fuel(EditionData data, ReceiptStrings s, PaperStyle st) {
     Text(s['fuelSource'], style: st.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
   ]);
 }
+
+/// Where a nonogram's grid lies in a box: the clues take the top and left margins.
+class NonogramGeometry {
+  NonogramGeometry(this.n, Size size) {
+    final rowClues = n.rows.fold(1, (m, r) => r.length > m ? r.length : m), colClues = n.columns.fold(1, (m, c) => c.length > m ? c.length : m);
+    final across = n.width + rowClues * clueShare, down = n.height + colClues * clueShare;
+    cell = size.width / across < size.height / down ? size.width / across : size.height / down;
+    left = rowClues * clueShare * cell;
+    top = colClues * clueShare * cell;
+  }
+
+  /// A clue takes this much of a cell's side.
+  static const clueShare = 0.72;
+
+  /// Width over height of the whole drawing, clues included.
+  static double aspect(Nonogram n) {
+    final rowClues = n.rows.fold(1, (m, r) => r.length > m ? r.length : m), colClues = n.columns.fold(1, (m, c) => c.length > m ? c.length : m);
+    return (n.width + rowClues * clueShare) / (n.height + colClues * clueShare);
+  }
+
+  final Nonogram n;
+  late final double cell, left, top;
+
+  /// The cell under [p], or null outside the grid.
+  int? cellAt(Offset p) {
+    final c = ((p.dx - left) / cell).floor(), r = ((p.dy - top) / cell).floor();
+    return c < 0 || r < 0 || c >= n.width || r >= n.height ? null : r * n.width + c;
+  }
+}
+
+/// A nonogram in ink: the clues, the grid with a heavier line every five cells, and
+/// the reader's marks if any ([marks]: 0 empty, 1 filled, 2 crossed).
+class NonogramView extends StatelessWidget {
+  const NonogramView({super.key, required this.nonogram, this.marks});
+  final Nonogram nonogram;
+  final List<int>? marks;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(aspectRatio: NonogramGeometry.aspect(nonogram), child: CustomPaint(painter: _NonogramPainter(nonogram, marks)));
+}
+
+class _NonogramPainter extends CustomPainter {
+  _NonogramPainter(this.n, this.marks);
+  final Nonogram n;
+  final List<int>? marks;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final g = NonogramGeometry(n, size);
+    final ink = Paint()..color = Paper.ink;
+    final clue = g.cell * NonogramGeometry.clueShare;
+    void number(String text, Offset center) {
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: TextStyle(fontFamily: Fonts.ui, fontSize: g.cell * 0.52, fontWeight: FontWeight.w600, color: Paper.ink)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, center - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    for (var r = 0; r < n.height; r++) {
+      final runs = n.rows[r];
+      for (var k = 0; k < runs.length; k++) {
+        number('${runs[k]}', Offset(g.left - (runs.length - k - 0.5) * clue, g.top + (r + 0.5) * g.cell));
+      }
+    }
+    for (var c = 0; c < n.width; c++) {
+      final runs = n.columns[c];
+      for (var k = 0; k < runs.length; k++) {
+        number('${runs[k]}', Offset(g.left + (c + 0.5) * g.cell, g.top - (runs.length - k - 0.5) * clue));
+      }
+    }
+    final m = marks;
+    if (m != null) {
+      for (var i = 0; i < m.length && i < n.width * n.height; i++) {
+        final rect = Rect.fromLTWH(g.left + (i % n.width) * g.cell, g.top + (i ~/ n.width) * g.cell, g.cell, g.cell);
+        if (m[i] == 1) canvas.drawRect(rect.deflate(g.cell * 0.08), ink);
+        if (m[i] == 2) {
+          final x = Paint()
+            ..color = Paper.soft
+            ..strokeWidth = 1.2;
+          final d = rect.deflate(g.cell * 0.3);
+          canvas
+            ..drawLine(d.topLeft, d.bottomRight, x)
+            ..drawLine(d.topRight, d.bottomLeft, x);
+        }
+      }
+    }
+    for (var i = 0; i <= n.width; i++) {
+      final x = g.left + i * g.cell;
+      canvas.drawLine(Offset(x, g.top), Offset(x, g.top + n.height * g.cell), Paint()
+        ..color = Paper.ink
+        ..strokeWidth = i % 5 == 0 || i == n.width ? 1.6 : 0.6);
+    }
+    for (var i = 0; i <= n.height; i++) {
+      final y = g.top + i * g.cell;
+      canvas.drawLine(Offset(g.left, y), Offset(g.left + n.width * g.cell, y), Paint()
+        ..color = Paper.ink
+        ..strokeWidth = i % 5 == 0 || i == n.height ? 1.6 : 0.6);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NonogramPainter old) => old.n != n || old.marks != marks;
+}
+
+Widget _nonogram(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _section(st, s['nonogram']),
+      NonogramView(nonogram: data.nonogram!),
+      const SizedBox(height: 4),
+      Text(s['nonogramHint'], style: st.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    ]);

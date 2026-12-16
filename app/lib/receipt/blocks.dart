@@ -834,6 +834,7 @@ List<ReceiptPart> renderGame(EditionData data, ReceiptContext ctx) {
     if (data.wordSearch != null) _renderWordSearch(data.wordSearch!, ctx),
     if (data.maze != null) _renderMaze(data.maze!, ctx),
     if (data.sudoku != null) _renderSudoku(data, ctx),
+    if (data.nonogram != null) _renderNonogram(data.nonogram!, ctx),
   ].where((v) => v.isNotEmpty).toList();
   if (games.length <= 1) return games.firstOrNull ?? const [];
   return [stackParts([for (final g in games) g.first]), stackParts([for (final g in games) g.last])];
@@ -1035,4 +1036,47 @@ List<ReceiptPart> renderFuel(EditionData data, ReceiptContext ctx) {
     ..gap(2)
     ..text(s['fuelSource'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic));
   return [b.finish(bottomGap: 4)];
+}
+
+/// The nonogram on whole dots: clues in the margins, the grid with a heavier line
+/// every five cells.
+List<ReceiptPart> _renderNonogram(Nonogram n, ReceiptContext ctx) {
+  final s = ctx.strings;
+  final b = ctx.builder()..section(s['nonogram']);
+  final rowClues = n.rows.fold(1, (m, r) => r.length > m ? r.length : m), colClues = n.columns.fold(1, (m, c) => c.length > m ? c.length : m);
+  final clueW = 0.72;
+  final cell = (b.type.contentWidth / (n.width + rowClues * clueW)).floorToDouble();
+  final clue = (cell * clueW).roundToDouble();
+  final left = (b.type.margin + rowClues * clue).roundToDouble(), top = (b.y + 4 + colClues * clue).roundToDouble();
+  final style = ReceiptBuilder.style(Fonts.receipt, cell * 0.55, weight: 700);
+  void number(String text, double cx, double cy) {
+    final tp = b.measure(text, style);
+    b.paintText(tp, Offset(cx - tp.width / 2, cy - tp.height / 2));
+  }
+
+  for (var r = 0; r < n.height; r++) {
+    final runs = n.rows[r];
+    for (var k = 0; k < runs.length; k++) {
+      number('${runs[k]}', left - (runs.length - k - 0.5) * clue, top + (r + 0.5) * cell);
+    }
+  }
+  for (var c = 0; c < n.width; c++) {
+    final runs = n.columns[c];
+    for (var k = 0; k < runs.length; k++) {
+      number('${runs[k]}', left + (c + 0.5) * cell, top - (runs.length - k - 0.5) * clue);
+    }
+  }
+  final ink = Paint()..color = const Color(0xFF000000);
+  for (var i = 0; i <= n.width; i++) {
+    final w = i % 5 == 0 || i == n.width ? 2.0 : 1.0;
+    b.canvas.drawRect(Rect.fromLTWH(left + i * cell, top, w, n.height * cell + 1), ink);
+  }
+  for (var i = 0; i <= n.height; i++) {
+    final w = i % 5 == 0 || i == n.height ? 2.0 : 1.0;
+    b.canvas.drawRect(Rect.fromLTWH(left, top + i * cell, n.width * cell + 1, w), ink);
+  }
+  b
+    ..y = top + n.height * cell + 8
+    ..text(s['nonogramHint'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), maxLines: 3);
+  return [b.finish(bottomGap: 8)];
 }
