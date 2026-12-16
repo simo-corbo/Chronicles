@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:chronicles/printing/address.dart';
 import 'package:chronicles/printing/ble_transport.dart';
 import 'package:chronicles/printing/tcp_transport.dart';
+import 'package:chronicles/printing/universal_ble_link.dart';
 import 'package:chronicles/state/printer_state.dart';
 import 'package:chronicles/storage/local_store.dart';
 import 'package:chronicles_printing/chronicles_printing.dart';
@@ -95,6 +96,18 @@ void main() {
     final t = BleTransport(link, 'dev');
     await Printer(profile: Profiles.generic58, protocol: const EscPosProtocol(), transport: t).print(PrintJob(MonoBitmap(384, 8)));
     expect(link.listened, isEmpty);
+  });
+
+  test('nearby devices keep the order they were found in, printers first', () {
+    final list = orderNearby(const [
+      NearbyPrinter('a', 'Simone’s AirPods', -40),
+      NearbyPrinter('b', 'PM290C', -70),
+      NearbyPrinter('c', 'Living Room TV', -50),
+      NearbyPrinter('d', 'BlueTooth Printer', -80),
+    ]);
+    expect(list.map((d) => d.name), ['PM290C', 'BlueTooth Printer', 'Simone’s AirPods', 'Living Room TV']);
+    expect(looksLikePrinter('MTP-II'), isTrue);
+    expect(looksLikePrinter('iPhone di Simone'), isFalse);
   });
 
   test('BLE transport refuses a device with nothing to write to', () async {

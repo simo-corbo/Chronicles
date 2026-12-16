@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:chronicles_printing/chronicles_printing.dart' show Profiles;
 import 'package:universal_ble/universal_ble.dart';
 
 import 'ble_transport.dart';
@@ -96,24 +97,63 @@ class BleScanner {
     }
   }
 
-  /// Devices as they are found, de-duplicated, strongest signal kept.
-  Stream<List<NearbyPrinter>> scan() async* {
+  /// Nearby devices with a name, as a list that holds still: in the order they were
+  /// found, those that look like printers first, and updated only when a device
+  /// appears (at most every [settle]), never because a signal got stronger or weaker,
+  /// so a row does not move away from the finger about to tap it.
+  Stream<List<NearbyPrinter>> scan({Duration settle = const Duration(milliseconds: 700)}) {
     final seen = <String, NearbyPrinter>{};
-    try {
-      await UniversalBle.requestPermissions();
-    } on Object {
-      // the state check reports it
+    StreamSubscription<BleDevice>? sub;
+    Timer? pending;
+    late final StreamController<List<NearbyPrinter>> out;
+    void flush() {
+      pending = null;
+      if (!out.isClosed) out.add(orderNearby(seen.values));
     }
-    await UniversalBle.startScan();
-    try {
-      await for (final d in UniversalBle.scanStream) {
-        final name = (d.name ?? '').trim();
-        if (name.isEmpty) continue;
-        seen[d.deviceId] = NearbyPrinter(d.deviceId, name, d.rssi);
-        yield seen.values.toList()..sort((a, b) => (b.rssi ?? -127).compareTo(a.rssi ?? -127));
-      }
-    } finally {
-      await UniversalBle.stopScan();
-    }
+
+    out = StreamController<List<NearbyPrinter>>(
+      onListen: () async {
+        try {
+          await UniversalBle.requestPermissions();
+        } on Object {
+          // the state check reports it
+        }
+        try {
+          await UniversalBle.startScan();
+        } on Object catch (e) {
+          out.addError(e);
+          return;
+        }
+        sub = UniversalBle.scanStream.listen((d) {
+          final name = (d.name ?? '').trim();
+          if (name.isEmpty) return;
+          final known = seen[d.deviceId];
+          seen[d.deviceId] = NearbyPrinter(d.deviceId, name, d.rssi);
+          if (known == null || known.name != name) pending ??= Timer(settle, flush);
+        }, onError: out.addError);
+      },
+      onCancel: () async {
+        pending?.cancel();
+        await sub?.cancel();
+        try {
+          await UniversalBle.stopScan();
+        } on Object {
+          // already stopped
+        }
+      },
+    );
+    return out.stream;
   }
+}
+
+/// Names thermal and label printers usually advertise.
+final _printerName = RegExp(r'print|pos|thermal|label|sticker|\bpt-|mtp|^pm\d|^gb\d|^mx\d|^m\d{2,3}\b|phomemo|niimbot|munbyn|xprinter|peripage|paperang|cat', caseSensitive: false);
+
+/// Whether a device's name says it is probably a printer.
+bool looksLikePrinter(String name) => Profiles.forDeviceName(name) != null || _printerName.hasMatch(name);
+
+/// Devices in the order found, those that look like printers first.
+List<NearbyPrinter> orderNearby(Iterable<NearbyPrinter> found) {
+  final list = found.toList();
+  return [...list.where((d) => looksLikePrinter(d.name)), ...list.where((d) => !looksLikePrinter(d.name))];
 }
