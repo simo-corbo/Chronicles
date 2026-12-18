@@ -1,7 +1,7 @@
 name: chronicles
 description: Chronicles - the morning edition on a thermal printer.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 resolution: workspace
 

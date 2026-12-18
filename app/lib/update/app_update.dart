@@ -9,7 +9,7 @@ import '../storage/local_store.dart';
 
 /// This build's version: set from the release tag by the automatic builds, otherwise
 /// the version in pubspec.yaml (kept the same by a test).
-const appVersion = String.fromEnvironment('CHRONICLES_VERSION', defaultValue: '0.2.0');
+const appVersion = String.fromEnvironment('CHRONICLES_VERSION', defaultValue: '0.3.0');
 
 /// Where releases are published: the GitHub repository of the app.
 const releasesApi = 'https://api.github.com/repos/simo-corbo/Chronicles/releases/latest';
