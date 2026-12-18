@@ -1201,6 +1201,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap a cell: filled, then crossed, then empty.';
 
   @override
+  String get stocksIndices => 'Indices';
+
+  @override
+  String get stocksCrypto => 'Crypto';
+
+  @override
+  String get stocksCommodities => 'Commodities';
+
+  @override
   String get none => 'None';
 
   @override
@@ -1451,9 +1460,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get detailStocks =>
       'Closing prices of your picks, with the month as a line';
-
-  @override
-  String get stocksPopular => 'Indices and commodities';
 
   @override
   String get stocksChosen => 'Your picks';

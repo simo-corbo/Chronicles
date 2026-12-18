@@ -118,4 +118,11 @@ void main() {
       expect(n.isSolvedBy([for (final m in marks) m == 1]), isFalse);
     });
   });
+
+  test('ready market picks by kind, never the same twice', () {
+    expect(StockPick.crypto.map((s) => s.symbol), containsAll(['BTC-EUR', 'ETH-EUR']));
+    expect(StockPick.commodities.map((s) => s.symbol), containsAll(['GC=F', 'BZ=F', 'TTF=F']));
+    final all = StockPick.popular.map((s) => s.symbol).toList();
+    expect(all.toSet(), hasLength(all.length));
+  });
 }

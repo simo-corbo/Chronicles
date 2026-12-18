@@ -250,11 +250,15 @@ class _StocksPickerState extends ConsumerState<StocksPicker> {
         _Label(l.stocksChosen),
         _tags([for (final s in stocks) Tag(label: s.name, selected: true, removable: true, onTap: () => _toggle(s))]),
       ],
-      _Label(l.stocksPopular),
-      _tags([
-        for (final s in StockPick.popular)
-          if (!chosen.contains(s.symbol)) Tag(label: s.name, selected: false, onTap: () => _toggle(s)),
-      ]),
+      // Ready picks by kind; anything else through the search below.
+      for (final (label, picks) in [(l.stocksIndices, StockPick.indices), (l.stocksCrypto, StockPick.crypto), (l.stocksCommodities, StockPick.commodities)])
+        if (picks.any((s) => !chosen.contains(s.symbol))) ...[
+          _Label(label),
+          _tags([
+            for (final s in picks)
+              if (!chosen.contains(s.symbol)) Tag(key: ValueKey('pick-${s.symbol}'), label: s.name, selected: false, onTap: () => _toggle(s)),
+          ]),
+        ],
       const SizedBox(height: 14),
       TextField(
         controller: _query,

@@ -2294,6 +2294,24 @@ abstract class AppLocalizations {
   /// **'Tocca una casella: piena, poi crocetta, poi vuota.'**
   String get nonogramPlayHint;
 
+  /// No description provided for @stocksIndices.
+  ///
+  /// In it, this message translates to:
+  /// **'Indici'**
+  String get stocksIndices;
+
+  /// No description provided for @stocksCrypto.
+  ///
+  /// In it, this message translates to:
+  /// **'Criptovalute'**
+  String get stocksCrypto;
+
+  /// No description provided for @stocksCommodities.
+  ///
+  /// In it, this message translates to:
+  /// **'Materie prime'**
+  String get stocksCommodities;
+
   /// No description provided for @none.
   ///
   /// In it, this message translates to:
@@ -2773,12 +2791,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Chiusure dei titoli scelti, con il mese in una riga'**
   String get detailStocks;
-
-  /// No description provided for @stocksPopular.
-  ///
-  /// In it, this message translates to:
-  /// **'Indici e materie prime'**
-  String get stocksPopular;
 
   /// No description provided for @stocksChosen.
   ///

@@ -1205,6 +1205,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tocca una casella: piena, poi crocetta, poi vuota.';
 
   @override
+  String get stocksIndices => 'Indici';
+
+  @override
+  String get stocksCrypto => 'Criptovalute';
+
+  @override
+  String get stocksCommodities => 'Materie prime';
+
+  @override
   String get none => 'Nessuno';
 
   @override
@@ -1457,9 +1466,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get detailStocks =>
       'Chiusure dei titoli scelti, con il mese in una riga';
-
-  @override
-  String get stocksPopular => 'Indici e materie prime';
 
   @override
   String get stocksChosen => 'I tuoi titoli';

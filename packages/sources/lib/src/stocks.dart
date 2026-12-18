@@ -15,17 +15,32 @@ class StockPick {
   factory StockPick.fromJson(Map<String, Object?> j) => StockPick(j['symbol']! as String, j['name'] as String? ?? j['symbol']! as String);
 
   /// Indices and commodities offered as one-tap choices.
-  static const popular = [
+  static const indices = [
     StockPick('FTSEMIB.MI', 'FTSE MIB'),
     StockPick('^STOXX50E', 'Euro Stoxx 50'),
     StockPick('^GDAXI', 'DAX'),
     StockPick('^GSPC', 'S&P 500'),
     StockPick('^IXIC', 'Nasdaq'),
     StockPick('^N225', 'Nikkei 225'),
-    StockPick('GC=F', 'Oro'),
-    StockPick('BZ=F', 'Brent'),
-    StockPick('BTC-EUR', 'Bitcoin'),
   ];
+
+  /// In euro.
+  static const crypto = [
+    StockPick('BTC-EUR', 'Bitcoin'),
+    StockPick('ETH-EUR', 'Ethereum'),
+    StockPick('SOL-EUR', 'Solana'),
+  ];
+
+  /// Futures, in their own currency (dollars; euro for the TTF gas).
+  static const commodities = [
+    StockPick('GC=F', 'Oro'),
+    StockPick('SI=F', 'Argento'),
+    StockPick('BZ=F', 'Brent'),
+    StockPick('CL=F', 'WTI'),
+    StockPick('TTF=F', 'Gas TTF'),
+  ];
+
+  static const popular = [...indices, ...crypto, ...commodities];
 }
 
 class Quote {
