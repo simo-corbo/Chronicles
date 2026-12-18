@@ -180,7 +180,7 @@ Widget _section(PaperStyle st, String title, {String? right}) => Padding(
         SectionKind.numbered => Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
             Text('${st.number == null ? '' : '${st.number}  '}$title', style: Paper.head(17)),
             const Spacer(),
-            if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft))),
+            if (right != null) Flexible(child: Text(right, textAlign: TextAlign.right, style: Paper.body(11).copyWith(color: Paper.soft))),
           ]),
         SectionKind.plain => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Container(height: 1, color: Paper.ink),
@@ -218,7 +218,7 @@ Widget _sky(EditionData data, ReceiptStrings s, {double height = 92, String? cap
           child: Image.memory(pic.bytes, fit: BoxFit.fitWidth, gaplessPlayback: true),
         ),
         const SizedBox(height: 4),
-        Text(pic.caption, maxLines: 2, overflow: TextOverflow.ellipsis, style: Paper.body(11).copyWith(fontStyle: FontStyle.italic)),
+        Text(pic.caption, maxLines: 2, overflow: TextOverflow.ellipsis, style: Paper.body(11)),
         Text(pic.credit, maxLines: 1, overflow: TextOverflow.ellipsis, style: Paper.body(10).copyWith(color: Paper.soft)),
       ]),
     );
@@ -229,7 +229,7 @@ Widget _sky(EditionData data, ReceiptStrings s, {double height = 92, String? cap
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SizedBox(height: height, child: Halftone(density: Skies.forCode(w.code), pitch: 5, color: Paper.ink)),
       const SizedBox(height: 4),
-      Text(caption ?? '${s.weatherName(w.code)} · ${w.place.name}', textAlign: TextAlign.right, style: Paper.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+      Text(caption ?? '${s.weatherName(w.code)} · ${w.place.name}', textAlign: TextAlign.right, style: Paper.body(10.5).copyWith(color: Paper.soft)),
     ]),
   );
 }
@@ -247,7 +247,7 @@ Widget _journal(EditionData data, ReceiptStrings s, PaperStyle st) {
   final d = data.date, h = buildHeadline(data, s);
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     Text('${data.title} · ${s['number']} ${d.difference(DateTime(d.year)).inDays + 1} · ${_dateText(s, d)}',
-        textAlign: TextAlign.center, style: Paper.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+        textAlign: TextAlign.center, style: Paper.body(10.5).copyWith(color: Paper.soft)),
     const SizedBox(height: 4),
     Container(height: 1, color: Paper.ink),
     const SizedBox(height: 14),
@@ -258,7 +258,7 @@ Widget _journal(EditionData data, ReceiptStrings s, PaperStyle st) {
       const SizedBox(height: 12),
       Text(s['abstract'], textAlign: TextAlign.center, style: Paper.head(13)),
       const SizedBox(height: 3),
-      Text(h.dek, textAlign: TextAlign.justify, style: Paper.body(12).copyWith(fontStyle: FontStyle.italic)),
+      Text(h.dek, textAlign: TextAlign.justify, style: Paper.body(12)),
     ],
     if (data.weather.isNotEmpty || data.coverPicture != null)
       _sky(data, s, height: 80, caption: data.weather.isEmpty ? null : '${s['figure']} 1: ${s.weatherName(data.weather.first.code)}, ${data.weather.first.place.name}, ${data.weather.first.maxTemperature}° / ${data.weather.first.minTemperature}°.'),
@@ -329,7 +329,7 @@ Widget _gazette(EditionData data, ReceiptStrings s, PaperStyle st) {
       if (buildHeadline(data, s).dek.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 5),
-          child: Text(buildHeadline(data, s).dek, textAlign: TextAlign.center, style: st.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+          child: Text(buildHeadline(data, s).dek, textAlign: TextAlign.center, style: st.body(12.5).copyWith(color: Paper.soft)),
         ),
     ],
     _sky(data, s),
@@ -382,7 +382,7 @@ Widget _weather(EditionData data, ReceiptStrings s, PaperStyle st) {
 
 Widget _agenda(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(st, s['agenda'], right: data.events.isEmpty ? null : '${data.events.length} ${data.events.length == 1 ? s['event'] : s['events']}'),
-      if (data.events.isEmpty) Text(s['noEvents'], style: st.body(13).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+      if (data.events.isEmpty) Text(s['noEvents'], style: st.body(13).copyWith(color: Paper.soft)),
       for (final e in data.events.take(8))
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -431,7 +431,7 @@ Widget _tomorrow(EditionData data, ReceiptStrings s, PaperStyle st) {
           ),
         ]),
       ),
-    if (data.tomorrowEvents.isEmpty) Text(s['freeDay'], style: st.body(12.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    if (data.tomorrowEvents.isEmpty) Text(s['freeDay'], style: st.body(12.5).copyWith(color: Paper.soft)),
     for (final e in data.tomorrowEvents.take(4))
       Padding(
         padding: const EdgeInsets.only(bottom: 4),
@@ -468,7 +468,7 @@ Widget _mail(EditionData data, ReceiptStrings s, PaperStyle st) {
             Text(count(box.unread), style: st.body(11).copyWith(color: Paper.soft)),
           ]),
         ),
-      if (box.messages.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s['noMail'], style: st.body(12.5).copyWith(fontStyle: FontStyle.italic))),
+      if (box.messages.isEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(s['noMail'], style: st.body(12.5))),
       for (final m in box.messages)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -583,7 +583,7 @@ Widget _riddle(EditionData data, ReceiptStrings s, PaperStyle st) => Column(cros
       if (data.previousRiddle != null)
         Padding(
           padding: const EdgeInsets.only(top: 6),
-          child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: st.body(12).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+          child: Text('${s['yesterdayAnswer']}: ${data.previousRiddle!.answer}', style: st.body(12).copyWith(color: Paper.soft)),
         ),
     ]);
 
@@ -695,7 +695,7 @@ Widget _chess(EditionData data, ReceiptStrings s, PaperStyle st) => Column(cross
       const SizedBox(height: 8),
       Text(s['mateIn${data.chess!.mateIn}'], textAlign: TextAlign.center, style: st.body(13).copyWith(fontWeight: FontWeight.w600)),
       if (data.previousChess != null)
-        Text('${s['chessYesterday']}: ${data.previousChess!.solution}', textAlign: TextAlign.center, style: st.body(11.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+        Text('${s['chessYesterday']}: ${data.previousChess!.solution}', textAlign: TextAlign.center, style: st.body(11.5).copyWith(color: Paper.soft)),
     ]);
 
 Widget _maze(EditionData data, ReceiptStrings s, PaperStyle st) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -837,14 +837,14 @@ Widget _quote(EditionData data, ReceiptStrings s, PaperStyle st) {
   if (q != null) {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _section(st, s['quote']),
-      Text('«${q.text}»', style: st.body(14).copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+      Text('«${q.text}»', style: st.body(14).copyWith(height: 1.4)),
       if (q.author.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('— ${q.author}', textAlign: TextAlign.right, style: st.label(Paper.soft))),
     ]);
   }
   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
     _section(st, s['word'], right: s['wordEnglish']),
     Text(w!.word, style: st.head(20)),
-    if (w.partOfSpeech.isNotEmpty) Text(w.partOfSpeech, style: st.body(11.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    if (w.partOfSpeech.isNotEmpty) Text(w.partOfSpeech, style: st.body(11.5).copyWith(color: Paper.soft)),
     const SizedBox(height: 3),
     Text(w.meaning, style: st.body(12.5)),
   ]);
@@ -864,7 +864,7 @@ Widget _almanac(EditionData data, ReceiptStrings s, PaperStyle st) {
       Text('${s['horoscope']} · ${s['sign.${h.sign}']}'.toUpperCase(), style: st.label(Paper.soft).copyWith(fontSize: 9.5)),
       const SizedBox(height: 2),
       Text(h.text, style: st.body(12.5)),
-      Text(s['horoscopeEnglish'], style: st.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+      Text(s['horoscopeEnglish'], style: st.body(10.5).copyWith(color: Paper.soft)),
     ],
   ]);
 }
@@ -881,7 +881,7 @@ Widget _fuel(EditionData data, ReceiptStrings s, PaperStyle st) {
           Text('${p.price.toStringAsFixed(3).replaceAll('.', s.code == 'it' ? ',' : '.')} ${p.fuel == 'Metano' ? s['fuelUnitKg'] : s['fuelUnit']}', style: st.body(12.5).copyWith(fontWeight: FontWeight.w700)),
         ]),
       ),
-    Text(s['fuelSource'], style: st.body(10.5).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+    Text(s['fuelSource'], style: st.body(10.5).copyWith(color: Paper.soft)),
   ]);
 }
 
@@ -993,5 +993,5 @@ Widget _nonogram(EditionData data, ReceiptStrings s, PaperStyle st) => Column(cr
       _section(st, s['nonogram']),
       NonogramView(nonogram: data.nonogram!),
       const SizedBox(height: 4),
-      Text(s['nonogramHint'], style: st.body(11).copyWith(fontStyle: FontStyle.italic, color: Paper.soft)),
+      Text(s['nonogramHint'], style: st.body(11).copyWith(color: Paper.soft)),
     ]);

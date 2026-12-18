@@ -98,7 +98,7 @@ ReceiptPart _note(int width, List<Paragraph> paragraphs) {
           ..gap(6);
       case ParagraphStyle.quote:
         final top = b.y;
-        b.text('«$text»', ReceiptBuilder.style(Fonts.display, b.type.headline + 2, weight: 700, italic: true, height: 1.2), indent: 14);
+        b.text('«$text»', ReceiptBuilder.style(Fonts.display, b.type.headline + 2, weight: 700, height: 1.2), indent: 14);
         b.canvas.drawRect(Rect.fromLTWH(b.type.margin, top + 2, 3, b.y - top - 4), Paint()..color = const Color(0xFF000000));
         b.gap(6);
     }

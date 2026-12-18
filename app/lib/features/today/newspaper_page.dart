@@ -59,7 +59,7 @@ class NewspaperSheet extends ConsumerWidget {
             child: Column(crossAxisAlignment: right ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
               Text(top, style: caps(9.5)),
               const SizedBox(height: 4),
-              Text(bottom, textAlign: right ? TextAlign.right : TextAlign.left, style: serif(15, weight: FontWeight.w400, style: FontStyle.italic, height: 1.2)),
+              Text(bottom, textAlign: right ? TextAlign.right : TextAlign.left, style: serif(15, weight: FontWeight.w400, height: 1.2)),
             ]),
           ),
         );
@@ -102,7 +102,7 @@ class NewspaperSheet extends ConsumerWidget {
         ]),
         if (data.motto.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(data.motto, textAlign: TextAlign.center, style: serif(16, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.25)),
+          Text(data.motto, textAlign: TextAlign.center, style: serif(16, weight: FontWeight.w400, color: soft, height: 1.25)),
         ],
         const SizedBox(height: 14),
         Container(height: 3, color: ink),
@@ -111,7 +111,7 @@ class NewspaperSheet extends ConsumerWidget {
         const SizedBox(height: 7),
         Row(children: [
           Expanded(child: Text('${strings.days[now.weekday - 1]} ${now.day} ${strings.months[now.month - 1]} ${now.year}'.toUpperCase(), style: caps(10.5))),
-          Text(settings.reader.isEmpty ? '' : '${strings.code == 'it' ? 'Stampato per' : 'Printed for'} ${settings.reader}', style: serif(12, weight: FontWeight.w400, style: FontStyle.italic, color: soft)),
+          Text(settings.reader.isEmpty ? '' : '${strings.code == 'it' ? 'Stampato per' : 'Printed for'} ${settings.reader}', style: serif(12, weight: FontWeight.w400, color: soft)),
           Expanded(child: Text(strings.code == 'it' ? 'COPIA UNICA' : 'ONE COPY ONLY', textAlign: TextAlign.right, style: caps(10.5))),
         ]),
         const SizedBox(height: 7),
@@ -127,7 +127,7 @@ class NewspaperSheet extends ConsumerWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(headline.title, style: serif(54)),
                     const SizedBox(height: 14),
-                    Text(headline.dek, style: serif(19, weight: FontWeight.w400, style: FontStyle.italic, color: soft, height: 1.35)),
+                    Text(headline.dek, style: serif(19, weight: FontWeight.w400, color: soft, height: 1.35)),
                   ]),
                 ),
               if (headline != null && picture != null) ...[const SizedBox(width: 22), Container(width: 1, color: ink), const SizedBox(width: 22)],

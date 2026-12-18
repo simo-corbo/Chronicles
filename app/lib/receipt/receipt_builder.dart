@@ -61,7 +61,8 @@ class ReceiptBuilder {
         height: height,
         letterSpacing: tracking,
         color: _ink,
-        fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+        // No italics on paper: slanted strokes break up at one bit.
+        fontStyle: FontStyle.normal,
         fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
         fontVariations: [ui.FontVariation('wght', weight), if (opsz != null) ui.FontVariation('opsz', opsz)],
       );
@@ -212,7 +213,7 @@ class ReceiptBuilder {
       case SectionKind.numbered:
         // "2  Agenda", like a numbered section of an article.
         gap(8);
-        row('${number == null ? '' : '$number  '}$title', headlineStyle(type.section + 2), right, bodyStyle(type.small).copyWith(fontStyle: FontStyle.italic));
+        row('${number == null ? '' : '$number  '}$title', headlineStyle(type.section + 2), right, bodyStyle(type.small));
       case SectionKind.reversed:
         // White capitals on a black bar.
         final t = measure(title.toUpperCase(), style(Fonts.label, type.section + 2, weight: 700, tracking: type.section * 0.12, height: 1).copyWith(color: const Color(0xFFFFFFFF)));

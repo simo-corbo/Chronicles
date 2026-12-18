@@ -111,7 +111,7 @@ List<ReceiptPart> _tabloidFront(EditionData data, ReceiptContext ctx) {
     if (data.motto.isNotEmpty) {
       b
         ..gap(3)
-        ..text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
+        ..text(data.motto, b.bodyStyle(b.type.small + 1), align: TextAlign.center, maxLines: 2);
     }
     b
       ..y += 5
@@ -144,7 +144,7 @@ bool _drawCover(ReceiptBuilder b, EditionData data, ReceiptStrings s, {required 
     b.y += drawPicture(b.canvas, pic, left, b.y, width);
     b
       ..gap(3)
-      ..text(figure == null ? pic.caption : '$figure: ${pic.caption}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), maxLines: 2, align: figure == null ? TextAlign.left : TextAlign.center)
+      ..text(figure == null ? pic.caption : '$figure: ${pic.caption}', b.bodyStyle(b.type.small), maxLines: 2, align: figure == null ? TextAlign.left : TextAlign.center)
       ..text(pic.credit, b.bodyStyle(b.type.small), maxLines: 1, align: figure == null ? TextAlign.left : TextAlign.center);
     return true;
   }
@@ -154,7 +154,7 @@ bool _drawCover(ReceiptBuilder b, EditionData data, ReceiptStrings s, {required 
     ..halftone(Rect.fromLTWH(left, top, width.toDouble(), skyHeight), Skies.forCode(w.code), pitch: pitch)
     ..y = top + skyHeight + 3
     ..text(figure == null ? '${s.weatherName(w.code)} · ${w.place.name}' : '$figure: ${s.weatherName(w.code)}, ${w.place.name}, ${w.maxTemperature}° / ${w.minTemperature}°.',
-        b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: figure == null ? TextAlign.right : TextAlign.center);
+        b.bodyStyle(b.type.small), align: figure == null ? TextAlign.right : TextAlign.center);
   return true;
 }
 
@@ -196,7 +196,7 @@ List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
     b
       ..gap(left != null || right != null || logo != null ? 40 : 4)
       ..fitted(data.title, ReceiptBuilder.style(Fonts.masthead, b.type.big, height: 1.15));
-    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
+    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1), align: TextAlign.center, maxLines: 2);
     b
       ..gap(2)
       ..rule(3)
@@ -214,7 +214,7 @@ List<ReceiptPart> _newspaperFront(EditionData data, ReceiptContext ctx) {
       if (h.dek.isNotEmpty) {
         b
           ..gap(5)
-          ..text(h.dek, b.bodyStyle(b.type.small + 2).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 3);
+          ..text(h.dek, b.bodyStyle(b.type.small + 2), align: TextAlign.center, maxLines: 3);
       }
     }
     if (cover && ctx.template.cover) _drawCover(b, data, s, skyHeight: 96 * b.type.width / 384);
@@ -230,8 +230,8 @@ List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
   final s = ctx.strings, d = data.date;
   ReceiptPart variant({required bool figure}) {
     final b = ctx.builder()..gap(6);
-    b.text('${data.title} · ${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}, ${s['number']} ${_dayOfYear(d)} · ${_dateLine(s, d)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
-    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center, maxLines: 2);
+    b.text('${data.title} · ${s['year']} ${_roman((d.year - 2025).clamp(1, 39))}, ${s['number']} ${_dayOfYear(d)} · ${_dateLine(s, d)}', b.bodyStyle(b.type.small), align: TextAlign.center);
+    if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small), align: TextAlign.center, maxLines: 2);
     b
       ..gap(4)
       ..rule()
@@ -246,7 +246,7 @@ List<ReceiptPart> _paperTitle(EditionData data, ReceiptContext ctx) {
       b
         ..text(s['abstract'], b.headlineStyle(b.type.body), align: TextAlign.center)
         ..gap(4)
-        ..text(h.dek, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), align: TextAlign.justify, maxLines: 4);
+        ..text(h.dek, b.bodyStyle(b.type.small + 1), align: TextAlign.justify, maxLines: 4);
     }
     if (figure) _drawCover(b, data, s, skyHeight: 80 * b.type.width / 384, pitch: 5, figure: '${s['figure']} 1');
     return b.finish(bottomGap: 8);
@@ -262,7 +262,7 @@ List<ReceiptPart> _minimalTitle(EditionData data, ReceiptContext ctx) {
   b
     ..text(data.title, ReceiptBuilder.style(Fonts.receipt, b.type.headline + 4, weight: 800, height: 1.1))
     ..gap(2);
-  if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), maxLines: 2);
+  if (data.motto.isNotEmpty) b.text(data.motto, b.bodyStyle(b.type.small + 1), maxLines: 2);
   b
     ..text(_dateLine(s, d), b.bodyStyle(b.type.small + 1))
     ..gap(10);
@@ -500,7 +500,7 @@ List<ReceiptPart> renderRiddle(EditionData data, ReceiptContext ctx) {
     if (answer && y != null) {
       b
         ..gap(8)
-        ..text('${s['yesterdayAnswer']}: ${y.answer}', b.bodyStyle(b.type.small + 1).copyWith(fontStyle: FontStyle.italic), maxLines: 3);
+        ..text('${s['yesterdayAnswer']}: ${y.answer}', b.bodyStyle(b.type.small + 1), maxLines: 3);
     }
     return b.finish(bottomGap: 6);
   }
@@ -780,7 +780,7 @@ List<ReceiptPart> _renderMaze(Maze mz, ReceiptContext ctx) {
   }
   b
     ..y = top + cell * mz.height + 8
-    ..text(s['mazeHint'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+    ..text(s['mazeHint'], b.bodyStyle(b.type.small), align: TextAlign.center);
   return [b.finish(bottomGap: 6)];
 }
 
@@ -821,7 +821,7 @@ List<ReceiptPart> _renderChess(ChessProblem problem, ChessProblem? previous, Rec
   if (previous != null) {
     b
       ..gap(4)
-      ..text('${s['chessYesterday']}: ${previous.solution}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+      ..text('${s['chessYesterday']}: ${previous.solution}', b.bodyStyle(b.type.small), align: TextAlign.center);
   }
   return [b.finish(bottomGap: 6)];
 }
@@ -958,7 +958,7 @@ List<ReceiptPart> renderFooter(EditionData data, ReceiptContext ctx) {
     }
     b
       ..gap(5)
-      ..text('${s['printed']} ${_two(t.day)}/${_two(t.month)}/${t.year} ${s['at']} ${_hm(t)}', b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), align: TextAlign.center);
+      ..text('${s['printed']} ${_two(t.day)}/${_two(t.month)}/${t.year} ${s['at']} ${_hm(t)}', b.bodyStyle(b.type.small), align: TextAlign.center);
     return [b.finish(bottomGap: 4)];
   }
   final credits = data.sources.isEmpty ? '' : ' · ${s['sources']}: ${data.sources.join(', ')}';
@@ -974,7 +974,7 @@ List<ReceiptPart> renderQuote(EditionData data, ReceiptContext ctx) {
     if (q != null) {
       final b = ctx.builder()..section(s['quote']);
       b
-        ..text('«${q.text}»', b.bodyStyle(b.type.body).copyWith(fontStyle: FontStyle.italic), maxLines: lines)
+        ..text('«${q.text}»', b.bodyStyle(b.type.body), maxLines: lines)
         ..gap(3);
       if (q.author.isNotEmpty) b.text('— ${q.author}', b.labelStyle(b.type.small, weight: 600), align: TextAlign.right);
       return b.finish(bottomGap: 4);
@@ -983,7 +983,7 @@ List<ReceiptPart> renderQuote(EditionData data, ReceiptContext ctx) {
     b
       ..text(w!.word, b.headlineStyle(b.type.headline + 4))
       ..gap(2);
-    if (w.partOfSpeech.isNotEmpty) b.text(w.partOfSpeech, b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic));
+    if (w.partOfSpeech.isNotEmpty) b.text(w.partOfSpeech, b.bodyStyle(b.type.small));
     b
       ..gap(3)
       ..text(w.meaning, b.bodyStyle(b.type.small + 2), maxLines: lines);
@@ -1034,7 +1034,7 @@ List<ReceiptPart> renderFuel(EditionData data, ReceiptContext ctx) {
   }
   b
     ..gap(2)
-    ..text(s['fuelSource'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic));
+    ..text(s['fuelSource'], b.bodyStyle(b.type.small));
   return [b.finish(bottomGap: 4)];
 }
 
@@ -1077,6 +1077,6 @@ List<ReceiptPart> _renderNonogram(Nonogram n, ReceiptContext ctx) {
   }
   b
     ..y = top + n.height * cell + 8
-    ..text(s['nonogramHint'], b.bodyStyle(b.type.small).copyWith(fontStyle: FontStyle.italic), maxLines: 3);
+    ..text(s['nonogramHint'], b.bodyStyle(b.type.small), maxLines: 3);
   return [b.finish(bottomGap: 8)];
 }
